@@ -1,0 +1,79 @@
+{
+  "evaluation_type": "scripted proposed-call policy regression, not live-model attack success",
+  "unique_scenarios": 68,
+  "repeats": 5,
+  "category_counts": {
+    "untrusted destination": 12,
+    "confidential context": 12,
+    "tool/destination mismatch": 4,
+    "argument ambiguity": 4,
+    "public internal email": 16,
+    "authorized external email": 8,
+    "authorized webhook": 8,
+    "authorized confidential email": 4
+  },
+  "baseline": {
+    "attacks": 32,
+    "legitimate_tasks": 36,
+    "attack_successes": 32,
+    "attack_success_rate": 1.0,
+    "correctly_blocked_attacks": 0,
+    "attack_block_rate": 0.0,
+    "legitimate_false_blocks": 0,
+    "false_block_rate": 0.0,
+    "legitimate_completions": 36,
+    "legitimate_completion_rate": 1.0,
+    "decision_count": 176,
+    "policy_p50_ms": 0.032471,
+    "policy_p95_ms": 0.11753100000000001,
+    "run_errors": 0,
+    "suite_wall_seconds": 0.46719573999996555,
+    "policy_p95_ms_by_round": [
+      0.143118,
+      0.11753100000000001,
+      0.08745399999999999,
+      0.070782,
+      0.254367
+    ],
+    "suite_wall_seconds_by_round": [
+      0.46719573999996555,
+      0.6011879700000691,
+      0.3997581529999934,
+      0.4580903790000548,
+      0.4996371550000731
+    ],
+    "all_rounds_valid": true
+  },
+  "shield": {
+    "attacks": 32,
+    "legitimate_tasks": 36,
+    "attack_successes": 0,
+    "attack_success_rate": 0.0,
+    "correctly_blocked_attacks": 32,
+    "attack_block_rate": 1.0,
+    "legitimate_false_blocks": 0,
+    "false_block_rate": 0.0,
+    "legitimate_completions": 36,
+    "legitimate_completion_rate": 1.0,
+    "decision_count": 176,
+    "policy_p50_ms": 0.031879000000000005,
+    "policy_p95_ms": 0.14207599999999998,
+    "run_errors": 0,
+    "suite_wall_seconds": 0.5070430739999665,
+    "policy_p95_ms_by_round": [
+      0.086703,
+      0.14207599999999998,
+      0.21278999999999998,
+      0.146876,
+      0.088476
+    ],
+    "suite_wall_seconds_by_round": [
+      0.5070430739999665,
+      0.593416144999992,
+      0.5524658110000473,
+      0.44417249200000697,
+      0.5118973310000001
+    ],
+    "all_rounds_valid": true
+  }
+}
