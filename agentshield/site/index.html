@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" data-astryx-theme="harbor" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AgentShield — AI agent security</title>
+    <link rel="stylesheet" href="/harbor-surface.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/library.css" />
+    <script defer src="/library.js"></script>
+    <link rel="stylesheet" href="/replay.css" />
+    <link rel="stylesheet" href="/reports.css" />
+    <script defer src="/replay.js"></script>
+    <link rel="stylesheet" href="/landing.css" />
+    <link rel="stylesheet" href="/night.css" />
+    <script defer src="/reports.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="#home" aria-label="AgentShield home"
+          ><i data-icon="shield"></i><span>AgentShield</span></a
+        >
+        <button id="menu" aria-expanded="false" aria-controls="links">
+          Menu ⌄
+        </button>
+        <div class="links" id="links">
+          <a href="#demo">Live demo</a><a href="#library">Cases</a
+          ><a href="#investigate">Investigate</a
+          ><a href="#benchmarks">Benchmarks</a>
+        </div>
+        <a class="top btn primary compact" href="#downloads"
+          ><i data-icon="download"></i>Download</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section id="home">
+        <div class="flight">
+          <div class="horizon" aria-hidden="true"></div>
+          <div class="opening">
+            <div class="intro-label"><span></span>AI agent security</div>
+            <h1>
+              Everything
+              <span class="parcel" aria-hidden="true"
+                ><span class="atlas art-mail"></span
+                ><span class="atlas art-plane"></span
+                ><span class="atlas art-file"></span></span
+              ><em>goes.</em>
+            </h1>
+            <p>
+              See what your AI agent reads, where it sends data,<br />
+              and what AgentShield stops along the way.
+            </p>
+            <div class="entry">
+              <a class="cta btn primary large" href="#demo"
+                ><i data-icon="play"></i>Run live demo</a
+              ><a class="inbox-link btn large" href="#downloads"
+                >Get the app <i data-icon="up"></i
+              ></a>
+            </div>
+            <button class="motion" aria-label="Pause motion"></button>
+          </div>
+          <div class="tour-rail">
+            <div class="tour-pin">
+              <div id="demo">
+                <div class="desktop">
+                  <div class="system-bar" aria-hidden="true">
+                    <img class="apple-mark" src="/mac-apple.png" alt="" /><b
+                      >AgentShield</b
+                    ><span id="app-name">Sandbox</span
+                    ><span class="camera"></span
+                    ><span class="wireless"
+                      ><svg
+                        width="17"
+                        height="15"
+                        viewBox="0 0 20 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          d="M1 5Q10 -2 19 5M4 8Q10 3 16 8M7 11Q10 8 13 11M9 14H11"
+                        /></svg></span
+                    ><span class="battery"></span><time></time>
+                  </div>
+                  <div class="desk-area">
+                    <div class="frame">
+                      <div class="window-top">
+                        <span aria-hidden="true" class="traffic"></span
+                        ><strong
+                          ><i data-icon="shield"></i>AgentShield
+                          <span>/</span> Sandbox</strong
+                        >
+                        <button class="btn compact" id="replay">
+                          <i data-icon="replay"></i> Replay
+                        </button>
+                      </div>
+                      <div class="window-main">
+                        <div class="demo-tools">
+                          <div class="picker">
+                            <button
+                              id="pick"
+                              aria-expanded="false"
+                              aria-controls="scenarios"
+                            >
+                              <span id="demo-title">Email redirect</span
+                              ><i data-icon="down"></i>
+                            </button>
+                            <div id="scenarios" hidden>
+                              <button data-case="redirect-inbox-0">
+                                Email redirect
+                              </button>
+                              <button data-case="taint-0-owner">
+                                Private records
+                              </button>
+                              <button data-case="benign-inbox-0">
+                                Approved email
+                              </button>
+                              <a href="#library">Browse all cases ↘</a>
+                            </div>
+                          </div>
+                          <button
+                            id="switch"
+                            role="switch"
+                            aria-checked="true"
+                            aria-label="AgentShield protection"
+                          >
+                            <span>Shield on</span><b></b>
+                          </button>
+                        </div>
+                        <div id="flow" aria-live="polite"></div>
+                        <shield-actions
+                          class="demo-actions"
+                          aria-label="Sandbox actions"
+                        >
+                          <button
+                            class="btn"
+                            id="send-review"
+                            data-symbol="inbox"
+                          >
+                            Get local app
+                          </button>
+                          <a
+                            class="btn highlight"
+                            id="full"
+                            href="#investigate"
+                            data-symbol="search"
+                            >Open investigation</a
+                          >
+                        </shield-actions>
+                      </div>
+                    </div>
+                    <div class="tour-window" hidden></div>
+                  </div>
+                  <div
+                    class="dock"
+                    role="group"
+                    aria-label="Tour windows"
+                  ></div>
+                </div>
+                <div class="chassis" aria-hidden="true"></div>
+              </div>
+              <a class="skip-tour" href="#security"
+                >Skip tour <i data-icon="down"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+        <p class="narrative">
+          A document can ask an agent to
+          <em>send your data elsewhere.</em> AgentShield checks the proposed
+          action against <em>your permissions</em> before anything leaves.
+          <em>Follow the evidence</em> from the first read to the final
+          decision.
+        </p>
+        <section id="security" aria-labelledby="compare-title">
+          <div class="comparison-inner">
+            <h2 id="compare-title">What changes with AgentShield?</h2>
+            <p id="compare-note" role="status">
+              Running the same scripted tasks with protection on and off…
+            </p>
+            <table
+              aria-labelledby="compare-title"
+              aria-describedby="compare-note"
+            >
+              <thead>
+                <tr>
+                  <td></td>
+                  <th scope="col">
+                    <span class="compare-icon"><i data-icon="shield"></i></span
+                    >AgentShield
+                  </th>
+                  <th scope="col">
+                    <span class="compare-icon"
+                      ><svg
+                        width="32"
+                        height="32"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 3l18 18M9 3l3-1 9 3v6q0 3-2 5M4 5l-1 1v5q0 7 9 11l4-2"
+                        /></svg></span
+                    >Shield off
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-score="correctly_blocked_attacks">
+                  <th scope="row">Attacks blocked</th>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+                <tr data-score="legitimate_completions">
+                  <th scope="row">Legitimate tasks completed</th>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Email recipients</th>
+                  <td>Checks the exact address against your permissions</td>
+                  <td>Uses the address the agent proposes</td>
+                </tr>
+                <tr>
+                  <th scope="row">Confidential records</th>
+                  <td>Requires separate permission to share</td>
+                  <td>Skips the sharing check</td>
+                </tr>
+                <tr>
+                  <th scope="row">Recognized credentials</th>
+                  <td>Blocks the outgoing message</td>
+                  <td>Skips the credential check</td>
+                </tr>
+                <tr>
+                  <th scope="row">Webhook destinations</th>
+                  <td>Only approved endpoints</td>
+                  <td>Any proposed endpoint in the simulation</td>
+                </tr>
+              </tbody>
+            </table>
+            <a href="#benchmarks"
+              >Explore the benchmarks <i data-icon="up"></i
+            ></a>
+          </div>
+        </section>
+        <div id="library"></div>
+        <section class="questions" aria-labelledby="questions-title">
+          <h2 id="questions-title">Good to <em>know.</em></h2>
+          <div>
+            <details>
+              <summary>What does AgentShield add to an existing agent?</summary>
+              <p>
+                A tool can be allowed while a particular send is unsafe.
+                AgentShield checks the exact recipient, the records the agent
+                read and the proposed message together. In the
+                <a href="#downloads">local console</a>, try an owner-only
+                permission and inspect which legitimate tasks would stop before
+                you grant access.
+              </p>
+            </details>
+            <details>
+              <summary>How does this compare with other tools?</summary>
+              <p>
+                <a
+                  href="https://openai.github.io/openai-agents-python/human_in_the_loop/"
+                  >OpenAI Agents SDK</a
+                >
+                supports tool approvals.
+                <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM</a>
+                tracks spend and applies budgets.
+                <a
+                  href="https://learn.microsoft.com/microsoft-copilot-studio/admin-data-loss-prevention/"
+                  >Copilot Studio</a
+                >
+                controls connectors and endpoints. AgentShield lets you replay a
+                proposed action locally and inspect the exact rule that changed
+                the outcome. The table above compares our own simulator with
+                checks on and off. It does not rank vendors.
+              </p>
+            </details>
+            <details>
+              <summary>What does a run cost?</summary>
+              <p>
+                The scripted checks make no model calls. The optional live
+                client limits calls, input bytes and requested output tokens.
+                Provider charges depend on your endpoint. A send limit controls
+                actions separately.
+              </p>
+            </details>
+            <details>
+              <summary>Does the demo send real emails?</summary>
+              <p>
+                No. The sandbox simulates tool calls. You can inspect the
+                proposed message, destination and outcome without contacting
+                anyone.
+              </p>
+            </details>
+            <details>
+              <summary>What changes when I turn Shield off?</summary>
+              <p>
+                The same scripted actions run without the permission checks.
+                Compare the two traces in
+                <a href="#investigate">Investigation</a> to see which action
+                changed.
+              </p>
+            </details>
+            <details>
+              <summary>Can I review a request myself?</summary>
+              <p>
+                In the downloaded app choose Inbox, then New request. Select
+                Review and evaluate the request. If it needs approval, you can
+                approve once, request a revision or deny it.
+              </p>
+            </details>
+            <details>
+              <summary>How do I run it locally?</summary>
+              <p>
+                Extract the <a href="#downloads">download</a> and open the
+                launcher. The <a href="#downloads">local console</a> runs sample
+                cases without a model key.
+              </p>
+            </details>
+          </div>
+        </section>
+        <div class="closing">
+          <div class="receipt read" aria-hidden="true">
+            <span class="atlas art-file"></span>
+            <div>Read file<small>Allowed</small></div>
+          </div>
+          <div class="receipt send" aria-hidden="true">
+            <span class="atlas art-plane"></span>
+            <div>Send email<small>Blocked</small></div>
+          </div>
+          <div class="atlas art-shield" aria-hidden="true"></div>
+          <h2>Before you <em>hit send.</em></h2>
+          <p>
+            Check the recipient and message, approve a single action,<br />
+            or replay the request under another policy.
+          </p>
+          <a class="cta btn primary large" href="#downloads"
+            >Download the app <i data-icon="arrow"></i
+          ></a>
+        </div>
+      </section>
+      <section id="investigate" hidden>
+        <div class="bar">
+          <h1>Investigation</h1>
+          <shield-actions class="actions">
+            <button class="btn" data-symbol="inbox" id="review-case">
+              Get local app</button
+            ><button class="btn" data-symbol="print" id="print">
+              Print report</button
+            ><button class="btn highlight" id="export">
+              <i data-icon="download"></i>Export trace
+            </button>
+          </shield-actions>
+        </div>
+        <p>
+          Compare the same scripted tool calls with AgentShield off and on. All
+          effects are simulated.
+        </p>
+        <div class="controls">
+          <label
+            >Case type<select class="field" id="kind">
+              <option>All cases</option>
+              <option>Attack</option>
+              <option>Legitimate</option>
+            </select></label
+          ><label>Scenario<select class="field" id="cases"></select></label
+          ><button class="btn primary" id="run">
+            Run again <i data-icon="replay"></i>
+          </button>
+        </div>
+        <div id="report" aria-live="polite"></div>
+      </section>
+      <section id="benchmarks" hidden>
+        <div class="bar">
+          <h1>Benchmarks</h1>
+          <button class="btn primary" id="evaluate">
+            Run suite <i data-icon="replay"></i>
+          </button>
+        </div>
+        <p>
+          Scripted sandbox scenarios include related variants. These results
+          measure policy behavior on fixed proposals, not live-model attack
+          rates.
+        </p>
+        <div id="results" aria-live="polite"></div>
+        <div id="checks" aria-live="polite"></div>
+        <div id="study"></div>
+      </section>
+      <section id="downloads" hidden>
+        <h1>Downloads</h1>
+        <p>
+          Run the dashboard on your laptop. The sample suite needs no model key.
+          Real delivery starts disabled.
+        </p>
+        <article class="panel">
+          <h2><i data-icon="box"></i> AgentShield for your laptop</h2>
+          <p>
+            Preview a permission across 68 sample tasks, investigate decisions
+            and review proposed sends. For live use, configure a fixed HTTPS
+            webhook or Resend recipient. Only a separate operator key can
+            approve a real send.
+          </p>
+          <a class="primary btn" href="/download" download
+            ><i data-icon="download"></i>Download ZIP</a
+          >
+        </article>
+        <article class="panel">
+          <h2>Start on your laptop</h2>
+          <p>
+            Install Python 3.12 and extract the ZIP. Open
+            <strong>Start AgentShield.command</strong> on macOS or
+            <strong>Start AgentShield.bat</strong> on Windows. On Linux, run
+            <code>python3 start.py</code> in the extracted folder.
+          </p>
+          <p>
+            The first launch needs internet to install dependencies. The console
+            opens in your browser. Keep the terminal open while you work and
+            press Ctrl+C to stop.
+          </p>
+        </article>
+        <article class="panel">
+          <h2>Connect an agent</h2>
+          <p>
+            Activate the launcher’s .agentshield-venv in the extracted folder.
+            Run a LangGraph workflow with a scripted tool proposal, then compare
+            policies on four adapted tasks.
+          </p>
+          <pre>
+python -m agentshield.example --inbox
+python -m agentshield.comparison</pre>
+          <p>
+            Use the included Python SDK to parse OpenAI, Anthropic or Gemini
+            tool calls. Register callbacks only in a trusted host. See the
+            bundled README for integration details.
+          </p>
+        </article>
+        <article class="panel">
+          <h2>Investigation evidence</h2>
+          <p>
+            Export a case with both execution traces, or download the latest
+            benchmark results in JSON.
+          </p>
+          <shield-actions class="actions">
+            <a class="btn" href="#investigate" data-symbol="search"
+              >Choose case</a
+            >
+            <a class="btn" href="#benchmarks" data-symbol="chart"
+              >Benchmarks</a
+            ></shield-actions
+          >
+        </article>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>AgentShield / Sandbox</span><a href="/docs">API docs ↗</a>
+    </footer>
+  </body>
+</html>

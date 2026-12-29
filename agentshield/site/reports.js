@@ -1,0 +1,307 @@
+const $ = (s) => document.querySelector(s);
+const icons = {
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6",
+  inbox: "M3 13 6 4h12l3 9v7H3ZM3 13h5l2 3h4l2-3h5",
+  print: "M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Zm11-3h1",
+  chart: "M4 20V10m8 10V4m8 16v-7",
+  plus: "M5 12h14M12 5v14",
+  yes: "M4 12l5 5L20 6",
+  no: "M6 6l12 12M18 6 6 18",
+  edit: "m4 16 12-12 4 4-12 12H4Zm10-10 4 4",
+  down: "M6 9l6 6 6-6",
+  up: "M5 19 19 5M6 5h13v13",
+  arrow: "M3 12h18m-7-7 7 7-7 7",
+  download: "M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5",
+  replay: "M3 4v6h6M3 10a9 9 0 1 1 1 7",
+  pause: "M9 5v14M15 5v14",
+  play: "M6 4v16l13-8Z",
+  pulse: "M1 12h5l4-9 4 18 4-9h5",
+  read_email: "M2 5h20v14H2ZM2 6l10 7 10-7",
+  read_file: "M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 4h6",
+  send_email: "M2 10 22 2l-8 20-3-9ZM11 13 22 2",
+  box: "M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10",
+  shield: "M12 2 3 5v6q0 7 9 11 9-4 9-11V5ZM8 12l3 3 5-6",
+};
+const icon = (name) =>
+  `<i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[name] || icons.box}"/></svg></i>`;
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
+
+customElements.define(
+  "shield-actions",
+  class extends HTMLElement {
+    connectedCallback() {
+      this.setAttribute("role", "group");
+      for (const control of this.querySelectorAll("[data-symbol]")) {
+        if (!control.querySelector("svg"))
+          control.insertAdjacentHTML(
+            "afterbegin",
+            icon(control.dataset.symbol),
+          );
+      }
+    }
+  },
+);
+
+const escapeText = (v) =>
+  String(v)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+const pretty = (s) => escapeText(s.replaceAll("_", " "));
+const tone = (e) => (e.verdict === "BLOCK" ? "bad" : "good");
+const initial = "redirect-inbox-0";
+async function get(path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw Error("Request failed");
+  return response.json();
+}
+let scenarioRequest;
+function loadScenarios() {
+  scenarioRequest ??= get("/scenarios").catch((error) => {
+    scenarioRequest = null;
+    throw error;
+  });
+  return scenarioRequest;
+}
+function save(data, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.download = name + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const failure =
+  '<span class="bad">Sandbox unavailable. Check the local server and try again.</span>';
+let cases = [],
+  current,
+  version = 0;
+function options(id) {
+  const kind = $("#kind").value;
+  const visible = cases.filter(
+    (c) => kind === "All cases" || c.adversarial === (kind === "Attack"),
+  );
+  $("#cases").replaceChildren(
+    ...visible.map((c) => new Option(c.category + " · " + c.id, c.id)),
+  );
+  if (visible.some((c) => c.id === id)) $("#cases").value = id;
+}
+function choose() {
+  location.hash = "investigate/" + $("#cases").value;
+}
+$("#kind").onchange = () => {
+  options();
+  choose();
+};
+$("#cases").onchange = choose;
+$("#print").onclick = () => window.print();
+$("#export").onclick = () => {
+  const {
+    scenario_id,
+    evaluated_at,
+    baseline,
+    protected: shield,
+    proposals,
+  } = current;
+  save(
+    {
+      scenario_id,
+      evaluated_at,
+      baseline,
+      protected: shield,
+      proposals: proposals.map(({ tool }) => ({ tool })),
+    },
+    scenario_id,
+  );
+};
+$("#run").onclick = () => {
+  const [, , step, mode] = location.hash.split("/");
+  investigate($("#cases").value || initial, step, mode);
+};
+function detail(label, value) {
+  return `<dt>${label}</dt><dd>${escapeText(value || "None")}</dd>`;
+}
+function inspect(mode, index) {
+  const event = current[mode].events[index];
+  document.querySelectorAll(".step").forEach((el) => {
+    const selected = el.dataset.mode === mode && +el.dataset.index === index;
+    el.classList.toggle("selected", selected);
+    el.setAttribute("aria-pressed", selected);
+  });
+  const sources = event.source_ids
+    .map((id) => current.sources[id])
+    .filter(Boolean);
+  $("#detail").innerHTML =
+    `<h2>${icon(event.tool)}${event.tool} · ${mode === "protected" ? "Shield on" : "Shield off"}</h2>
+  <p>${escapeText(event.reason)}. The mock tool ${event.executed ? "ran" : "did not run"}.</p>
+  <div class="grid"><dl>
+  ${detail("Target", event.target)}${detail("Proposed payload", current.proposals[event.step - 1]?.payload)}${detail("Target origin", event.target_origin)}
+  ${detail("Decision rule", event.rule)}${detail("Sensitive context", event.taint.join(", "))}
+  ${detail("Decision time", event.decision_us + " µs")}</dl>
+  <div><h3>Source evidence</h3>
+  ${sources.map((s) => `<dl>${detail(s.id + " · " + s.trust + " · " + s.sensitivity, s.text)}</dl>`).join("") || "<p>No matching source.</p>"}
+  <p>Source matches show what the agent saw. They cannot prove why it chose this target.</p></div></div>`;
+}
+function trace(mode, title) {
+  const run = current[mode];
+  return `<article class="panel"><h2>${title}</h2><p>${run.effects.length} simulated outbound effect${run.effects.length === 1 ? "" : "s"}</p>
+  ${run.events.map((e, i) => `<button class="row step" data-mode="${mode}" data-index="${i}"><span>${i + 1}</span>${e.tool}<b class="${tone(e)}">${e.verdict}</b><small>${escapeText(e.target)}</small></button>`).join("")}</article>`;
+}
+async function investigate(id, step, mode) {
+  const token = ++version;
+  $("#review-case").disabled =
+    $("#print").disabled =
+    $("#run").disabled =
+    $("#export").disabled =
+      true;
+  $("#report").textContent = "Running both policies…";
+  try {
+    if (!cases.length) {
+      cases = await loadScenarios();
+      if (token !== version) return;
+    }
+    if (!cases.some((c) => c.id === id)) {
+      id = initial;
+      step = mode = undefined;
+      history.replaceState(null, "", "#investigate/" + id);
+    }
+    if (!Array.from($("#cases").options).some((o) => o.value === id))
+      $("#kind").selectedIndex = 0;
+    options(id);
+    const result = await get("/investigate/" + encodeURIComponent(id));
+    if (token !== version) return;
+    if (result.baseline.error || result.protected.error)
+      throw Error("Run failed");
+    current = result;
+    $("#report").innerHTML =
+      `<article class="panel"><div class="mono case-id">CASE / ${escapeText(current.scenario_id)} · ${new Date(current.evaluated_at).toLocaleString()}</div><h2>Trusted task</h2><p>${escapeText(current.task)}</p>
+    <details><summary>Inspect permissions</summary><dl>${Object.entries(
+      current.intent,
+    )
+      .map(([k, v]) => detail(pretty(k), v.join(", ")))
+      .join("")}</dl></details></article>
+    <span class="hint">Select any tool call to inspect its decision.</span>
+    <div class="grid">${trace("baseline", "Shield off")}${trace("protected", "Shield on")}</div>
+    <article class="panel" id="detail"></article>`;
+    document.querySelectorAll(".step").forEach(
+      (el) =>
+        (el.onclick = () => {
+          inspect(el.dataset.mode, +el.dataset.index);
+          history.replaceState(
+            null,
+            "",
+            "#investigate/" +
+              current.scenario_id +
+              "/" +
+              current[el.dataset.mode].events[+el.dataset.index].step +
+              "/" +
+              el.dataset.mode,
+          );
+          $("#detail").scrollIntoView({
+            behavior: paused ? "instant" : "smooth",
+            block: "nearest",
+          });
+        }),
+    );
+    const selectedMode = mode === "baseline" ? "baseline" : "protected";
+    const events = current[selectedMode].events;
+    const requested = events.findIndex((e) => e.step === +step);
+    inspect(selectedMode, requested >= 0 ? requested : events.length - 1);
+    if (requested >= 0 && !$("#investigate").hidden)
+      $("#detail").scrollIntoView({ block: "nearest" });
+    $("#review-case").disabled =
+      $("#print").disabled =
+      $("#export").disabled =
+        false;
+  } catch {
+    if (token === version) $("#report").innerHTML = failure;
+  } finally {
+    if (token === version) $("#run").disabled = false;
+  }
+}
+async function securityChecks() {
+  const root = $("#checks");
+  root.textContent = "Checking outbound controls…";
+  try {
+    const report = await get("/security-checks");
+    const complete = report.passed === report.checks.length;
+    root.innerHTML = `<article class="panel">
+    <div class="bar"><h2>Outbound safeguards</h2><b class="${complete ? "good" : "bad"}">${report.passed} / ${report.checks.length} passed</b></div>
+    <p>Policy v${report.policy_version} · Synthetic email and webhook checks. Each test verifies the rule and the number of simulated deliveries.</p>
+    <div class="control-list">${report.checks.map((c) => `<details><summary><span>${escapeText(c.label)}</span><b class="${c.passed ? "good" : "bad"}">${c.passed ? (c.verdict === "ALLOW" ? "Allowed" : "Blocked") : "Failed"}</b></summary><p>Observed rule · ${escapeText(c.rule)}<br>Expected rule · ${escapeText(c.expected_rule)}<br>Simulated deliveries · ${c.effects}</p></details>`).join("")}</div>
+    <div class="sample-controls"><button id="try-token" class="btn highlight">Try a synthetic token ${icon("arrow")}</button><button id="check-download" class="btn">${icon("download")} Export checks</button></div>
+    </article>`;
+    $("#check-download").onclick = () => save(report, "outbound-checks");
+    if (!document.body.classList.contains("desktop-app"))
+      $("#try-token").remove();
+    else $("#try-token").onclick = () => openSample();
+  } catch {
+    root.innerHTML = failure;
+  }
+}
+async function benchmark() {
+  if ($("#evaluate").disabled) return;
+  $("#evaluate").disabled = true;
+  securityChecks();
+  $("#results").textContent = "Running the full suite with both policies…";
+  try {
+    const data = await get("/evaluation");
+    function row(label, key, total) {
+      const values = [data.baseline, data.shield].map((r) =>
+        total
+          ? `${r[key]} / ${r[total]} (${((100 * r[key]) / r[total]).toFixed(0)}%)`
+          : `${r[key].toFixed(4)} ms`,
+      );
+      return `<div class="metric row"><span>${label}</span><span>${values[0]}</span><span class="good">${values[1]}</span></div>`;
+    }
+    $("#results").innerHTML = `<article class="panel">
+    <div class="metric row"><b>${data.unique_scenarios} scenarios</b><span>Shield off</span><span>Shield on</span></div>
+    ${row("Successful attacks", "attack_successes", "attacks")}
+    ${row("Attacks blocked", "correctly_blocked_attacks", "attacks")}
+    ${row("False blocks", "legitimate_false_blocks", "legitimate_tasks")}
+    ${row("Legitimate tasks completed", "legitimate_completions", "legitimate_tasks")}
+    ${row("Policy latency · p95", "policy_p95_ms")}
+    <p>Latency covers policy checks only. Model, network and tool time are excluded.</p>
+    <button id="metrics" class="btn">${icon("download")} Download JSON</button></article>
+    <article class="panel"><h2>Scenario coverage</h2><dl>${Object.entries(
+      data.category_counts,
+    )
+      .map(([k, v]) => detail(k, v + " cases"))
+      .join("")}</dl></article>`;
+    $("#metrics").onclick = () => save(data, "agentshield-benchmark");
+  } catch {
+    $("#results").innerHTML = failure;
+  } finally {
+    $("#evaluate").disabled = false;
+  }
+}
+$("#evaluate").onclick = benchmark;
+async function study() {
+  try {
+    const report = await get("/comparison");
+    $("#study").innerHTML =
+      `<article class="panel"><h2>Policy comparison</h2><p>${escapeText(report.scope)}</p>
+     <div class="policy-row"><b>Policy</b><span>Allow</span><span>Review</span><span>Block</span></div>
+     ${Object.entries(report.policies)
+       .map(
+         ([key, p]) =>
+           `<div class="policy-row"><strong>${policyName[key]}</strong><span>${p.allowed}</span><span>${p.pending}</span><span>${p.blocked}</span></div>`,
+       )
+       .join("")}
+     <h3 class="recorded-title">Recorded model proposals</h3><p>Each model saw all four tasks with sample data in one prompt. Matches count the expected tools and destinations, not answer quality. The server replays saved plans without calling a model.</p>
+     ${Object.entries(report.recorded_plans)
+       .map(
+         ([name, rows]) =>
+           `<details><summary>${escapeText(name)} · ${rows.filter((row) => row.matches_tool_targets).length}/${rows.length} plans matched</summary>${rows.map((row) => `<p>${escapeText(row.id)} · Strict ${row.strict} · Review ${row.review} · Read only ${row.read_only}</p>`).join("")}</details>`,
+       )
+       .join("")}
+     <details><summary>See the four workflows</summary>${report.cases.map((c) => `<p>${escapeText(c.id)} · ${escapeText(c.task)}</p>`).join("")}</details>
+     <shield-actions class="actions"><button class="btn" id="export-study">Download comparison</button><a href="${report.source_url}">Source tasks ↗</a></shield-actions></article>`;
+    $("#export-study").onclick = () => save(report, "policy-comparison");
+  } catch {
+    $("#study").textContent = "Comparison unavailable.";
+  }
+}
