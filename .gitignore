@@ -9,3 +9,21 @@ build/
 dist/
 .env
 .env.*
+.DS_Store
+.agentshield-venv/
+*.key
+*.sqlite3*
+
+# Enterprise credentials and local recovery material
+*.token
+*.pem
+secrets/
+*.fernet
+
+# npm dependencies
+node_modules/
+
+# Rust workspace build artifacts
+/target/
+
+/supabase/.temp/
