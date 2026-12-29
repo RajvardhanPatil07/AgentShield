@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-astryx-theme="harbor" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery review · AgentShield</title><link rel="stylesheet" href="/assets/harbor-surface.css">
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/app.js"></script><script defer src="/assets/deliveries.js"></script></head>
+<body><main><header>
+  <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 5v6c0 5 4 8 9 11 5-3 9-6 9-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>
+  <strong>AgentShield</strong><span>Enterprise</span>
+</header>
+<h1>Delivery review</h1><p id="delivery-setup" hidden></p>
+<p id="instructions">Check the destination and message before you approve a send. The queue locks after five minutes.</p>
+<form id="delivery-login" class="panel" hidden>
+          <label
+            >Operator access token<input
+              required
+              type="password"
+              class="field"
+              id="delivery-key"
+              autocomplete="off" /></label
+          ><button class="btn primary">Unlock queue</button>
+        </form>
+        <div id="delivery-error" role="alert"></div>
+        <div id="delivery-board" hidden>
+          <div class="actions">
+            <button class="btn" id="delivery-refresh">Refresh</button
+            ><button class="btn" id="delivery-audit">Export audit</button
+            ><button class="btn" id="delivery-stop">Pause</button
+            ><button class="btn" id="delivery-lock">Lock</button>
+          </div>
+          <div id="delivery-state" class="desk-strip"></div>
+          <details><summary>How to read delivery statuses</summary>
+            <p>Accepted means the provider received the request. For unknown outcomes, check provider records before marking the result. There are no automatic retries. An audit hold means no provider call was made. Submit a new request after the collector recovers.</p>
+          </details>
+          <div id="delivery-list"></div>
+        </div>
+      </main></body></html>
