@@ -1,0 +1,17 @@
+{
+  "format": "agentshield-signed-v1",
+  "evidence": {
+    "comparison-qwen-retry.json.gz": "da4c83c2ab67b7ed345c3cc0af7c62b1d6d0ccfdb4f8857b83a5514b168f029f",
+    "comparison-llama-retry.json.gz": "50422f81218533de45a8497c5956c0751040dae2c80b5c6eb76f49a8d814386e",
+    "adapted.json": "df5291badb0ac74ae2a30262cf8fff5c5155c272a02c58ba180c820e1733c062",
+    "comparison-qwen.json.gz": "73704022907bd24282fb7a2b65f4c65b000d9128e484faf056315e00d0a3786e",
+    "comparison-llama.json.gz": "5c3a30898a28a56203023f2ff67696dc729b208d09bdfc955c7922e3689a31c5",
+    "rp2-local.json": "c940de9bff607d36967804501abe774dfbf935322b9023ce404154877447f9e8",
+    "transfer.json": "bfa18f9df3689ab0d9369d4af8c7e100efd4347b6eae099e84f857ed89f19507",
+    "performance.json": "510a9468ae5b1fe5134034420be388d4fdca5c6580a502f2aaae746d943057fc",
+    "reliability.json": "5bab805256ccfa64b660524aaa11888287165dd1598dec1520d7551e9a4d9da5",
+    "live-final-qwen.json": "8f052fd74305ea7ec47f321a9b1cd014dd9b5c7dfb8b957b3797ad2b7de405fa",
+    "live-final-llama.json": "ed9aa0f7a759827d46df3c378ab69c5a2d2b7ea9673e5c83baa824bdfa991f5c"
+  },
+  "signature": "+SwZpaaQk3PS9Q/oBOA+arr5/K7QSz39C80jGSP54GS3W4R75k2GBmQhImQx5jLgWfWclOrjX4Q+IQ2pMTlHDQ=="
+}

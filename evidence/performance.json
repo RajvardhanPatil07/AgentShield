@@ -1,0 +1,26 @@
+{
+  "Baseline": {
+    "p50_us": 17.17,
+    "p95_us": 51.12,
+    "p99_us": 233.5,
+    "decisions": 1590,
+    "tasks_per_second": 1126.2,
+    "peak_python_kib": 76.1
+  },
+  "Static RBAC": {
+    "p50_us": 17.12,
+    "p95_us": 43.29,
+    "p99_us": 152.67,
+    "decisions": 1660,
+    "tasks_per_second": 1243.0,
+    "peak_python_kib": 24.8
+  },
+  "AgentShield": {
+    "p50_us": 20.75,
+    "p95_us": 147.58,
+    "p99_us": 1415.08,
+    "decisions": 2335,
+    "tasks_per_second": 361.2,
+    "peak_python_kib": 34.2
+  }
+}

@@ -1,9 +1,11 @@
 import json
 from dataclasses import asdict
+from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
 
+from agentshield.checks import security_checks
 from agentshield.evaluation import evaluate
 from agentshield.fixtures import scenarios
 from agentshield.runner import run_scenario
@@ -15,6 +17,31 @@ st.caption("Sandboxed tool execution • deterministic policy • evidence-drive
 st.info(
     "All tools are inert; no email is sent and no private files or external websites are accessed."
 )
+workspace = st.sidebar.radio(
+    "Workspace",
+    ["Scripted regression", "RP-2 evidence", "Execution lab", "Policy comparison"],
+    index=3
+    if st.query_params.get("view") in {"compare", "judge"}
+    else 2
+    if st.query_params.get("view") in {"lab", "competition"}
+    else 0,
+)
+if workspace == "Policy comparison":
+    from agentshield.judge_view import show as show_judge
+
+    show_judge(Path(__file__).resolve().parent / "evidence")
+    st.stop()
+if workspace == "Execution lab":
+    from agentshield.lab_view import show
+
+    show(Path(__file__).resolve().parent / "evidence")
+    st.stop()
+if workspace == "RP-2 evidence":
+    from agentshield.rp2_view import show
+
+    show(Path(__file__).resolve().parent / "evidence")
+    st.stop()
+
 cases = {s.id: s for s in scenarios()}
 selected = st.selectbox(
     "Choose an evaluation scenario",
@@ -49,7 +76,13 @@ for col, result in zip((c1, c2), results, strict=True):
                 st.write(f"Target: **{event.target}**")
                 st.write(f"Rule: {event.rule} · {event.reason}")
                 st.write(f"Origin evidence: {event.target_origin}")
-                st.write(f"Source IDs: {', '.join(event.source_ids) or 'none'}")
+                st.write("Target grant", event.target_granted)
+                st.write(
+                    "Target literal in", ", ".join(event.target_matches) or "no observed source"
+                )
+                st.write("Payload token overlap", ", ".join(event.fingerprint_matches) or "none")
+                st.write("Confidential reads", ", ".join(event.confidential_context) or "none")
+                st.write("Confidential grant", event.confidential_granted)
                 st.write(
                     f"Sensitivity: {', '.join(event.taint) or 'PUBLIC / no observed confidential input'}"
                 )
@@ -79,3 +112,10 @@ if "report" in st.session_state:
     fig.update_layout(barmode="group", yaxis={"title": "Percent", "range": [0, 100]})
     st.plotly_chart(fig, width="stretch")
     st.json(report)
+
+st.subheader("Outbound safeguards")
+checks = security_checks()
+st.caption(
+    f"Policy v{checks['policy_version']} · {checks['passed']} / {len(checks['checks'])} synthetic controls passed"
+)
+st.dataframe(checks["checks"], hide_index=True)
