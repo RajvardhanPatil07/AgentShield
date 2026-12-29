@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · AgentShield</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body class="portal">
+<header><a class="brand" href="/"><svg width="23" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5ZM8 12l3 3 5-6"/></svg>AgentShield</a><span id="account"></span><button id="logout" hidden>Sign out</button><section id="theme-control" aria-label="Appearance"></section></header>
+<aside id="art" aria-label="Rocket animation">
+<video id="rocket" muted loop playsinline preload="none" poster="/rocket.jpg" data-src="/rocket.mp4" data-fallback="/rocket.webm" aria-hidden="true"></video>
+<button id="motion" type="button" aria-label="Play animation" hidden>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="play" d="M7 4v16l13-8z"/></svg>
+</button>
+</aside>
+<main>
+<section id="auth">
+<h1 id="heading">Sign in to AgentShield</h1>
+<p id="intro">Review activity on your paired devices.</p>
+<section id="social">
+<button id="google" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.15a11 11 0 0 0 0 9.9Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.07.56 4.22 1.65l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>Continue with Google</button>
+<p id="divider">or continue with email</p>
+</section>
+<form id="credentials">
+<label>Email address<input placeholder="you@example.com" name="email" type="email" autocomplete="email" required></label>
+<section class="password-row"><label for="password">Password</label><button type="button" class="link" id="forgot">Forgot password?</button></section>
+<label><input id="password" placeholder="Enter your password" name="password" type="password" autocomplete="current-password" required></label>
+<button id="submit" class="primary">Sign in</button>
+</form>
+<button class="link" id="signup" hidden>Create an account</button>
+<button class="link" id="switch" hidden>Back to sign in</button>
+
+</section>
+<section id="workspace" hidden>
+<article id="authorize" hidden>
+<h2>Connect this computer?</h2>
+<p id="source"></p>
+<p>Approve only if you started this request from the local AgentShield app. New decision statuses and timestamps will sync to this account.</p>
+<button class="primary" id="approve">Approve connection</button>
+<button id="cancel">Cancel</button>
+</article>
+<div class="line"><h1>Devices</h1><button class="primary" id="issue">Pair device</button></div>
+<p>Decision history from your local workspaces. Updates every 15 seconds. <a href="/#library">Explore sample cases</a></p>
+<article id="pair" hidden>
+<h2>Connect your computer</h2>
+<p>Open Connections → Hybrid in the local app. Enter this single-use code within five minutes. Keep it private.</p>
+<div class="line"><output id="code"></output><button id="copy">Copy code</button></div>
+</article>
+<div id="devices"></div>
+<dialog id="confirm"><h2>Revoke device?</h2><p>Sync will stop and this device’s remote history will be deleted. Local records will stay on the device.</p>
+<form method="dialog" class="line"><button>Cancel</button><button value="revoke" class="danger">Revoke device</button></form></dialog>
+</section>
+<p id="notice"></p>
+<p id="status" role="status"></p>
+<footer>
+<section id="files" aria-label="Workspace resources"></section>
+<section><h2>Run AgentShield locally</h2>
+<p>Download the sandbox for macOS or Windows. Install Python 3.12, extract the ZIP and open Start AgentShield. The first launch installs dependencies. Use sample data only.</p>
+<a class="download" href="/AgentShield.zip" download>Download ZIP ↓</a> <a href="/AgentShield.zip.sha256">Checksum</a>
+<p><a href="/privacy">Privacy</a></p></section>
+</footer>
+</main>
+<nav class="account-links" aria-label="Resources"><a href="/#downloads">Download the app ↗</a><a href="/privacy">Privacy</a></nav>
+</body></html>

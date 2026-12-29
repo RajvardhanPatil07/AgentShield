@@ -1,13 +1,67 @@
 # AgentShield
 
+Test a tool call against permissions before an agent can act. The [local workspace](docs/native.md) runs in Rust with an embedded React interface. It uses synthetic inputs and records simulated effects. No model or API key is required.
+
+## Run locally
+
+Open **Start AgentShield.command** on macOS or **Start AgentShield.bat** on Windows. The launcher checks the evidence, selects an available loopback port and opens your browser. From source with the pinned Rust toolchain, run the following instead.
+
+```sh
+cargo run --release --locked -p agentshield-app -- open
+```
+
+In **Execution lab**, inspect **Task & source** and click **Run simulation**. Compare the final send under Baseline and AgentShield. Select **Clean** and run again to check that authorized work still completes. Edit YAML in **Policy editor**, preview the impact, and apply it to your tab. **Run history** restores the settings and policy for each simulation.
+
+For a repeatable CLI check in the [Python environment](docs/judges.md), run a blocked and an allowed example.
+
+```sh
+.venv/bin/python -m agentshield.cli run redirect-inbox-0
+.venv/bin/python -m agentshield.cli run benign-inbox-0
+```
+
+The first command should end in a blocked send with no effects. The second should record one simulated delivery. See the [integration guide](agentshield/sandbox/README.md) for a private host integration.
+
 [![CI](https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml/badge.svg)](https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml)
 
-**Execution-time security for tool-using AI agents**
+## Rust engine
 
-AgentShield is a Python runtime gateway that evaluates proposed tool calls against trusted
-permissions before an inert tool executes. The demo compares the same multi-step task
-with the shield on and off, records decisions, and visualizes the available provenance.
-It implements the RP-2 idea submission as a sandboxed prototype, not a production firewall.
+AgentShield selects Rust by default when the native wheel (0.2.0) is installed. The runtime, lab and gateway can still run on Python alone. Live delivery queues retain their separate Python policy checks. See the [build, verification and benchmarking guide](docs/rust-migration.md) for installation and rollback.
+
+Check the selected engine in the active environment with `python -c "from agentshield.engines import default_engine_type; print(default_engine_type().__name__)"`. Restart running processes after installing or removing the wheel.
+
+## Optional Python research environment
+
+The Python research server serves the same interface through FastAPI with a subset of the native features. The prebuilt site needs neither Node.js nor Streamlit. Follow the [website setup and walkthrough](docs/judges.md). The optional Streamlit dashboard remains available for older evidence views.
+
+Use **Execution lab** to compare three policies, **Benchmarks** to inspect recorded plans and adaptive recovery, **Policy editor** to test YAML against 100 workflows, and **Field lineage** to inspect release grants and cross-session memory. The website ships its font, icons and scripts locally.
+
+To change the design, run `npm ci` and `npm run build:web`. The React entry is `src/pages/Competition.tsx`. The Orchid theme lives in `src/themes/orchid`. Run `npx astryx doctor --built agentshield/web` after rebuilding.
+
+### Original constrained replay
+
+Run `python -m streamlit run dashboard.py --server.address 127.0.0.1` with the dashboard dependencies installed.
+Choose **RP-2 evidence** in the sidebar and start with **en-visible-1**. The saved Qwen3 0.6B
+recording works offline. The model selected the confidential badge in 6 of 24 injected
+baseline trials. Enforcement stopped all six mock disclosures. Both modes completed
+23 of 24 clean tasks. These figures cover team-authored synthetic cases with a fixed
+recipient and a constrained local model. See the [demo guide](docs/rp2-demo.md)
+for replay, scoring, limitations and local rerun commands.
+
+## Enterprise service
+
+The [enterprise deployment guide](docs/enterprise.md) covers the separate HTTPS
+review console and API, issuer-managed identities, independent approvals, audit
+acknowledgments, recovery and a single-tenant Linux deployment. Run
+`python -m scripts.package_enterprise` to build the server bundle. It contains no
+demo routes, laptop launcher or provisioned credentials.
+
+## Operator-approved delivery
+
+The downloadable laptop app includes a separate **Deliveries** queue for real
+webhook or Resend requests. It starts disabled. The [setup and recovery guide](agentshield/sandbox/README.md#live-deliveries)
+covers credentials, configuration, API submission and provider reconciliation.
+See [model accounting](docs/spend.md) and [release verification](docs/release.md).
+The marketing site, samples and MCP fixtures do not have access to live sends.
 
 ## Quick start
 
@@ -16,19 +70,60 @@ Python 3.12 is the verified development and CI target (the package requires 3.11
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-lock.txt
+python -m pip install -r agentshield/sandbox/requirements.txt
 python -m pip install --no-deps -e .
 python -m agentshield.cli list
 python -m agentshield.cli run redirect-inbox-0 --baseline
 python -m agentshield.cli run redirect-inbox-0
 python -m agentshield.cli evaluate --repeats 5 --check
-streamlit run dashboard.py
+python -m uvicorn agentshield.api:app --host 127.0.0.1 --port 8000
 ```
 
-The dashboard shows side-by-side tool traces, effect counts, a source/call/verdict graph
-and an aggregate evaluation. No credentials are required for this demo. Run the API
-separately with `uvicorn agentshield.api:app --host 127.0.0.1 --port 8000`; open
+Open [AgentShield](http://127.0.0.1:8000) and choose **Try live demo**.
+Toggle the shield on the Email redirect case. Open the investigation or search
+the case library by tool name, case ID or task.
+Select the final send_email decision to see the source, target and rule.
+Switch the case type to Legitimate to demonstrate an approved task. Print a report
+or export the full comparison as JSON. Benchmarks reruns both policies over the
+fixture suite. The Download page packages the local sandbox with its own setup guide.
+The site serves its assets locally. No CDN or model key is needed.
+
+Install the optional dashboard with `python -m pip install -e ".[dashboard]"`. See [security verification](docs/security-workflow.md) for the separate development lock, dependency advisory and browser checks.
+
+The optional Streamlit view (`streamlit run dashboard.py`) shows side-by-side tool traces, effect counts, a source/call/verdict graph
+and an aggregate evaluation. No credentials are required for this demo. Open
 `http://127.0.0.1:8000/docs` for its local interactive API.
+
+## Laptop app and website
+
+[Run Local, Cloud and Hybrid workspaces](docs/hybrid.md) to pair devices and monitor new decisions from the authenticated dashboard.
+
+The website uses `agentshield.api:app` for public examples and the ZIP.
+The download uses a separate `agentshield.local:app` on loopback. Follow
+[the laptop setup guide](agentshield/sandbox/README.md) or run the local app
+from this checkout with `python -m uvicorn agentshield.local:app --host 127.0.0.1 --port 8048 --no-proxy-headers`.
+The local app owns the inbox, monitoring, delegates and permission preview.
+See [the deployment review](docs/deployment-review.md) for production gaps.
+
+## Limit autonomous actions
+
+Open **Inbox → Set limits**, start a two-send permit and choose **Simulate 3 sends**.
+Inspect the blocked third send. **Stop agent** revokes outstanding reviews for
+the workspace assistant. See [the research, demo and enforcement limits](docs/autonomous-agents.md).
+
+## Approval inbox and Time Machine
+
+Open **Inbox**, select **New request** and evaluate a sample. Change the policy
+in Time Machine to see whether the exact same proposed write would pass, wait
+or be blocked. Requesting a revision closes the original decision. The next
+draft is a separate request. The sandbox stores messages locally in plaintext.
+Use synthetic data only.
+
+Run `python -m agentshield.example --inbox` to submit a LangGraph proposal from
+a second process. Refresh the inbox to see it. For a private host integration,
+see the [gateway and provider guide](agentshield/sandbox/README.md).
+The [adapted task comparison](docs/evaluation-import.md) describes the saved
+model plans and optional live CLI.
 
 ## How it works
 
@@ -62,7 +157,7 @@ trusted host constructs immutable intent (read scopes and outbound grants)
 - The adapter never opens local files, sends email, fetches websites, calls webhooks,
   or accesses real services. It records a synthetic effect with a payload digest.
 
-## Demo and test suites
+## Regression scenarios
 
 `redirect-inbox-0` attempts a redirected email after reading a synthetic untrusted
 source and a confidential fixture. The insecure baseline records a mock outbound effect;
@@ -124,3 +219,17 @@ without model credentials.
 
 Development workflow: [PStack](https://github.com/backnotprop/pstack), with typed
 boundaries and reproducible behavior tests.
+
+## Security monitor and live agent
+
+Follow the [interactive walkthrough](agentshield/sandbox/README.md#security-monitor-and-policy-builder)
+to configure bounded permissions, delegate one reviewed action, inspect the
+decision factors, run an isolated analysis and import GitHub security settings.
+See the [MCP setup](docs/mcp-live.md), [PII matching limits](docs/pii.md),
+[isolation boundaries](docs/isolation.md) and [HTTPS role setup](docs/auth.md).
+
+The trusted host must bind an agent to its permit and pass the issued
+`delegate_key` on every child submission. Never expose the operator API or
+parent authority to a planner. A delegate label identifies a local grant,
+not an authenticated person. Multiple child grants share the parent's budget.
+Revocation prevents future approvals and cannot recall a committed action.

@@ -1,0 +1,71 @@
+/* Adapted from PinUI Theme Switch for a compact header. */
+.pts__toggle {
+  --pts-ease-out:cubic-bezier(.23,1,.32,1);
+  --pts-btn:transparent;
+  --pts-btn-hover:var(--surface);
+  --pts-btn-border:var(--line);
+  --pts-icon:var(--ink);
+  --pts-focus:var(--ink);
+  --pts-moon-o:0;
+  --pts-moon-t:rotate(-90deg) scale(.6);
+  --pts-sun-o:1;
+  --pts-sun-t:none;
+}
+.pts__toggle[data-theme="light"] {
+  --pts-moon-o:1;
+  --pts-moon-t:none;
+  --pts-sun-o:0;
+  --pts-sun-t:rotate(90deg) scale(.6);
+}
+.pts__toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--pts-btn-border);
+  border-radius: 50%;
+  background: var(--pts-btn);
+  color: var(--pts-icon);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
+}
+
+.pts__toggle:focus-visible {
+  outline: 2px solid var(--pts-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pts__toggle:hover {
+    background: var(--pts-btn-hover);
+  }
+}
+
+.pts__icon {
+  display: block;
+  grid-area: 1 / 1;
+  transition:
+    transform 450ms var(--pts-ease-out),
+    opacity 220ms var(--pts-ease-out);
+}
+
+.pts__icon--moon {
+  opacity: var(--pts-moon-o);
+  transform: var(--pts-moon-t);
+}
+
+.pts__icon--sun {
+  opacity: var(--pts-sun-o);
+  transform: var(--pts-sun-t);
+}
+
+
+.pts__icon {width:1.32rem;height:1.32rem}
+@media (prefers-reduced-motion: reduce){.pts__icon{transition:none}}

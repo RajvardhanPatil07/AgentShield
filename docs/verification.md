@@ -26,3 +26,32 @@ Commands: `ruff check .`, `ruff format --check .`, `python -m pip check`,
   wall-clock suite execution; see the raw measurements.
 - No live model call, real external tool effect, or production security guarantee
   is asserted. GitHub CI status must be checked against the published commit separately.
+
+## Local integration run, 27 December 2026
+
+The expanded suite passed 198 tests with the MCP extra installed. Ruff checks,
+formatting and dependency checks passed. Five rounds of 68 scripted cases met
+the regression thresholds. The browser workflow ran at 1280 and 390 pixels in
+Chromium, Firefox and WebKit with temporary data. A separate check against the
+running inbox caught a line break in the score 100. After widening the score
+column, all three engines rendered it on one line at 1360 and 390 pixels.
+
+A clean ZIP extraction installed the sandbox and MCP requirements. A local
+Qwen3 0.6B run in guided mode created a pending request over MCP using a
+temporary database. The autonomous run failed the required tool sequence.
+The tested dashboard counter uses WebAssembly. The optional macOS Python
+worker did not pass its startup probes and was left disabled. HTTPS role
+checks used a test client. No public deployment or external delivery was tested.
+
+## Live delivery pilot verification
+
+The local production-readiness pass ran 242 automated tests. The browser
+suite exercised the public and desktop apps at desktop and mobile widths
+in Chromium, Firefox and WebKit. A separate operator test submitted synthetic
+text and received one real HTTP POST in each engine at a temporary loopback
+receiver. Tests also exercised duplicate approvals, invalid roles, expired
+grants, policy changes, pausing, and crash recovery. No external recipient was
+contacted. Resend responses were mocked. The ZIP and SHA-256 were verified
+locally. GitHub attestations, external provider credentials, Windows and
+Linux installation, independent security assessment and remote audit storage
+have not been verified by this pass.
