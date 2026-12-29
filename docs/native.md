@@ -4,9 +4,20 @@ Use the local sandbox to inspect tool decisions, test YAML policies and export s
 
 ## Start
 
-Extract the archive. Open **Start AgentShield.command** on macOS or **Start AgentShield.bat** on Windows. The launcher checks the evidence and opens a browser on an available loopback port. Stop the server with Ctrl-C.
+**Windows 10 or 11 (x64)** — Right-click the ZIP, choose **Extract All**, then open the extracted AgentShield folder and double-click **Start AgentShield.bat**. Keep the terminal open during the demo. The combined submission ZIP and the Windows build include `bin\agentshield.exe`. No compiler or administrator access is needed.
 
-For a fixed address, run the commands below from the extracted folder. Open http://127.0.0.1:8765. If the port is busy, use `./bin/agentshield serve 0` and open the printed URL.
+**macOS (Apple Silicon)** — Extract the archive and open **Start AgentShield.command**.
+
+The launcher checks the evidence and opens a browser on an available loopback port. If the browser stays closed, copy the printed local URL into your browser. Stop the server with Ctrl-C. If your device blocks unsigned apps, follow your organization's software policy. The submission includes a recorded walkthrough at `submission/Native-demo.mp4`.
+
+To run manually in PowerShell from the extracted folder, use the following commands.
+
+```powershell
+.\bin\agentshield.exe check evidence
+.\bin\agentshield.exe serve 0
+```
+
+On macOS, for a fixed address, run the commands below from the extracted folder. Open http://127.0.0.1:8765. If the port is busy, use `./bin/agentshield serve 0` and open the printed URL.
 
 ```sh
 ./bin/agentshield check evidence

@@ -27,12 +27,15 @@ from .lab_cases import catalog
 from .lab_evidence import read
 from .lab_model import Composer
 from .lab_policy import DEFAULT, MODES, STANDARD, parse
+from .playground import Exercise, evaluate, live
+from .review import install_review
 from .rp2_cases import OWNER
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT.parent / "evidence"
 CASES = catalog()
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+install_review(app)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
 
@@ -73,6 +76,7 @@ def setup():
             for k, s in CASES.items()
         ],
         digest=STANDARD.digest,
+        email_review=True,
         models=models(),
         modes=MODES,
         policy=DEFAULT,
@@ -312,4 +316,27 @@ def recording(name: str, index: int):
     return {**row, "engine": "saved", "model": report(name)["model"]["name"]}
 
 
+@app.get("/try")
+def playground():
+    from fastapi.responses import FileResponse
+
+    return FileResponse(ROOT / "web" / "try.html")
+
+
+@app.get("/sandbox-data.json")
+def sandbox_data():
+    return dict(models=models(), cases={k: evaluate(k) for k in ("private", "redirect", "public")})
+
+
+@app.post("/api/playground")
+def playground_run(request: Exercise):
+    return live(request)
+
+
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True))
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=18791, access_log=False, proxy_headers=False)

@@ -1,0 +1,164 @@
+@font-face {
+  font-family: Inter;
+  src: url(/inter.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101318;
+  color: #f3f5fa;
+  font:
+    15px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+header,
+main {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  padding: 22px 0;
+  border-bottom: 1px solid #323841;
+  margin-bottom: 46px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+header > a {
+  font-size: 19px;
+  font-weight: 700;
+}
+nav {
+  gap: 22px;
+  font-size: 14px;
+}
+h1 {
+  margin: 0.2em 0;
+  font-size: clamp(30px, 4.3vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+h2 {
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+p {
+  color: #b9c2ce;
+  max-width: 76ch;
+}
+small,
+a:hover {
+  color: #9ce6cc;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 28px 0;
+}
+form,
+section {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid #343b46;
+  border-radius: 18px;
+  background: #191e25;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 7px;
+}
+label:first-child {
+  margin-top: 0;
+}
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid #434d5d;
+  border-radius: 9px;
+  background: #10141b;
+  color: inherit;
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+}
+button {
+  cursor: pointer;
+  width: auto;
+  background: #29313c;
+  margin: 5px 0;
+}
+button:hover {
+  border-color: #99e4cc;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.primary {
+  width: 100%;
+  background: #9ce6cc;
+  color: #10251d;
+  font-weight: 700;
+  padding: 14px;
+}
+article {
+  padding: 16px 0;
+  border-top: 1px solid #363f4a;
+  overflow-wrap: anywhere;
+}
+article b {
+  display: block;
+  font-size: 19px;
+  color: #9ce6cc;
+}
+article[data-risk="true"] b {
+  color: #ffad91;
+}
+#hint,
+#privacy,
+article p {
+  font-size: 13px;
+}
+#privacy {
+  margin-bottom: 40px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  header {
+    margin-bottom: 24px;
+  }
+  .row {
+    gap: 5px;
+  }
+}

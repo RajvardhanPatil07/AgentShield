@@ -356,3 +356,90 @@
     display: none;
   }
 }
+#lab-downloads {
+  padding: 0;
+  margin: 1.5rem 0 2.5rem;
+}
+#lab-downloads h2 { margin: 0; }
+#lab-downloads > p { max-width: none; }
+.lab-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.6rem);
+}
+.lab-options > section {
+  padding: clamp(1.35rem, 3vw, 2.6rem);
+  background: #191b1e;
+  border-radius: 1.25rem;
+  color: #f3f4f6;
+}
+.lab-options .recommended {
+  background: linear-gradient(110deg, #1e3040, #191b1e 85%);
+}
+.lab-options h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .85rem;
+  margin: 0 0 2.5rem;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 590;
+  letter-spacing: -.04em;
+}
+.lab-options h3 svg { width: .94em; height: .94em; }
+.lab-options small {
+  margin-inline-start: auto;
+  color: #99d3ff;
+  font-size: .825rem;
+  font-weight: 530;
+  letter-spacing: normal;
+}
+.lab-options small::before { content: "✓ "; }
+#lab-downloads .lab-file {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .35rem .65rem;
+  padding: 1.1rem 1.35rem;
+  min-height: 5.6rem;
+  border-radius: .85rem;
+  border: 1.5px solid #44484d;
+  color: #f5f7fa;
+  transition: background-color .15s, border-color .15s;
+}
+.lab-file strong {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+.lab-file span {
+  font-size: .975rem;
+  color: #bbc1cd;
+}
+.lab-file svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 1.45rem;
+  height: 1.45rem;
+}
+#lab-downloads .recommended .lab-file { background: #0075ce; border-color: #0075ce; color: white; }
+.recommended .lab-file span { color: white; }
+#lab-downloads .lab-file:hover { background: #242d36; border-color: #6bbfff; }
+#lab-downloads .recommended .lab-file:hover { background: #0065b5; }
+#lab-downloads a:focus-visible { outline: 3px solid #8ed1ff; outline-offset: 4px; }
+#lab-downloads .lab-options p {
+  color: #bbc1cd;
+  margin: 1.3rem 0 .6rem;
+  font-size: .925rem;
+}
+.lab-options strong { font-weight: 560; }
+#lab-downloads .lab-hash { color: #62bcff; font-size: .9rem; }
+.lab-hash:hover { text-decoration: underline; }
+#lab-downloads > p:last-child { margin: 1rem 0 0; font-size: .875rem; }
+@media (max-width: 800px) {
+  .lab-options { grid-template-columns: 1fr; }
+  .lab-options h3 { margin-bottom: 1.25rem; }
+  .lab-options .recommended { order: -1; }
+  #lab-downloads .lab-file { padding: .9rem 1rem; }
+  .lab-file span { font-size: .875rem; }
+}

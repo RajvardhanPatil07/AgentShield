@@ -17,15 +17,21 @@ def probe(origin):
 
         html = get("/").text
         assert 'id="send-demo"' in html
+        assert 'href="/try"' in html and 'name="google-site-verification"' in html
+        assert 'id="engine"' in get("/try").text
+        cases = get("/sandbox-data.json").json()["cases"]
+        assert cases["private"]["results"]["AgentShield"]["effects"] == 0
+        assert cases["public"]["results"]["AgentShield"]["outcome"] == "completed"
         assert 'id="auth"' in get("/account").text
         assert len(get("/scenarios.json").json()) == 68
         assert get("/security-checks.json").json()["passed"] == 8
         manifest = get("/release.json").json()
-        path = manifest["archive"]
-        if urlsplit(path).netloc or not path.startswith("/") or path not in html:
-            raise ValueError("Unexpected archive URL")
-        digest = hashlib.sha256(get(path).content).hexdigest()
-        assert digest == manifest["sha256"] == get(path + ".sha256").text.split()[0]
+        for item in [manifest, *manifest.get("platforms", {}).values()]:
+            path = item["archive"]
+            if urlsplit(path).netloc or not path.startswith("/") or path not in html:
+                raise ValueError("Unexpected archive URL")
+            digest = hashlib.sha256(get(path).content).hexdigest()
+            assert digest == item["sha256"] == get(path + ".sha256").text.split()[0]
         print("Public pages, fixtures and download verified")
 
 

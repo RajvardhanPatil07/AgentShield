@@ -2,6 +2,16 @@
 
 Test a tool call against permissions before an agent can act. The [local workspace](docs/native.md) runs in Rust with an embedded React interface. It uses synthetic inputs and records simulated effects. No model or API key is required.
 
+## Start without an account
+
+[Try the document sandbox](https://agentshield-incursion.pages.dev/try) to compare precomputed policy decisions in the browser. The scripted planner checks for redirect and private-record keywords. This is a demonstration, not a document safety classifier.
+
+For live inference, install the package with `python -m pip install -e .`, start Ollama, run `ollama pull qwen3:0.6b` and launch `python -m agentshield.webapp`. Open the [local sandbox](http://127.0.0.1:18791/try). Use non-sensitive text. The model chooses a simulated action from fixed options. Review a public-only retry after a block or reject it. Download the decision record to compare model and policy digests, seed and outcomes. Keep the original inputs separately to repeat the experiment. See [planner evaluations](docs/planner-evals.md) for paired runs.
+
+## Optional integrations
+
+Run `python -m agentshield.webapp` in the Python environment and open the [AgentShield workspace](http://127.0.0.1:18791/). Choose **Integrations** to check a draft without sending, connect Gmail for a reviewed message to yourself, or try a sample. See the [email review guide](docs/live-review.md) for permissions, incident reports and the browser extension.
+
 ## Run locally
 
 Open **Start AgentShield.command** on macOS or **Start AgentShield.bat** on Windows. The launcher checks the evidence, selects an available loopback port and opens your browser. From source with the pinned Rust toolchain, run the following instead.
@@ -36,6 +46,20 @@ The Python research server serves the same interface through FastAPI with a subs
 Use **Execution lab** to compare three policies, **Benchmarks** to inspect recorded plans and adaptive recovery, **Policy editor** to test YAML against 100 workflows, and **Field lineage** to inspect release grants and cross-session memory. The website ships its font, icons and scripts locally.
 
 To change the design, run `npm ci` and `npm run build:web`. The React entry is `src/pages/Competition.tsx`. The Orchid theme lives in `src/themes/orchid`. Run `npx astryx doctor --built agentshield/web` after rebuilding.
+
+### Check your own email
+
+Start `python -m streamlit run dashboard.py --server.address 127.0.0.1` with the dashboard dependencies installed. Choose **Execution lab → Check my email**, enter your address and write a short draft. Check it once with the recipient blank and once with a different address. The preview uses the active policy and never delivers the draft. Try the harmless marker `canary_x9` to see a restricted-content block. Avoid pasting real secrets.
+
+The [account portal](deploy/portal/README.md) supports Google and email links. Its separate inbox check compares a proposed recipient with the verified account and can send a fixed receipt when the operator configures delivery. Neither path reads your mailbox.
+
+### Local planner comparisons
+
+The [evaluation guide](docs/planner-evals.md) covers the guided decision loop, two local models, nine additional multilingual workflow pairs, and a two-task AgentDojo Workspace run. Open **Execution lab → Benchmarks** in Streamlit or check the saved results offline.
+
+```sh
+.venv/bin/python -m agentshield.scorecard evidence/challenge-guided
+```
 
 ### Original constrained replay
 

@@ -8,7 +8,7 @@ function node(tag, text, cls = "") {
 const stamp = (seconds) => new Date(seconds * 1000).toLocaleString();
 const online = (d) => Date.now() / 1000 - d.seen < 40;
 const blocked = (e) => ["blocked", "denied"].includes(e.status);
-export function workspace(client, run) {
+export function workspace(client, run, onNavigate) {
   let devices = [],
     events = [],
     view = "overview",
@@ -46,6 +46,7 @@ export function workspace(client, run) {
     list.hidden = !["overview", "fleet"].includes(view);
     if (focus) el("view-title").focus();
     if (view === "activity") history();
+    if (focus) onNavigate();
   }
   for (const tab of tabs) tab.onclick = () => navigate(tab.dataset.view);
   function rows(root, items, empty) {
@@ -141,6 +142,8 @@ export function workspace(client, run) {
     }
     counts.hidden = el("recent").hidden = !devices.length;
     progress();
+    el("inbox-test").hidden = sample;
+    el("sample").setAttribute("aria-pressed", String(sample));
     el("sample").textContent = sample
       ? "Exit sample workspace"
       : "Try sample workspace";

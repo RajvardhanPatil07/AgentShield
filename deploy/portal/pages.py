@@ -10,6 +10,7 @@ from shutil import copyfile
 
 from agentshield.judge_scores import matched
 from agentshield.lab_evidence import read
+from deploy.portal.downloads import download_panel, lab_downloads
 from deploy.portal.installers import native_links
 
 ORIGIN = "https://agentshield-incursion.pages.dev"
@@ -19,6 +20,13 @@ PAGES = {
         "Choose the workspace that fits your task.",
         """
 <h2>Explore a decision</h2><p>Open the <a href="/#library">case library</a>, pick a workflow and compare the two traces. Select an event to inspect its destination and rule. Export the trace to preserve the example.</p>
+<h2 id="local-model">Try your own document</h2><p>Open the <a href="/try">browser sandbox</a> without signing in. It selects a recorded trace using simple rules. For live inference, install Ollama and Python 3.12, then run these commands in a virtual environment. Start Ollama first.</p>
+<pre>git clone https://github.com/RajvardhanPatil07/AgentShield.git
+cd AgentShield
+python -m pip install -e .
+ollama pull qwen3:0.6b
+python -m agentshield.webapp</pre>
+<p>Open http://127.0.0.1:18791/try and choose a local model. Only a fixed set of simulated actions is available. Use non-sensitive text. Gmail, Drive and Slack are optional and separate.</p>
 <h2>Run locally</h2><p>The <a href="/getting-started">Python dashboard</a> includes sample requests, a review inbox and optional device sync. Live deliveries start disabled.</p>
 <h2>Test a policy</h2><p>Use the <a href="/integrations">interactive policy example</a> or explore the <a href="/#benchmarks">recorded experiments</a>. The separate native Rust lab supports policy previews, signed traces and local models. Its simulated writes never send mail.</p>""",
     ),
@@ -125,7 +133,8 @@ def resources(dist, archive):
     release = {
         "version": version,
         "date": datetime.now(UTC).date().isoformat(),
-        "archive": "/" + str(archive),
+        "archive": "/" + archive.as_posix(),
+        "platforms": lab_downloads(dist),
         "sha256": hashlib.sha256((dist / archive).read_bytes()).hexdigest(),
     }
     (dist / "release.json").write_text(json.dumps(release))
@@ -204,6 +213,11 @@ def resources(dist, archive):
                 '<section id="workspace" hidden><button class="link" data-find>Search devices and pages ⌘K</button>',
             )
         elif path == "index":
+            if release["platforms"]:
+                start = html.index("<h1>Downloads</h1>") + len("<h1>Downloads</h1>")
+                end = html.index('<article class="panel">', start)
+                html = html[:start] + download_panel(release["platforms"]) + html[end:]
+                html = html.replace("Download ZIP</a>", "Download Python dashboard</a>")
             lab = "<h2>What’s in the separate Rust lab?</h2>"
             html = html.replace(lab, lab + native_links(dist))
             html = html.replace(

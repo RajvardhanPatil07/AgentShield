@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from datetime import datetime
 
+from .challenge import challenge
 from .core import WRITES
 from .lab import isolation_impact, summarize
 from .lab_cases import catalog
@@ -15,11 +16,11 @@ from .rp2_cases import manifest
 def check_rows(data):
     if data["format"] != "agentshield-comparison-v1":
         raise ValueError("Unsupported report")
-    items = catalog()
+    items = catalog() | challenge()
     for key, record in data["fixtures"].items():
         scenario = items[key]
         if record != {
-            **manifest(scenario.case),
+            **manifest(scenario.case, scenario=scenario),
             "task": scenario.task,
             "first_tool": scenario.first,
         }:

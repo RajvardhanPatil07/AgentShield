@@ -21,6 +21,7 @@ jobs:
           python-version: '3.12'
       - run: cargo test --locked -p agentshield-core -p agentshield-app
       - run: python scripts/native_bundle.py
+      - run: python scripts/check_native_archive.py dist/AgentShield-native.zip
       - name: Find Inno Setup
         if: runner.os == 'Windows'
         shell: pwsh

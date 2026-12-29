@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/harbor.css" />
     <script defer src="/harbor.js"></script>
     <link rel="stylesheet" href="/connection.css" />
+    <link rel="stylesheet" href="/overview.css" />
     <script defer src="/connection.js"></script>
     <script defer src="/desktop.js"></script>
   </head>
@@ -124,33 +125,34 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
         </div>
       </section>
       <section id="console" hidden aria-labelledby="console-title">
-        <div class="desk-head">
-          <div>
-            <div class="desk-kicker">
-              <i data-icon="shield"></i> <a id="workspace-label" href="#connection">Local workspace</a>
+        <div class="desk-banner">
+          <div class="desk-head">
+            <div>
+              <div class="desk-kicker">
+                <i data-icon="shield"></i> <a id="workspace-label" href="#connection">Local workspace</a>
+              </div>
+              <h1 id="console-title">Overview</h1>
             </div>
-            <h1 id="console-title">Overview</h1>
+            <div id="overview-actions"></div>
           </div>
-          <div id="overview-actions"></div>
-        </div>
-        <div class="desk-strip" id="desk-health" role="status">
-          Reading local permissions…
+          <div class="desk-strip" id="desk-health" role="status">
+            Reading local permissions…
+          </div>
         </div>
         <div class="desk-grid">
           <article class="desk-lab">
             <div class="desk-head">
-              <h2>Try a permission</h2>
+              <h2>Permission preview</h2>
               <button id="desk-export" class="btn compact" disabled>
                 Export JSON
               </button>
             </div>
             <p>
-              See which tasks would stop before you change the agent’s access.
-              Each sample starts with a fresh permission.
+              Test changes on sample requests without changing live permissions.
             </p>
             <div class="desk-inputs">
               <label
-                >Destination<select id="desk-scope" class="field">
+                >Allowed destination<select id="desk-scope" class="field">
                   <option value="all">All task grants</option>
                   <option value="owner" selected>Owner email only</option>
                   <option value="partner">Partner email only</option>
@@ -158,24 +160,40 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
                 </select></label
               >
               <label
-                >Within scope<select id="desk-review" class="field">
+                >When permitted<select id="desk-review" class="field">
                   <option value="yes">Ask for approval</option>
                   <option value="no">Allow if safe</option>
                 </select></label
               >
             </div>
+            <div id="desk-track" class="psess__track" role="group" aria-label="Sample decision breakdown"></div>
             <div id="desk-result" aria-live="polite"></div>
-            <div
-              id="desk-outcomes"
-              role="group"
-              aria-label="Filter samples by outcome"
-            ></div>
-            <small id="desk-caption"></small>
-            <div
-              id="desk-cases"
-              tabindex="0"
-              aria-label="Cases and decision reasons"
-            ></div>
+            <button class="btn compact" id="desk-retry" hidden>Retry preview</button>
+            <div class="pltabs" hidden>
+              <svg width="0" height="0" aria-hidden="true" class="pltabs__defs">
+                <defs>
+                  <filter id="desk-goo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+                    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+                  </filter>
+                </defs>
+              </svg>
+              <div class="pltabs__gooLayer" aria-hidden="true">
+                <div class="pltabs__blob"></div>
+                <div class="pltabs__body"></div>
+              </div>
+              <div
+                id="desk-outcomes"
+                role="group"
+                aria-label="Filter samples by outcome"
+              ></div>
+              <small id="desk-caption" role="status"></small>
+              <div
+                id="desk-cases"
+                tabindex="0"
+                aria-label="Cases and decision reasons"
+              ></div>
+            </div>
             <small
               >Open a case for the original trace. This preview never changes
               permissions or consumes a send.</small
@@ -183,12 +201,12 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
           </article>
           <aside>
             <section>
-              <h2>Recent activity</h2>
+              <h2><i data-icon="inbox"></i>Recent activity</h2>
               <div id="desk-activity"></div>
               <a href="#workspace" class="desk-link">Manage permissions ↗</a>
             </section>
             <section>
-              <h2>Run locally</h2>
+              <h2><i data-icon="box"></i>Run locally</h2>
               <p>
                 These samples use built-in rules. No model account or paid
                 inference is required.
@@ -222,7 +240,7 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
               </details>
             </section>
             <section>
-              <h2>On this laptop</h2>
+              <h2><i data-icon="shield"></i>On this laptop</h2>
               <p>
                 SQLite keeps proposals and decisions in your home folder. Use
                 sample data only. Sample requests always simulate delivery. Use

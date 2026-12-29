@@ -39,4 +39,4 @@ if __name__ == "__main__":
     if args.sign:
         sign()
     else:
-        package()
+        package(submission=True)

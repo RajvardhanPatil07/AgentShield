@@ -90,6 +90,14 @@ def shared(request: Request):
     return FileResponse(ROOT / "site" / request.url.path.rsplit("/", 1)[-1])
 
 
-for asset in ("style.css", "reports.js", "replay.js", "replay.css", "objects.png", "inter.woff2"):
+for asset in (
+    "style.css",
+    "reports.js",
+    "replay.js",
+    "replay.css",
+    "objects.png",
+    "inter.woff2",
+    "normal.woff2",
+):
     app.add_api_route("/" + asset, shared, methods=["GET", "HEAD"])
 app.mount("/", StaticFiles(directory=ROOT / "dashboard", html=True))

@@ -178,6 +178,7 @@ def create_app():
         "replay.css",
         "objects.png",
         "inter.woff2",
+        "normal.woff2",
     ):
         web.add_api_route("/" + file, shared, methods=["GET", "HEAD"])
     web.mount("/", StaticFiles(directory=ROOT / "dashboard", html=True))

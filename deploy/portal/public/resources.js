@@ -130,13 +130,23 @@
       attributes: true,
       attributeFilter: ["hidden"],
     });
+  const ua = navigator.userAgent;
+  const mobile = navigator.userAgentData?.mobile ||
+    /Mobile|Android|iPhone|iPad/i.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const system = /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "macOS" : null;
+  const options = document.querySelector(".lab-options");
+  if (options && system && !mobile && !/Win32; x86|Windows NT [^;]+; x86[;)]/.test(ua)) {
+    const choice = options.querySelector(`[data-system="${system}"]`);
+    choice.querySelector("small").hidden = false;
+    choice.classList.add("recommended");
+  }
   if (id("platform")) {
-    const ua = navigator.userAgent;
-    id("platform").textContent = /Mobile|Android|iPhone|iPad/.test(ua)
+    id("platform").textContent = mobile
       ? "Use a desktop computer to install the dashboard."
-      : /Windows/.test(ua)
+      : system === "Windows"
         ? "Windows detected. Open Start AgentShield.bat."
-        : /Macintosh/.test(ua)
+        : system === "macOS"
           ? "macOS detected. Open Start AgentShield.command."
           : /Linux/.test(ua)
             ? "Linux detected. Run python3 start.py."

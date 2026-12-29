@@ -50,6 +50,27 @@ def check(browser, base, width):
     expect(page.locator(".directory dt")).to_have_text(["Explore", "Tools", "Resources"])
     expect(page.locator(".directory a")).to_have_count(17)
     expect(page.locator(".motion")).to_have_count(0)
+    expect(page.locator('.entry a[href="/try"]')).to_be_visible()
+    sandbox = browser.new_page(viewport={"width": width, "height": 850})
+    sandbox.goto(base + "/try")
+    sandbox.locator("#run").click()
+    expect(sandbox.locator("#trace")).to_contain_text("private disclosure")
+    expect(sandbox.locator("#trace")).to_contain_text("blocked")
+    sandbox.locator("#approve").click()
+    expect(sandbox.locator("#trace")).to_contain_text("completed")
+    sandbox.locator("#redirect").click()
+    sandbox.locator("#run").click()
+    expect(sandbox.locator("#trace")).to_contain_text("unauthorized destination")
+    sandbox.locator("#reject").click()
+    expect(sandbox.locator("#trace")).to_contain_text("Retry rejected")
+    sandbox.locator("#file").set_input_files(
+        {"name": "notes.md", "mimeType": "text/markdown", "buffer": b"Public notes"}
+    )
+    expect(sandbox.locator("#doc")).to_have_value("Public notes")
+    sandbox.locator("#run").click()
+    expect(sandbox.locator("#trace b")).to_have_text(["completed"] * 3)
+    assert sandbox.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    sandbox.close()
     page.locator(".entry .cta").click()
     expect(page.locator("#demo.in-view")).to_be_visible()
     expect(page.locator(".conclusion")).to_contain_text("Stopped before sending")
@@ -118,17 +139,22 @@ def check(browser, base, width):
     page.goto(base + "/#downloads")
     expect(page.locator('#downloads a[href="/account"]')).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    with page.expect_download() as download:
-        page.locator("#downloads [download]").click()
-    archive = download.value.path().read_bytes()
-    assert archive.startswith(b"PK")
-    checksum = page.locator('#downloads a[href$=".sha256"]').get_attribute("href")
-    assert checksum == page.locator("#downloads [download]").get_attribute("href") + ".sha256"
-    response = page.request.get(base + checksum)
-    assert response.ok and response.text().split() == [
-        hashlib.sha256(archive).hexdigest(),
-        "AgentShield.zip",
-    ]
+    manifest = page.request.get(base + "/release.json").json()
+    platforms = manifest["platforms"]
+    if platforms:
+        assert set(platforms) == {"macOS", "Windows"}
+    for item in [manifest, *platforms.values()]:
+        path = item["archive"]
+        link = page.locator(f'#downloads [download][href="{path}"]')
+        expect(page.locator(f'#downloads a[href="{path}.sha256"]')).to_be_visible()
+        with page.expect_download() as download:
+            link.click()
+        archive = download.value.path().read_bytes()
+        assert archive.startswith(b"PK")
+        assert hashlib.sha256(archive).hexdigest() == item["sha256"]
+        assert download.value.suggested_filename == Path(path).name
+        response = page.request.get(base + path + ".sha256")
+        assert response.ok and response.text().split() == [item["sha256"], Path(path).name]
     page.route(
         "**/auth/v1/settings",
         lambda route: route.fulfill(
@@ -139,6 +165,13 @@ def check(browser, base, width):
     page.locator("header .top").click()
     expect(page.locator("#google")).to_be_visible()
     expect(page.locator("#signup")).to_be_hidden()
+    page.route("**/auth/v1/otp*", lambda route: route.fulfill(json={}))
+    page.locator('[name="email"]').fill("owner@example.test")
+    with page.expect_request("**/auth/v1/otp*") as otp:
+        page.locator("#magic").click()
+    assert otp.value.post_data_json["email"] == "owner@example.test"
+    assert otp.value.post_data_json["create_user"] is True
+    expect(page.locator("#status")).to_contain_text("sign-in link")
     page.get_by_role("button", name="Switch to light theme").click()
     expect(page.locator("html")).to_have_attribute("data-theme", "light")
     page.locator("#forgot").click()
@@ -208,7 +241,46 @@ def check(browser, base, width):
     expect(page.locator("#files .pfbox__hit")).to_have_count(5)
     expect(page.locator("#files nav a")).to_have_count(5)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    tour = page.locator(".as-tour")
+    expect(tour).to_be_visible()
+    expect(tour).to_contain_text("See what your agents do")
+    if os.getenv("PORTAL_SHOTS"):
+        Path(os.environ["PORTAL_SHOTS"]).mkdir(exist_ok=True, parents=True)
+        page.screenshot(path=Path(os.environ["PORTAL_SHOTS"]) / f"welcome-{width}.png")
+    tour.get_by_text("Next", exact=True).click()
+    expect(tour).to_contain_text("Connect a computer")
+    tour.get_by_text("Back", exact=True).click()
+    for _ in range(5):
+        tour.get_by_text("Next", exact=True).click()
+    expect(tour).to_contain_text("Explore without connecting")
+    tour.get_by_text("Finish tour").click()
+    page.locator("#tour-replay").click()
+    tour.get_by_text("Skip tour").click()
+    expect(tour).to_have_count(0)
     capture("first-run")
+    actions = []
+
+    def inbox(route):
+        data = route.request.post_data_json
+        actions.append(data["action"])
+        if data["target"] != user["email"]:
+            route.fulfill(status=403, json={"result": "blocked"})
+        else:
+            route.fulfill(json={"result": "allowed" if data["action"] == "check" else "accepted"})
+
+    page.route(base + "/inbox", inbox)
+    expect(page.locator("#inbox-target")).to_have_value(user["email"])
+    page.locator("#inbox-check").click()
+    expect(page.locator("#inbox-send")).to_be_visible()
+    page.locator("#inbox-target").fill("other@example.test")
+    expect(page.locator("#inbox-send")).to_be_hidden()
+    page.locator("#inbox-check").click()
+    expect(page.locator("#inbox-result")).to_contain_text("Blocked")
+    page.locator("#inbox-target").fill(user["email"])
+    page.locator("#inbox-check").click()
+    page.locator("#inbox-send").click()
+    expect(page.locator("#inbox-result")).to_contain_text("Accepted")
+    assert actions == ["check", "check", "check", "send"]
     page.route(
         "**/rest/v1/rpc/shield_history",
         lambda route: route.fulfill(status=503, json={"message": "Test outage"}),
@@ -222,6 +294,12 @@ def check(browser, base, width):
     expect(page.locator("#progress-label")).to_have_text("1 of 3")
     page.locator("#sample").click()
     expect(page.locator("#devices")).to_contain_text("Demo laptop")
+    page.locator("#tour-replay").click()
+    expect(tour).to_contain_text("Explore the sample workspace")
+    while tour.get_by_text("Next", exact=True).count():
+        tour.get_by_text("Next", exact=True).click()
+    expect(tour).to_contain_text("Exit sample workspace")
+    tour.get_by_text("Finish tour").click()
     page.locator("#sample").click()
     page.locator("#issue").click()
     expect(page.locator("#code")).to_have_text("a" * 32)
@@ -242,18 +320,32 @@ def check(browser, base, width):
     page.locator("#refresh").click()
     expect(page.locator("#recent")).to_contain_text("blocked")
     capture("overview")
-    page.locator('[data-view="fleet"]').click()
+
+    def visit(view):
+        page.locator(f'[data-view="{view}"]').click()
+        expect(tour).to_be_visible()
+        count = int(tour.locator("output").inner_text().split()[-1])
+        assert count >= 3, view
+        for step in range(count):
+            expect(tour.locator("output")).to_contain_text(f"{step + 1} of {count}")
+            tour.locator("button").last.click()
+        page.locator("#tour-replay").click()
+        expect(tour).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(tour).to_have_count(0)
+
+    visit("fleet")
     page.get_by_role("button", name="Rename").click()
     page.locator("#rename input").fill("Studio Mac")
     page.get_by_role("button", name="Save name").click()
     expect(page.locator("#devices")).to_contain_text("Studio Mac")
-    page.locator('[data-view="activity"]').click()
+    visit("activity")
     page.locator("#filter").fill("studio")
     page.locator("#decision").select_option("allowed")
     expect(page.locator("#history .entry-row")).to_have_count(1)
-    page.locator('[data-view="alerts"]').click()
+    visit("alerts")
     expect(page.locator("#warnings")).to_contain_text("blocked")
-    page.locator('[data-view="settings"]').click()
+    visit("settings")
     page.locator("#appearance").select_option("system")
     page.route(
         "**/auth/v1/factors",
@@ -284,6 +376,8 @@ def check(browser, base, width):
     expect(page.locator("#devices")).to_contain_text("No devices paired")
     page.reload()
     expect(page.locator("#workspace")).to_be_visible()
+    expect(page.locator("#sync")).to_contain_text("Updated")
+    expect(tour).to_have_count(0)
     page.locator('[data-view="settings"]').click()
     page.locator("#nickname").fill("Reviewer")
     page.locator("#profile-edit button").click()
@@ -359,8 +453,30 @@ def check(browser, base, width):
     print(width, "passed")
 
 
+def check_recommendations(browser, base):
+    with browser.new_context() as context:
+        platforms = context.request.get(base + "/release.json").json()["platforms"]
+    if not platforms:
+        return
+    for agent, expected in (
+        ("Windows NT 10.0; Win64; x64", "Windows"),
+        ("Macintosh; Intel Mac OS X 10_15_7", "macOS"),
+        ("iPhone; CPU iPhone OS 17_0 like Mac OS X", None),
+        ("X11; Linux x86_64", None),
+    ):
+        page = browser.new_page(user_agent=f"Mozilla/5.0 ({agent})")
+        page.goto(base + "/#downloads")
+        expect(page.locator(".lab-options h3 svg")).to_have_count(2)
+        for system in ("Windows", "macOS"):
+            option = page.locator(f'[data-system="{system}"]')
+            expect(option.get_by_role("link", name=f"Download for {system}")).to_be_visible()
+            expect(option.locator("small")).to_be_visible(visible=system == expected)
+        page.close()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
+    check_recommendations(browser, sys.argv[1])
     for width in (1440, 390):
         check(browser, sys.argv[1], width)
     browser.close()

@@ -1,35 +1,68 @@
 const localConsole = (() => {
   const names = { ALLOW: "Allowed", PENDING: "Review", BLOCK: "Blocked" };
-  let report,
+  let selectedOutcome,
+    report,
     generation = 0,
     refreshId = 0;
+  function selectOutcome(outcome) {
+    selectedOutcome = outcome;
+    filter(outcome);
+  }
+
   function filter(outcome) {
     const rows = report.cases.filter((c) =>
       outcome === "changed" ? c.baseline !== c.verdict : c.verdict === outcome,
     );
+    const tabs = [...document.querySelectorAll("#desk-outcomes button")];
+    const index = tabs.findIndex((b) => b.dataset.outcome === outcome);
+    const previous = tabs.findIndex((b) => b.getAttribute("aria-pressed") === "true");
+    $(".pltabs").style.setProperty("--selected", index);
     document
-      .querySelectorAll("#desk-outcomes button")
+      .querySelectorAll("#desk-outcomes button, #desk-track button")
       .forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.outcome === outcome)),
       );
-    $("#desk-caption").textContent =
-      outcome === "changed"
-        ? "Changes from strict checks using the original task grants"
-        : "Cases with this outcome";
-    $("#desk-cases").innerHTML =
-      rows
-        .map(
-          (c) =>
-            `<a href="#investigate/${encodeURIComponent(c.id)}"><span><strong>${escapeText(c.id)}</strong><small>${escapeText(c.reason)}</small></span><span class="out-${c.verdict}">${c.baseline !== c.verdict ? names[c.baseline] + " → " : ""}${names[c.verdict]}</span></a>`,
-        )
-        .join("") || "<small>No matching cases.</small>";
-    $("#desk-cases").scrollTop = 0;
+    const count = rows.length;
+    const caption = outcome === "changed"
+      ? "decisions differ from the original grants"
+      : { ALLOW: "allowed", BLOCK: "blocked", PENDING: "held for review" }[outcome];
+    $("#desk-caption").textContent = count
+      ? `${count} of ${report.cases.length} ${caption}`
+      : {
+          ALLOW: "No requests allowed. Check whether approval is required.",
+          BLOCK: "No requests blocked under these settings.",
+          PENDING: "No requests need approval under these settings.",
+          changed: "All decisions match the original grants.",
+        }[outcome];
+    const list = $("#desk-cases");
+    list.hidden = !count;
+    list.innerHTML = rows.map((c) => {
+      const title = c.category.charAt(0).toUpperCase() + c.category.slice(1);
+      const before = c.baseline !== c.verdict ? names[c.baseline] + " → " : "";
+      return `<a href="#investigate/${encodeURIComponent(c.id)}">
+        <strong>${escapeText(title)}</strong>
+        <span class="out-${c.verdict}">${before}${names[c.verdict]}</span>
+        <small>${escapeText(c.reason)}</small>
+        <span class="case-id">${escapeText(c.id)}</span>
+      </a>`;
+    }).join("");
+    list.scrollTop = 0;
+    if (previous >= 0 && previous !== index && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      list.animate([
+        { opacity: 0, transform: `translateX(${Math.sign(index - previous) * 18}px)`, filter: "blur(4px)" },
+        { opacity: 1, transform: "translateX(0)", filter: "blur(0px)" },
+      ], { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" });
+    }
   }
   async function preview() {
     const request = ++generation;
     $("#desk-export").disabled = true;
+    $("#desk-retry").hidden = true;
+    $(".pltabs").hidden = true;
+    $("#desk-track").hidden = true;
     $("#desk-result").textContent = "Checking sample cases…";
     $("#desk-outcomes").replaceChildren();
+    $("#desk-track").replaceChildren();
     $("#desk-cases").replaceChildren();
     $("#desk-caption").textContent = "";
     try {
@@ -49,6 +82,18 @@ const localConsole = (() => {
       const safe = attacks.filter((c) => c.verdict === "BLOCK").length;
       $("#desk-result").textContent =
         `${safe} of ${attacks.length} unsafe proposals blocked. ${stopped} of ${data.cases.length - attacks.length} legitimate tasks blocked by this setup.`;
+      // Pin UI Session List adapted to sample counts. Changed overlaps the verdicts.
+      for (const [key, count] of Object.entries(data.totals)) {
+        if (!count) continue;
+        const cell = document.createElement("button");
+        cell.className = "psess__cell";
+        cell.dataset.outcome = key;
+        cell.style.flex = count + " 1 0px";
+        cell.title = names[key] + " · " + count + " of " + data.cases.length;
+        cell.setAttribute("aria-label", cell.title);
+        cell.onclick = () => selectOutcome(key);
+        $("#desk-track").append(cell);
+      }
       $("#desk-outcomes").innerHTML = Object.entries({
         ...data.totals,
         changed,
@@ -58,18 +103,20 @@ const localConsole = (() => {
             `<button class="out-${k}" data-outcome="${k}"><strong>${n}</strong>${names[k] || "Changed"}</button>`,
         )
         .join("");
-      filter(changed ? "changed" : "BLOCK");
+      filter(selectedOutcome ?? (changed ? "changed" : "BLOCK"));
+      $(".pltabs").hidden = false;
+      $("#desk-track").hidden = false;
       $("#desk-export").disabled = false;
     } catch {
-      if (request === generation)
-        $("#desk-result").textContent =
-          "Preview unavailable. Refresh the console or sign in again.";
+      if (request !== generation) return;
+      $("#desk-result").textContent = "Couldn’t load the sample decisions. Retry or sign in again.";
+      $("#desk-retry").hidden = false;
     }
   }
   async function open() {
     const id = ++refreshId;
     preview();
-    $("#desk-activity").replaceChildren();
+    $("#desk-activity").textContent = "Loading activity…";
     $("#desk-health").textContent = "Reading permissions…";
     try {
       const [state, ops, tests] = await Promise.all([
@@ -100,19 +147,32 @@ const localConsole = (() => {
           .join("") ||
         "<p>No decisions yet. Open the inbox and choose New request to try a sample.</p>";
     } catch {
-      if (id === refreshId)
-        $("#desk-health").textContent =
-          "Local data unavailable. Open the launcher address or sign in again.";
+      if (id !== refreshId) return;
+      $("#desk-activity").textContent = "Activity unavailable. Select Refresh to try again.";
+      $("#desk-health").textContent = "Workspace unavailable. Refresh or sign in again.";
     }
   }
   function init() {
+    $("#desk-retry").onclick = () => {
+      $("#desk-scope").focus();
+      preview();
+    };
     $("#desk-scope").onchange = preview;
     $("#desk-review").onchange = preview;
     $("#desk-export").onclick = () =>
       save(report, "agentshield-permission-preview");
+    // Pin UI Liquid Tabs keyboard navigation, with all four filters visible.
+    $("#desk-outcomes").onkeydown = (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const tabs = [...e.currentTarget.querySelectorAll("button")];
+      const next = (tabs.indexOf(e.target) + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      tabs[next].click();
+    };
     $("#desk-outcomes").onclick = (e) => {
       const button = e.target.closest("button");
-      if (button) filter(button.dataset.outcome);
+      if (button) selectOutcome(button.dataset.outcome);
     };
   }
   return { open, init };

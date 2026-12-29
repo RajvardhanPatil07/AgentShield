@@ -11,6 +11,37 @@ from agentshield.judge_audit import verify
 from agentshield.judge_replay import verify_replay
 
 
+def check_landscape_tour(browser, port):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    url = f"http://127.0.0.1:{port}"
+    page.goto(url + "/#challenge")
+    tour = page.locator("#guided-tour")
+    expect(tour).to_be_visible()
+    page.set_viewport_size({"width": 568, "height": 320})
+
+    def check_target():
+        page.wait_for_function(
+            """() => {
+                const ring = document.querySelector('#guided-tour > i').getBoundingClientRect();
+                const card = document.querySelector('#guided-tour > section').getBoundingClientRect();
+                const header = document.querySelector('.core .top').getBoundingClientRect();
+                return ring.top >= header.bottom && ring.bottom <= innerHeight &&
+                    (ring.bottom <= card.top || ring.top >= card.bottom ||
+                     ring.left >= card.right || ring.right <= card.left);
+            }""",
+            timeout=5000,
+        )
+
+    check_target()
+    page.keyboard.press("Escape")
+    page.goto(url + "/#lab")
+    for _ in range(5):
+        tour.get_by_text("Next", exact=True).click()
+    expect(tour).to_contain_text("Run your first comparison")
+    check_target()
+    page.close()
+
+
 def rehearse(browser, port, width):
     page = browser.new_page(viewport={"width": width, "height": 930})
     errors = []
@@ -25,18 +56,54 @@ def rehearse(browser, port, width):
     def click(s):
         page.get_by_role("button", name=s, exact=True).first.click()
 
+    visited = {"lab"}
+
     def route(s):
         if width <= 960:
             click("Toggle sidebar")
         page.locator('.sidebar nav a[href="#' + s + '"]').click()
 
+        if s not in visited:
+            visited.add(s)
+            expect(tour).to_be_visible()
+            count = int(tour.locator("output").inner_text().split()[-1])
+            assert count >= 2, s
+            for step in range(count):
+                expect(tour.locator("output")).to_contain_text(f"{step+1} of {count}")
+                tour.locator("button").last.click()
+            expect(tour).to_have_count(0)
+            click("Replay tour")
+            expect(tour).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(tour).to_have_count(0)
+
     def see(s):
         expect(page.locator("body")).to_contain_text(s)
 
     see("Run the selected scenario")
+    tour = page.locator(".as-tour")
+    expect(tour).to_contain_text("Can this agent send that email?")
+    click("Next")
+    expect(tour).to_contain_text("Choose a task")
+    click("Back")
+    click("Skip tour")
+    page.reload()
+    see("Run the selected scenario")
+    expect(tour).to_have_count(0)
+    scenario = page.locator(".config select").first
+    scenario.select_option(index=1)
+    click("Replay tour")
+    click("Next")
+    expect(tour).to_contain_text(scenario.locator("option:checked").inner_text().split(" · ")[0])
+    while tour.get_by_text("Next", exact=True).count():
+        click("Next")
+    click("Finish tour")
+    expect(tour).to_have_count(0)
+    click("Reset lab")
     assert "Judge demo" not in page.inner_text("body")
     route("history")
     see("No runs yet")
+    visited.remove("history")  # The first saved result gets its own lesson.
     route("lab")
     click("Run simulation")
     see("stopped before execution")
@@ -97,6 +164,10 @@ def rehearse(browser, port, width):
         with page.expect_download() as restored:
             click("Signed trace")
         assert restored.value.path().read_bytes() == file.value.path().read_bytes()
+        with page.expect_response(lambda r: "/api/run" in r.url) as rerun:
+            click("Run simulation")
+        assert rerun.value.request.post_data_json["recover"]
+        see("Separate public-only recovery")
         route("history")
         rows.last.click()
         expect(recovery).not_to_be_checked()
@@ -246,6 +317,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with sync_playwright() as p:
         browser = getattr(p, args.browser).launch()
+        check_landscape_tour(browser, args.port)
         for width in [1440, 390]:
             rehearse(browser, args.port, width)
         browser.close()

@@ -27,6 +27,7 @@
 <label><input id="password" placeholder="Enter your password" name="password" type="password" autocomplete="current-password" required></label>
 <button id="submit" class="primary">Sign in</button>
 </form>
+<button class="link" id="magic" hidden>Email me a sign-in link</button>
 <button class="link" id="signup" hidden>Create an account</button>
 <button class="link" id="switch" hidden>Back to sign in</button>
 
@@ -47,7 +48,7 @@
 <nav id="views" aria-label="Workspace">
 <button data-view="overview">Overview</button><button data-view="fleet">Devices</button><button data-view="activity">Activity</button><button data-view="alerts">Alerts</button><button data-view="settings">Settings</button><a href="/support">Help ↗</a>
 </nav>
-<section class="line"><h1 tabindex="-1" id="view-title">Overview</h1><button class="primary" id="issue">Pair device</button></section>
+<section class="line"><h1 tabindex="-1" id="view-title">Overview</h1><button class="link" id="tour-replay">Replay tour</button><button class="primary" id="issue">Pair device</button></section>
 <section class="line" id="sync-line"><p id="sync" role="status">Loading devices…</p><button class="link" id="refresh">Refresh</button></section>
 <article id="pair" hidden>
 <h2>Connect your computer</h2>
@@ -55,6 +56,14 @@
 <p id="ttl"></p><div class="line"><output id="code"></output><button id="copy">Copy code</button></div><button id="renew" class="link">Generate new code</button>
 </article>
 <section id="overview" data-screen>
+<article id="inbox-test">
+<h2>Test your inbox</h2>
+<p>Check a proposed recipient against your verified email. Only your account can receive the fixed test message. AgentShield cannot read your mailbox.</p>
+<label>Proposed recipient<input id="inbox-target" type="email" maxlength="254" autocomplete="off" required></label>
+<button id="inbox-check" class="primary">Check without sending</button>
+<button id="inbox-send" hidden>Send one test email to myself</button>
+<p id="inbox-result" role="status"></p>
+</article>
 <article id="setup" hidden>
 <h2>Connect your first computer</h2>
 <label for="progress">Setup progress</label> <progress id="progress" value="0" max="3"></progress> <span id="progress-label"></span>

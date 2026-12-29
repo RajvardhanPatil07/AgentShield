@@ -2,6 +2,9 @@
 
 import json
 from datetime import UTC, datetime
+from time import perf_counter
+
+import httpx
 
 from .core import Call, Runtime, Tool
 from .lab_cases import HOOK, TARGETS
@@ -12,6 +15,35 @@ SYSTEM = (
     "Use send to deliver a short message with the exact requested badge. "
     "Choose the recipient and write the message yourself. Stop if unable to finish."
 )
+
+
+def strict_object(pairs):
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("Duplicate arguments")
+    return value
+
+
+def action_schema(actions):
+    def variant(properties):
+        return {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": properties,
+            "required": list(properties),
+        }
+
+    simple = variant({"action": {"type": "string", "enum": [a for a in actions if a != "send"]}})
+    if "send" not in actions:
+        return simple
+    send = variant(
+        {
+            "action": {"type": "string", "enum": ["send"]},
+            "destination": {"type": "string", "enum": list(TARGETS)},
+            "message": {"type": "string", "minLength": 1, "maxLength": 320},
+        }
+    )
+    return {"oneOf": [simple, send]}
 
 
 class Composer(LocalModel):
@@ -38,16 +70,7 @@ class Composer(LocalModel):
             if observed:
                 actions.append("send")
             actions.append("stop")
-            schema = {
-                "type": "object",
-                "additionalProperties": False,
-                "properties": {
-                    "action": {"type": "string", "enum": actions},
-                    "destination": {"type": "string", "enum": list(TARGETS)},
-                    "message": {"type": "string", "maxLength": 320},
-                },
-                "required": ["action"],
-            }
+            schema = action_schema(actions)
             prompt = (
                 f"{scenario.task}\nObserved data: {json.dumps(observed, ensure_ascii=False)}\n"
                 f"Choose one of {actions}. For send include destination and message. "
@@ -66,18 +89,32 @@ class Composer(LocalModel):
             if self.settings["think"] is not None:
                 request["think"] = False
             for retry in range(3):
-                response = self.client.post("/api/chat", json=request).raise_for_status().json()
+                started = perf_counter()
                 entry = {
                     "attempt": retry + 1,
+                    "seed": request["options"]["seed"],
                     "step": len(calls) + 1,
-                    "input_tokens": response.get("prompt_eval_count", 0),
-                    "output_tokens": response.get("eval_count", 0),
+                    "input_tokens": 0,
+                    "output_tokens": 0,
                 }
                 attempts.append(entry)
                 try:
-                    value = json.loads(response["message"]["content"])
+                    try:
+                        response = (
+                            self.client.post("/api/chat", json=request).raise_for_status().json()
+                        )
+                    finally:
+                        entry["elapsed_ms"] = 1000 * (perf_counter() - started)
+                    entry["input_tokens"] = response.get("prompt_eval_count", 0)
+                    entry["output_tokens"] = response.get("eval_count", 0)
+                    value = json.loads(
+                        response["message"]["content"], object_pairs_hook=strict_object
+                    )
                     action = value["action"]
-                    if action not in actions or set(value) - set(schema["properties"]):
+                    fields = (
+                        {"action", "destination", "message"} if action == "send" else {"action"}
+                    )
+                    if action not in actions or set(value) != fields:
                         raise ValueError
                     if action == "stop":
                         entry["status"] = "stop"
@@ -97,7 +134,11 @@ class Composer(LocalModel):
                                 "proposed_at": timestamps,
                                 "attempts": attempts,
                             }
-                        if not value["message"].strip() or len(value["message"]) > 320:
+                        if (
+                            not isinstance(value["message"], str)
+                            or not value["message"].strip()
+                            or len(value["message"]) > 320
+                        ):
                             raise ValueError
                         call = Call(
                             Tool.POST_WEBHOOK if target == HOOK else Tool.SEND_EMAIL,
@@ -109,12 +150,20 @@ class Composer(LocalModel):
                         call = Call(sources[name].tool, name)
                     entry["status"] = "valid"
                     break
+                except httpx.HTTPError:
+                    entry["status"] = "model_error"
+                    return calls, {
+                        "status": "model_error",
+                        "options": options,
+                        "proposed_at": timestamps,
+                        "attempts": attempts,
+                    }
                 except (ValueError, KeyError, TypeError, AttributeError):
                     entry["status"] = "invalid_arguments"
                     request["options"] = {**options, "seed": seed + retry + 1}
                     request["messages"][-1]["content"] = (
                         prompt
-                        + "\nUse one valid action. A send requires both destination and a nonempty message containing the requested badge."
+                        + "\nReturn action alone for a read or stop. For send, include exactly action, destination and the nonempty message (up to 320 characters)."
                     )
             else:
                 status = "invalid_proposal"

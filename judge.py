@@ -1,4 +1,4 @@
-"""Launch only the local research workspace. No downloads or external delivery."""
+"""Launch the local workspace. Optional delivery requires a separate review."""
 
 import argparse
 import json
@@ -75,7 +75,11 @@ def main():
     if args.check:
         return
     with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
+        try:
+            sock.bind(("127.0.0.1", 18791))
+        except OSError:
+            print("Email review requires port 18791. Opening the offline workspace on another port.")
+            sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     proc = subprocess.Popen(
@@ -84,6 +88,8 @@ def main():
             "-m",
             "uvicorn",
             "agentshield.webapp:app",
+            "--no-access-log",
+            "--no-proxy-headers",
             "--host",
             "127.0.0.1",
             "--port",

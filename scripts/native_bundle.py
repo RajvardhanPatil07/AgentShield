@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def package():
+def package(*, submission=False):
     binary = "agentshield.exe" if os.name == "nt" else "agentshield"
     subprocess.run(
         ["cargo", "build", "--release", "--locked", "-p", "agentshield-app"], cwd=ROOT, check=True
@@ -76,7 +76,41 @@ def package():
     entries = {name: ROOT / name for name in names}
     entries["bin/" + binary] = exe
     entries["README.md"] = ROOT / "docs/native.md"
-    out = ROOT / "dist/AgentShield-native.zip"
+    if submission:
+        if os.name != "nt":
+            target = "x86_64-pc-windows-gnu"
+            subprocess.run(
+                [
+                    "cargo",
+                    "build",
+                    "--release",
+                    "--locked",
+                    "-p",
+                    "agentshield-app",
+                    "--target",
+                    target,
+                ],
+                cwd=ROOT,
+                env={
+                    **os.environ,
+                    "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER": "x86_64-w64-mingw32-gcc",
+                },
+                check=True,
+            )
+            entries["bin/agentshield.exe"] = (
+                ROOT / "target" / target / "release" / "agentshield.exe"
+            )
+        for name in (
+            "AgentShield.pdf",
+            "Brief.md",
+            "Native-demo.mp4",
+            "Pitch.html",
+            "Presenter.md",
+        ):
+            entries[f"submission/{name}"] = ROOT / "submission" / name
+        out = ROOT / "submission/AgentShield.zip"
+    else:
+        out = ROOT / "dist/AgentShield-native.zip"
     out.parent.mkdir(exist_ok=True)
     with ZipFile(out.with_suffix(".tmp"), "w", compression=ZIP_DEFLATED) as z:
         for name, path in sorted(entries.items()):
@@ -85,7 +119,10 @@ def package():
             info.external_attr = (
                 0o100755 if name.startswith("bin/") or name.endswith(".command") else 0o100644
             ) << 16
-            z.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)
+            data = path.read_bytes()
+            if name.endswith(".bat"):
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            z.writestr(info, data, compress_type=ZIP_DEFLATED)
     out.with_suffix(".tmp").replace(out)
     out.with_suffix(".zip.sha256").write_text(
         hashlib.sha256(out.read_bytes()).hexdigest() + f"  {out.name}\n"

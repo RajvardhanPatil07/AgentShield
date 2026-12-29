@@ -6,11 +6,21 @@ The Cloudflare Pages build combines the animated landing page and synthetic trac
 
 Google OAuth uses the external AgentShield Web client in the dedicated Google project `agentshield-incursion-auth`. The production origin is `https://agentshield-incursion.pages.dev`. The registered Google callback is `https://qxhwgpzdqmvqqvojquma.supabase.co/auth/v1/callback`. Manage the client secret in the hosted Supabase Auth provider settings. Never put it in the site bundle or the repository.
 
-The browser uses PKCE and returns to `/account`. The allowlist includes the exact production path and the local Wrangler URL on port 18791. Google is the public registration path. Existing email users can sign in with a password. Email confirmations are required. Configure custom SMTP before relying on public email confirmations or password resets. Keep the Google project unlinked from a billing account.
+The browser uses PKCE and returns to `/account`. The allowlist includes the exact production path and the local Wrangler URL on port 18791. Visitors can use Google or enter an address and choose **Email me a sign-in link**. Open the link in the same browser. The email flow follows the Supabase signup setting. Existing users can still sign in with a password. Email confirmations are required. Configure custom SMTP before relying on public email confirmations or password resets. Keep the Google project unlinked from a billing account.
+
+### Check your inbox
+
+On Overview, choose **Check without sending**. A different destination must return Blocked. The Pages function verifies the bearer with Supabase Auth, requires a confirmed email and checks the assurance level for enrolled accounts. This is a narrow address check. For custom draft content, use the local Python policy preview described in the project README.
+
+Delivery stays off until the operator sets the Cloudflare Pages secret `RESEND_API_KEY` and variable `SHIELD_TEST_FROM` to a verified sender. Use a sending-only key, configure rate limits for POST /inbox and configure Supabase SMTP separately for sign-in links. Keep credentials outside the repository. The server constructs a fixed receipt addressed only to the verified account. The provider idempotency key uses the account ID and UTC hour. Acceptance does not establish inbox delivery. Check the mailbox and spam folder. A provider timeout leaves delivery uncertain.
+
+Run `node --test deploy/portal/inbox.test.js` to exercise the server with simulated Auth and Resend.
 
 Run `.venv/bin/python deploy/portal/check.py http://127.0.0.1:18791` against Wrangler Pages dev on port 18791. This uses simulated OAuth responses, never real credentials.
 
-The ZIP includes the Python sandbox and platform launch scripts. It requires Python and an initial dependency download. The native Rust competition app and the separate FastAPI cloud inbox are independent. The hosted portal cannot approve local actions or run agents.
+The Downloads page offers the offline lab for Apple silicon and Windows x64 when `submission/AgentShield.zip` and its matching `.sha256` are present during the build. Run `.venv/bin/python -m scripts.judge_bundle` on the Apple silicon build host to refresh them. The portal verifies the submission checksum, copies only the matching executable, launcher and shared runtime files, and generates a separate versioned URL and checksum for each ZIP. The original combined ZIP stays outside the site. Treat these unsigned lab builds as local previews and follow the release gates below before publishing. A source-only build without the submission retains the dashboard download.
+
+The Python dashboard ZIP includes the Python sandbox and platform launch scripts. It requires Python and an initial dependency download. The native Rust competition app and the separate FastAPI cloud inbox are independent. The hosted portal cannot approve local actions or run agents.
 
 ## Pairing
 

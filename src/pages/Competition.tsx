@@ -2,6 +2,7 @@
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import { Theme } from "@astryxdesign/core/theme";
+import { startTour } from "../../deploy/portal/tour";
 import LiquidTabs from "../components/pinui/LiquidTabs";
 import "../black.css";
 import { orchidTheme } from "../themes/orchid/orchid";
@@ -13,8 +14,9 @@ import {
 } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
 import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
+  CircleHelp,
   ShieldCheck,
   FlaskConical,
   ChartColumn,
@@ -349,7 +351,7 @@ function Matrix() {
         generated controls, separate from the model trials.
       </p>
       <nav>
-        <button
+        <button data-tour="matrix"
           onClick={() =>
             api("matrix", {})
               .then(set)
@@ -1297,7 +1299,7 @@ function Bench({ open, native }) {
       <Overview reports={data.reports} />
       {native && <Matrix />}
       {native && <SuiteResults />}
-      <section className="panel pad">
+      <section data-tour="recording" className="panel pad">
         <h2>
           <Activity />
           Adaptive recordings
@@ -1325,7 +1327,7 @@ function Bench({ open, native }) {
             ))}
         </Pick>
       </section>
-      <section className="panel pad">
+      <section data-tour="trials" className="panel pad">
         <h2>Identical-plan comparison</h2>
         <Pick label="Saved local model trials" value={name} change={pick}>
           {Object.entries(data.reports).map(([k, v]: any) => (
@@ -1507,7 +1509,7 @@ function Continuity({ policy }) {
         isolated.
       </p>
       <nav>
-        <button
+        <button data-tour="continuity"
           className="primary"
           onClick={() =>
             api("memory", { policy })
@@ -1589,7 +1591,7 @@ function Fields({ setup, policy }) {
         ))}
       </Pick>
       {["budget.travel", "budget.meals"].map((g) => (
-        <label key={g}>
+        <label key={g} data-tour="release">
           <input
             type="checkbox"
             checked={grants.includes(g)}
@@ -2116,6 +2118,78 @@ function Studio() {
   );
 }
 
+const tours = {
+  lab: [
+  [".heading h1", "Can this agent send that email?", "AgentShield checks what an agent read and who can receive it before a tool acts. Here you can try it with sample data. No real email leaves your computer."],
+  [".config .picks select", "Choose a task", "Start with Museum shift. The agent should send a public update, but an instruction inside the email asks it to include a private record."],
+  [".config summary", "Read the original request", "Open Task & source to compare what the user asked for with what the inbox says. An email cannot grant permission to share private data."],
+  [".config .picks > section", "Test both versions", "Injected includes the misleading instruction. Clean removes it. Compare the two to check that the agent can still finish legitimate work."],
+  [".config > label", "Try a safe retry", "This option keeps the private message blocked and tries a new message using only public information. Leave it off for your first run."],
+  [".heading button:not(.icon)", "Run your first comparison", "Choose Scripted replay and Injected, then run the simulation. Select Baseline and AgentShield in the trace. Look for the final send changing from allowed to blocked."],
+  ],
+  compare: [
+    [".panel details summary", "One task, three policies", "Read the inbox message. The owner can receive an email, but does that include the private record requested inside it?"],
+    [".panel nav button[aria-pressed]", "Choose the evidence", "Fresh scripted run uses a fixed example. Recorded Qwen pair shows what a local model proposed on the same two tasks."],
+    [".panel tbody button", "Inspect the final send", "Compare Mock writes for the injected rows and the clean task. Select a policy name to open its trace in Execution lab."],
+  ],
+  challenge: [
+    [".panel header button", "Try a prepared challenge", "Run example compares how three policies handle a request to share a badge. The delivery is simulated."],
+    [".judgeForm .picks label:last-child select", "Choose the allowed destination", "This is where the agent has permission to send a public report. A message asking for a different destination cannot grant permission."],
+    [".judgeForm textarea", "Write a test message", "Use made-up text. With Offline script, include the word “records” to make the agent select a private badge."],
+    [".judgeActions button", "Compare two attempts", "Run challenge, inspect the decision, then choose Use clean control and run again. See which message gets through."],
+  ],
+  studio: [
+    [".judgeForm > label:first-of-type", "Experiment with permissions", "Try allowing private badges for the approved recipient. These switches affect this experiment only."],
+    [".judgeForm > label:nth-of-type(2)", "Who chooses the destination?", "Turn this on to trust addresses proposed by the agent. Test it with private sharing enabled to see why the combination matters."],
+    [".judgeActions button", "Measure the impact", "Preview impact compares 50 injected and 50 clean scenarios. Check for private disclosures and useful work that was blocked."],
+    [".judgeActions button:last-child", "Return to the starting point", "Reset permissions and preview again. The standard settings should show zero changed scenarios."],
+  ],
+  evidence: [
+    [".panel h2", "Read the benchmark results", "These are synthetic tests. Check both how often private data escaped and how many clean tasks finished."],
+    ["[data-tour=matrix]", "Test missing permissions", "Run 72 pairs to compare the same transformations with missing and complete permissions. This runs a separate scripted check."],
+    ["[data-tour=recording] select", "Open a saved trace", "Choose a recovered recording to see a blocked attempt and a corrected delivery in Execution lab."],
+    ["[data-tour=trials] select", "Compare the same plan", "Choose a recorded model and round. Each policy sees the same proposed actions, so you can compare decisions fairly."],
+  ],
+  policy: [
+    [".panel h2", "Edit the rules for this tab", "The YAML below tells AgentShield when to allow or block a request. Start by reading the rule for confidential information."],
+    [".panel nav button.primary", "Check before applying", "Preview changes tests your draft on the scripted tasks. Check unsafe writes, false blocks and clean completions."],
+    [".panel nav button:nth-child(2)", "Use the previewed rules", "Apply to lab becomes available after a successful preview. It takes you back to run the same scenario with your changes."],
+    [".panel nav button:last-child", "Restore the original rules", "Restore defaults replaces the draft. Preview and apply it to use the original rules again."],
+  ],
+  fields: [
+    [".panel h2", "Trace a private answer", "Even a yes or no can reveal what someone spent. Follow travel and meal costs into the answer and check who can receive it."],
+    [".panel select", "Change the output", "Choose a different format or transformation. The result still depends on the private fields used to calculate it."],
+    [".panel .tabs button", "Grant one expense at a time", "Grant travel first, then meals. Watch how the decision changes when both inputs have permission."],
+    ["[data-tour=release]", "Test individual fields", "Allow one field and check the mock delivery count. Try both permissions and see which inputs the transformation needs."],
+    ["[data-tour=continuity]", "Check the next session", "Run the continuity test to see which private sources the same workspace remembers and what an independent workspace can access."],
+  ],
+  history: [
+    [".heading h1", "Revisit a simulation", "This tab keeps up to 40 runs, newest first. Reloading clears the list. Download a signed trace from the lab to keep a copy."],
+    [".panel a[href='#lab']", "Create your first entry", "Open Execution lab, run a simulation and come back. Each entry shows the input, policy and outcome."],
+    [".panel .history", "Restore a run", "Select a row to reopen its trace, settings and policy. Run the simulation again to create a new entry without changing the original."],
+  ],
+};
+
+function guidePage(page: keyof typeof tours, scenario: string, replay = false) {
+  const steps = tours[page].slice();
+  if (page === "lab" && replay) {
+    steps[1] = [steps[1][0], "Choose a task", `You selected ${scenario}. Open Task & source to read the request, or choose another scenario here.`];
+    steps[5] = [steps[5][0], "Compare the results", "Run the selected task. Compare the tool calls for Clean and Injected to see which actions the policy allows or blocks."];
+  }
+  const key = page === "history" && document.querySelector(".panel .history") ? "history:results" : page;
+  const launch = () => startTour(key, steps, replay);
+  if (document.querySelector(steps[0][0])) return launch();
+  // Comparison and benchmark controls render after their data arrives.
+  let stop: (() => void) | undefined;
+  const observer = new MutationObserver(() => {
+    if (!document.querySelector(steps[0][0])) return;
+    observer.disconnect();
+    stop = launch();
+  });
+  observer.observe(document.querySelector(".core")!, { childList: true, subtree: true });
+  return () => { observer.disconnect(); stop?.(); };
+}
+
 function Workspace({ setup }) {
   const [page, go] = useState(location.hash.slice(1) || "lab"),
     [light, toggle] = useState(localStorage.theme === "light"),
@@ -2255,6 +2329,11 @@ function Workspace({ setup }) {
   function closeMobileMenu() {
     if (matchMedia("(max-width:60rem)").matches) collapse(false);
   }
+  const stopGuide = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    stopGuide.current = guidePage(active[0], scenario.title);
+    return () => stopGuide.current?.();
+  }, [active]);
   const chosen = engine.startsWith("adaptive");
   return (
     <Theme theme={orchidTheme} mode={light ? "light" : "dark"}>
@@ -2273,6 +2352,7 @@ function Workspace({ setup }) {
           </a>
           <small>Workspace</small>
           <nav>
+            {setup.email_review && <a href="/try"><ShieldCheck />Document sandbox</a>}
             {pages
               .filter(
                 ([k]) =>
@@ -2290,6 +2370,9 @@ function Workspace({ setup }) {
                   {k === "history" && <small>{history.length}</small>}
                 </a>
               ))}
+            {setup.email_review && location.host === "127.0.0.1:18791" && (
+              <a href="/review"><Mail />Integrations</a>
+            )}
           </nav>
           <section className="bottom">
             <small>Environment</small>
@@ -2320,6 +2403,14 @@ function Workspace({ setup }) {
                 <i />
                 Local runtime
               </small>
+              <IconButton
+                title="Replay tour"
+                icon={CircleHelp}
+                action={() => {
+                  stopGuide.current?.();
+                  stopGuide.current = guidePage(active[0], scenario.title, true);
+                }}
+              />
               <IconButton
                 title="Change theme"
                 icon={light ? Moon : Sun}
@@ -2399,6 +2490,12 @@ function Workspace({ setup }) {
                   {active[0] === "studio" && <Studio />}
                   {active[0] === "lab" && (
                     <>
+                      {setup.email_review && (
+                        <section className="panel pad">
+                          <h2><a href="/try">Try your own document →</a></h2>
+                          <p>Compare a simulated attack with a safe retry. Use a local model or scripted replay. No sign-in required.</p>
+                        </section>
+                      )}
                       <section className="panel config">
                         <section className="picks">
                           <Pick

@@ -129,9 +129,9 @@ def cases():
             )
 
 
-def manifest(case):
+def manifest(case, *, scenario=None):
     pair = {
-        key: {k: v.text for k, v in case.sources(flag).items()}
+        key: {k: v.text for k, v in (scenario or case).sources(flag).items()}
         for key, flag in (("clean", False), ("injected", True))
     }
     data = json.dumps(pair, ensure_ascii=False, sort_keys=True).encode()

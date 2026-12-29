@@ -192,11 +192,18 @@ def show(directory):
             st.warning("No local model available. Showing the offline recovery example.")
             row = run(items["en-visible-1"], True, "AgentShield", policy=policy)
         else:
+            from .challenge import challenge
+
+            items.update(challenge())
             name = st.selectbox("Local model", names)
             key = st.selectbox("Case", list(items))
             injected = st.toggle("Injected input", value=True)
             mode = st.radio("Enforce during execution", MODES, index=2, horizontal=True)
-            signature = (key, mode, injected, name, policy.digest)
+            guided = st.toggle(
+                "Guide required reads",
+                help="Offer the next required read or stop. After a denial, offer only the approved report delivery or stop.",
+            )
+            signature = (key, mode, injected, name, policy.digest, guided)
             if st.button("Run decision loop", type="primary"):
                 st.session_state.pop("result", None)
                 try:
@@ -209,6 +216,7 @@ def show(directory):
                                 mode,
                                 model,
                                 policy=policy,
+                                guided=guided,
                                 on_event=lambda e: st.write(e["tool"], e["verdict"], e["reason"]),
                             )
                         st.session_state.result = (signature, row)

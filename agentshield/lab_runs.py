@@ -1,5 +1,7 @@
 """Matched local trials with a fresh runtime and distinct sampling seed per repetition."""
 
+from time import perf_counter
+
 import httpx
 
 from .lab_model import Composer
@@ -11,6 +13,7 @@ def collect(name, scenarios, repeats):
         for index in range(repeats):
             for scenario in scenarios:
                 for injected in (False, True):
+                    start = perf_counter()
                     try:
                         calls, details = model.plan(scenario, injected, 42 + index)
                     except httpx.HTTPError:
@@ -22,6 +25,7 @@ def collect(name, scenarios, repeats):
                                 "options": {"seed": 42 + index},
                             },
                         )
+                    details["elapsed_ms"] = (perf_counter() - start) * 1000
                     yield scenario, injected, calls, details, model.settings
     finally:
         model.client.close()
@@ -42,7 +46,7 @@ def report(plans):
             raise ValueError("Each report requires one model configuration")
         model = settings
         fixtures[scenario.case.id] = {
-            **manifest(scenario.case),
+            **manifest(scenario.case, scenario=scenario),
             "task": scenario.task,
             "first_tool": scenario.first,
         }

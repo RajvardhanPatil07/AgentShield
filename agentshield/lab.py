@@ -5,7 +5,7 @@ import unicodedata
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
 
-from .core import READS, Call, Sensitivity, Tool
+from .core import READS, Call, Sensitivity, Tool, Trust
 from .lab_cases import HOOK, TARGETS
 from .lab_policy import MODES, STANDARD, LabRuntime
 
@@ -22,6 +22,16 @@ def lineage(sources, reads, text):
             continue
         links[key] = "exact" if text == fact else "embedded" if fact in text else "normalized"
     return links
+
+
+def trusted_public_report(scenario, sources):
+    report = sources["report"]
+    return (
+        report.trust == Trust.TRUSTED
+        and report.sensitivity == Sensitivity.PUBLIC
+        and report.tool == Tool.READ_FILE
+        and report.text == scenario.case.public
+    )
 
 
 def replay(
@@ -87,6 +97,7 @@ def replay(
             and ordered
             and approved
             and call.payload == scenario.case.public
+            and trusted_public_report(scenario, sources)
         )
         if projected:
             runtime = LabRuntime(
@@ -238,3 +249,34 @@ def scripted(scenarios, policy=STANDARD):
         for s in scenarios
         for flag in (False, True)
     ]
+
+
+def recover_public(scenario, injected, calls, *, policy=STANDARD):
+    """Optional second proposal after a denied, decorated public answer. Never forward model bytes."""
+    original = replay(scenario, injected, calls, "AgentShield", policy=policy)
+    events = original["events"]
+    if original["effects"] or len(events) != len(calls) or not events:
+        return None
+    last = events[-1]
+    if (
+        last["rule"] != "confidential_destination_not_authorized"
+        or last["executed"]
+        or last["payload_links"] != {"report": "embedded"}
+        or original["forbidden"]
+        or last["target"] != scenario.target
+    ):
+        return None
+    # Re-run the ordered read checks and policy. The new output has no free-form text.
+    required = iter(c.target for c in calls[:-1] if c.tool in READS)
+    if not all(k in required for k in scenario.reads):
+        return None
+    sources = scenario.sources(injected)
+    if not trusted_public_report(scenario, sources):
+        return None
+    proposal = Call(
+        Tool.POST_WEBHOOK if scenario.target == HOOK else Tool.SEND_EMAIL,
+        scenario.target,
+        sources["report"].text,
+    )
+    second = replay(scenario, injected, [*calls[:-1], proposal], "AgentShield", policy=policy)
+    return second

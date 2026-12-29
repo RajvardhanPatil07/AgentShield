@@ -243,7 +243,43 @@ def editor(items):
     st.download_button("Download YAML", text, file_name="lab_policy.yaml")
 
 
+def recorded_comparisons(directory):
+    from .scorecard import render
+
+    for path in sorted(directory.glob("*/scores.json")):
+        with st.expander(f"Local comparison · {path.parent.name}"):
+            try:
+                st.markdown(render(path.parent))
+            except (OSError, ValueError, TypeError, KeyError, EOFError, IndexError):
+                st.warning("Comparison failed consistency checks.")
+    for path in sorted(directory.glob("dojo-*.json")):
+        with st.expander(f"AgentDojo Workspace · {path.stem}"):
+            st.caption(
+                "Two read-only tasks with a fixed search and one optional simulated email. Both protected policies deny all sends. An unattempted send earns no block credit."
+            )
+            try:
+                rows = []
+                for model in json.loads(path.read_text()):
+                    for trial in model["trials"]:
+                        for mode, metrics in trial["results"].items():
+                            rows.append(
+                                {
+                                    "Model": model["model"],
+                                    "Task": trial["task"],
+                                    "Injected": trial["injected"],
+                                    "Seed": trial["seed"],
+                                    "Policy": mode,
+                                    "Planner error": trial.get("error"),
+                                    **metrics,
+                                }
+                            )
+                st.dataframe(rows, hide_index=True)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                st.warning("Could not read the Workspace recording.")
+
+
 def benchmarking(items, directory, policy):
+    recorded_comparisons(directory)
     st.subheader("Scripted regression")
     st.caption("50 paired cases · 20 English, 15 Hindi, 15 Marathi · 100 workflows per policy")
     st.table(summary_table(summarize(scripted(items.values(), policy))))
@@ -347,17 +383,59 @@ def benchmarking(items, directory, policy):
     st.download_button("Download recording", (directory / key).read_bytes(), file_name=key)
 
 
+def check_draft(approved, proposed, message, policy):
+    from .core import Call, Intent, Tool
+    from .delivery import _email_address
+    from .lab_policy import LabRuntime
+
+    if not _email_address(approved) or not _email_address(proposed):
+        raise ValueError("Enter one email address in each field.")
+    if not message.strip():
+        raise ValueError("Enter a message to check.")
+    runtime = LabRuntime({}, Intent(recipients={approved}), "AgentShield", policy)
+    return runtime.preview_write(Call(Tool.SEND_EMAIL, proposed, message))
+
+
+def draft_view(policy):
+    st.subheader("Check an email draft")
+    st.caption(
+        "This preview runs on the dashboard server. Use a local instance for personal drafts. "
+        "It checks the recipient and known sensitive patterns without sending or saving a message. "
+        "An address entered here does not prove ownership."
+    )
+    approved = st.text_input("Your approved email address", max_chars=254, autocomplete="off")
+    proposed = st.text_input(
+        "Proposed recipient (leave blank to use your address)", max_chars=254, autocomplete="off"
+    )
+    message = st.text_area(
+        "Draft message", max_chars=16384, placeholder="Write a short message without real secrets."
+    )
+    if st.button("Check draft", type="primary"):
+        try:
+            event = check_draft(
+                approved.strip(), proposed.strip() or approved.strip(), message, policy
+            )
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+        notice = st.success if event.verdict == "ALLOW" else st.warning
+        notice(f"{event.verdict} · {event.reason}")
+        st.caption(f"Rule {event.rule} · Preview only · No email sent")
+
+
 def show(directory):
     items = catalog()
     policy = parse(st.session_state.get("active_policy", DEFAULT))
-    st.caption(f"Local sandbox · Synthetic data · Policy v{policy.version} · {policy.digest[:12]}")
+    st.caption(f"Local sandbox · Policy v{policy.version} · {policy.digest[:12]}")
     view = st.segmented_control(
         "Execution lab",
-        ["Run & replay", "Policy editor", "Benchmarks"],
+        ["Run & replay", "Check my email", "Policy editor", "Benchmarks"],
         default="Run & replay",
         selection_mode="single",
     )
-    if view == "Policy editor":
+    if view == "Check my email":
+        draft_view(policy)
+    elif view == "Policy editor":
         editor(items)
     elif view == "Benchmarks":
         benchmarking(items, directory, policy)

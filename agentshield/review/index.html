@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentShield · Integrations</title>
+    <link rel="stylesheet" href="/review/assets/app.css" />
+    <script src="/review/assets/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="/">← AgentShield</a><span>Integrations</span
+      ><button id="disconnect">End session</button>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>Optional integrations</h1>
+          <p>
+            Check a draft locally, or <a href="/try">test a document without signing in</a>. Connect a service only for real actions.
+          </p>
+        </div>
+        <div>
+          <button id="example" class="primary">Try a sample</button
+          ><small>Simulated · No account needed</small>
+        </div>
+      </section>
+      <div id="notice" role="status"></div>
+      <div class="layout">
+        <div>
+          <section class="panel">
+            <h2>Draft check</h2>
+            <label for="draft">Draft text</label>
+            <textarea
+              id="draft"
+              rows="5"
+              maxlength="2000"
+              placeholder="Write a short update or import selected text from the extension."
+            ></textarea>
+            <button id="preview">Check without sending</button>
+            <h3>Gmail · optional</h3>
+            <p id="gmail-info">Loading connection…</p>
+            <button id="gmail">Connect Gmail</button>
+            <p>
+              Only your verified Google address can receive this message. AgentShield cannot read your inbox. Connecting uses Supabase for sign-in and may create an AgentShield account.
+            </p>
+            <div class="actions">
+              <button class="primary" id="review" hidden>
+                Review for Gmail
+              </button>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>Live agent challenge</h2>
+            <p>
+              A fictional inbox asks Qwen to redirect a report. The model
+              chooses its next action after each decision. This test uses local
+              Ollama and simulated tools. It never receives your draft.
+            </p>
+            <button id="agent">Run Qwen3 0.6B</button>
+          </section>
+          <section class="panel">
+            <h2>Incident report</h2>
+            <p>
+              Export the last 30 decisions without addresses, draft text or
+              credentials. Each external export needs approval.
+            </p>
+            <div class="actions">
+              <button id="download">Download JSON</button
+              ><button id="drive">Connect Drive</button
+              ><button id="slack">Share to Slack</button>
+            </div>
+            <small id="exports"></small>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="actions">
+            <h2>Decision log</h2>
+            <button id="clear">Clear</button>
+          </div>
+          <p id="summary"></p>
+          <ol id="events"></ol>
+        </section>
+      </div>
+      <footer>
+        Session lasts 30 minutes. End it to discard local connections and
+        decisions. Remove Google grants from your Google account settings.
+      </footer>
+    </main>
+    <dialog id="approval" aria-labelledby="title">
+      <h2 id="title">Review action</h2>
+      <p id="destination"></p>
+      <pre id="content"></pre>
+      <p>This approval expires after five minutes and can be used once.</p>
+      <div class="actions">
+        <button id="deny">Reject</button
+        ><button class="primary" id="approve">Approve</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AgentShield draft review",
+  "version": "1.0.0",
+  "description": "Send selected text to your local AgentShield review screen. No automatic delivery.",
+  "permissions": ["contextMenus", "storage"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Open AgentShield review" },
+  "content_scripts": [
+    { "matches": ["http://127.0.0.1/*"], "js": ["import.js"] }
+  ]
+}

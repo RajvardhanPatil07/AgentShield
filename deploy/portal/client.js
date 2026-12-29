@@ -1,4 +1,5 @@
 import "./controls.tsx";
+import { startTour } from "./tour";
 import { workspace } from "./workspace";
 import { createClient } from "@supabase/supabase-js";
 import { url, key } from "./config.js";
@@ -8,7 +9,7 @@ const redirectTo = location.origin + "/account";
 const byId = (id) => document.getElementById(id);
 const form = byId("credentials");
 const status = byId("status");
-const resetWorkspace = workspace(client, run);
+const resetWorkspace = workspace(client, run, () => tour());
 const query = new URLSearchParams(location.search);
 const pairingKey = "agentshield-pairing";
 let pending;
@@ -53,13 +54,16 @@ let mode = "login",
   expiry,
   generation = 0,
   factor;
-let signupEnabled = false;
+let signupEnabled = false, emailEnabled = false, allowRegistration = false;
 fetch(url + "/auth/v1/settings", { headers: { apikey: key } })
   .then((response) => {
     if (!response.ok) throw Error();
     return response.json();
   })
   .then((settings) => {
+    emailEnabled = settings.external?.email === true;
+    allowRegistration = settings.disable_signup === false;
+    byId("magic").hidden = mode !== "login" || !emailEnabled;
     signupEnabled =
       settings.disable_signup === false &&
       settings.external?.email === true &&
@@ -87,6 +91,18 @@ byId("google").onclick = () =>
     if (error) throw error;
   });
 byId("google").disabled = false;
+byId("magic").onclick = () => {
+  if (!form.email.reportValidity()) return;
+  run(byId("magic"), async () => {
+    const { error } = await client.auth.signInWithOtp({
+      email: form.email.value.trim(),
+      options: { emailRedirectTo: redirectTo, shouldCreateUser: allowRegistration },
+    });
+    if (error) throw error;
+    form.reset();
+    status.textContent = "Check your email. Open the sign-in link in this browser.";
+  });
+};
 byId("signup").onclick = () => show("signup");
 const titles = {
   signup: "Create your account",
@@ -104,6 +120,7 @@ function show(next) {
     reset: "Send reset link",
     update: "Save password",
   }[mode];
+  byId("magic").hidden = mode !== "login" || !emailEnabled;
   form.password.disabled = mode === "reset";
   form.password.parentElement.hidden = form.password.disabled;
   byId("credentials").querySelector(".password-row").hidden =
@@ -248,6 +265,112 @@ function clearSetup() {
   form.hidden = true;
   form.querySelector("img").removeAttribute("src");
 }
+const accountTour = [
+  ["#view-title", "See what your agents do", "AgentShield checks tool requests before they run. For example, an agent can read a private file and still be blocked from emailing it. This workspace shows decisions from your connected computers."],
+  ["#issue", "Connect a computer", "Use Pair device to link the Python dashboard on your computer. It shares decision statuses and times. Messages, recipients and approval controls stay on your device."],
+  ["#views [data-view=fleet]", "Manage access", "Devices shows which computers are connected. Revoke a device here to remove its access and delete its synced decisions."],
+  ["#views [data-view=activity]", "Find a decision", "Use Activity to filter by device, date or decision. Look for blocked requests to see when AgentShield stepped in."],
+  ["#views [data-view=alerts]", "Check what needs attention", "Alerts shows denied requests and devices that stopped reporting. Review the original request on the computer where it happened."],
+];
+const sampleStep = ["#sample", "Explore without connecting", "Select Try sample workspace to see a demo laptop and its decisions. You can switch back at any time without changing your devices."];
+const workspaceTours = {
+  overview: [...accountTour, sampleStep],
+  fleet: [
+    ["#issue", "Connect a device", "Choose Pair device to link a computer running the Python dashboard. Pairing is disabled while you explore sample data."],
+    ["#refresh", "Check the latest contact", "Refresh updates the device list. If a computer is inactive, check that the local dashboard is open and Hybrid is enabled."],
+    ["#devices article h2", "Identify this computer", "Use Rename to give a connected computer a recognizable name. Sample devices cannot be renamed."],
+    ["#devices .danger", "Remove a connection", "Revoking removes access and deletes the device’s synced history. Switch to Local on the computer instead if you just want to pause syncing."],
+    ["#fleet p", "Keep control on the device", "Your computer makes the decisions. This page lets you manage what it shares with your account."],
+  ],
+  activity: [
+    ["#filter", "Look up a request", "Search for a device, date or decision. Only synced activity appears here."],
+    ["#decision", "Narrow the results", "Choose Blocked to focus on requests that did not go through. Clear the search and select All decisions to see everything again."],
+    ["#matches", "Read the matching history", "Check the result count, then use the device and timestamp to find the original request on that computer."],
+  ],
+  alerts: [
+    ["#alerts > p", "Investigate an alert", "This list brings together blocked or denied requests and computers that stopped reporting. A block can mean the policy worked as intended."],
+    ["#warnings > :first-child", "Start with the device", "For a blocked request, inspect the original action on that computer. For an inactive device, check the local app and its Hybrid connection."],
+    ["#views [data-view=activity]", "Check the surrounding activity", "Open Activity and search for that device to see what happened before and after the alert."],
+  ],
+  settings: [
+    ["#nickname", "Personalize your account", "Set a display name and choose Save profile. This does not rename any paired computers."],
+    ["#appearance", "Choose a theme", "Choose light, dark or System to follow your device’s appearance."],
+    ["#enroll", "Protect sign-in", "Manage your authenticator here. Keep a backup before turning on two-step sign-in."],
+    ["#export-data", "Save a private copy", "Export your device list and synced decisions. The file contains account details, so store it privately."],
+  ],
+};
+const sampleInstructions = {
+  "#view-title": ["Explore the sample workspace", "The demo laptop shows fictional decisions. Your connected computers and their data are unchanged."],
+  "#issue": ["Pairing is paused", "Exit the sample workspace from Overview before pairing your own computer."],
+  "#views [data-view=fleet]": ["Inspect the demo laptop", "Open Devices to see when the demo laptop last reported. Sample devices cannot be renamed or revoked."],
+  "#sample": ["Return to your devices", "Select Exit sample workspace when you finish exploring the demo laptop. Your own devices will appear again."],
+  "#refresh": ["Return to live data", "Refresh leaves the sample workspace and reloads your connected devices."],
+  "#devices article h2": ["Identify the sample device", "The demo laptop has fictional activity. Its name and access are fixed."],
+  "#export-data": ["Export is paused", "Exit the sample workspace from Overview before exporting your own device list and decisions."],
+};
+let closeTour;
+function tour(replay = false) {
+  closeTour?.();
+  const view = document.querySelector("#views [aria-current=page]").dataset.view;
+  const key = "account:" + account.id + (view === "overview" ? "" : ":" + view);
+  const sample = byId("sample").getAttribute("aria-pressed") === "true";
+  const steps = workspaceTours[view].map(([selector, ...copy]) =>
+    [selector, ...(sample && sampleInstructions[selector] || copy)]);
+  closeTour = startTour(key, steps, replay);
+}
+byId("tour-replay").onclick = () => tour(true);
+
+const target = byId("inbox-target");
+const receipt = byId("inbox-send");
+const result = byId("inbox-result");
+let checkedTarget;
+target.oninput = () => {
+  checkedTarget = null;
+  receipt.hidden = true;
+  result.textContent = "";
+};
+async function inbox(action) {
+  if (!account || !target.reportValidity()) return;
+  const address = target.value;
+  const ticket = generation;
+  if (action === "send" && checkedTarget !== address) return;
+  target.oninput();
+  target.disabled = byId("inbox-check").disabled = receipt.disabled = true;
+  try {
+    const { data } = await client.auth.getSession();
+    if (!data.session || ticket !== generation) return;
+    const response = await fetch("/inbox", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({action, target: address}),
+    });
+    const body = await response.json();
+    if (ticket !== generation) return;
+    if (action === "check" && response.ok && body.result === "allowed") {
+      checkedTarget = address;
+      receipt.hidden = false;
+      result.textContent = "Allowed. This matches your verified account. Nothing sent.";
+    } else if (action === "send" && response.ok && body.result === "accepted") {
+      result.textContent = "Accepted by the mail provider. Check your inbox or spam folder. Repeat requests in the same UTC hour reuse the same receipt.";
+    } else {
+      result.textContent = ({
+        "preview-only": "Allowed. Your verified address matches. Delivery is off on this server, so nothing was sent.",
+        blocked: "Blocked. Only your verified account can receive the test.",
+        disabled: "Email delivery is not configured on this server. Nothing sent.",
+        verify: "Confirm your email first.",
+        mfa: "Complete two-step sign-in first.",
+        login: "Sign in again to test your inbox.",
+      })[body.result] || "Could not confirm the result. Check your inbox before retrying.";
+    }
+  } catch {
+    if (ticket === generation) result.textContent = "Service unavailable. Check your inbox before retrying.";
+  } finally {
+    target.disabled = byId("inbox-check").disabled = receipt.disabled = false;
+  }
+}
+byId("inbox-check").onclick = () => inbox("check");
+receipt.onclick = () => inbox("send");
+
 function display(session, verified = false) {
   generation++;
   hideCode();
@@ -265,12 +388,27 @@ function display(session, verified = false) {
   if (account) status.textContent = "";
   byId("account").textContent = account?.email || "";
   byId("notice").hidden = !!account;
+  target.value = active ? account.email || "" : "";
+  target.oninput();
   byId("workspace").hidden = !active;
   byId("challenge").hidden = !challenge;
   byId("logout").hidden = !account;
   byId("auth").hidden = !!active || challenge;
   document.title = challenge ? "Verify sign-in · AgentShield" : titles[mode];
+  closeTour?.();
   resetWorkspace(active ? account : null);
+  if (active && byId("authorize").hidden) {
+    const ticket = generation;
+    const observer = new MutationObserver(ready);
+    const fallback = setTimeout(ready, 3000);
+    function ready() {
+      observer.disconnect();
+      clearTimeout(fallback);
+      if (ticket === generation && !document.querySelector("dialog[open]")) tour();
+    }
+    observer.observe(byId("sync"), {childList: true});
+    closeTour = () => { observer.disconnect(); clearTimeout(fallback); };
+  }
   if (challenge) {
     const ticket = generation;
     setTimeout(async () => {
