@@ -407,8 +407,25 @@ function createDesktop() {
   };
 }
 
+const comparisonNote = $("#compare-note");
+const modelNote = comparisonNote.textContent.trim();
+let scriptedNote = "Loading scripted results…";
+
+function selectComparison(set) {
+  for (const button of document.querySelectorAll(".compare-switch button")) {
+    const selected = button.dataset.set === set;
+    button.setAttribute("aria-pressed", String(selected));
+    document.getElementById(button.dataset.set).hidden = !selected;
+  }
+  $("#compare-context").hidden = set !== "models";
+  comparisonNote.textContent = set === "models" ? modelNote : scriptedNote;
+}
+
+for (const button of document.querySelectorAll(".compare-switch button")) {
+  button.onclick = () => selectComparison(button.dataset.set);
+}
+
 async function loadComparison() {
-  const note = $("#compare-note");
   try {
     const report = await get("/evaluation");
     const runs = [report.shield, report.baseline];
@@ -423,11 +440,11 @@ async function loadComparison() {
           (row.cells[i + 1].textContent = run[metric] + " of " + run[total]),
       );
     }
-    note.textContent = `Both runs use the same ${report.unique_scenarios} scripted scenarios. All deliveries are simulated.`;
+    scriptedNote = `We tested the same ${report.unique_scenarios} scripted cases with protection on and off. All deliveries were simulated.`;
   } catch {
-    note.textContent =
-      "Comparison results are unavailable. Open Benchmarks to retry.";
+    scriptedNote = "Scripted results are unavailable. Open Benchmarks to retry.";
   }
+  if (!$("#scripts").hidden) comparisonNote.textContent = scriptedNote;
 }
 const comparisonObserver = new IntersectionObserver(
   ([entry], observer) => {

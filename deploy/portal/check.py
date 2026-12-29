@@ -28,6 +28,19 @@ def check(browser, base, width):
             step,
         )
         expect(page.locator(".dock button").nth(step)).to_have_attribute("aria-pressed", "true")
+    page.goto(base + "/#security")
+    expect(page.locator("#models tr").first.locator("td")).to_have_text(["0 of 200", "20 of 200"])
+    expect(page.locator("#models tr").nth(1).locator("td")).to_have_text(
+        ["180 of 200", "183 of 200"]
+    )
+    page.get_by_role("button", name="Scripted cases", exact=True).click()
+    expect(page.locator("#models")).to_be_hidden()
+    expect(page.locator("#scripts tr").first.locator("td")).to_have_text(["32 of 32", "0 of 32"])
+    expect(page.locator("#compare-note")).to_contain_text("68 scripted cases")
+    page.get_by_role("button", name="Model plans", exact=True).click()
+    expect(page.locator("#compare-note")).to_contain_text("400 plans")
+    expect(page.locator("#scripts")).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base + "/#benchmarks")
     expect(page.locator("#checks")).to_contain_text("8 / 8 passed")
     expect(page.locator("#results")).to_contain_text("68 scenarios")
