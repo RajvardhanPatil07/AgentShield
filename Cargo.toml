@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/agentshield-core", "crates/agentshield-python"]
+members = ["crates/agentshield-app", "crates/agentshield-core", "crates/agentshield-python"]
 resolver = "3"
 
 [profile.release]

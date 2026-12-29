@@ -1,0 +1,28 @@
+[package]
+name = "agentshield-app"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "agentshield"
+path = "src/main.rs"
+
+[dependencies]
+agentshield-core = { path = "../agentshield-core" }
+axum = "0.8"
+tokio = { version = "1", features = ["macros","rt-multi-thread","net","signal"] }
+serde = {version="1",features=["derive"]}
+serde_json = {version="1",features=["float_roundtrip"]}
+serde_yaml = "0.9"
+ed25519-dalek = { version="2",features=["rand_core"] }
+rand_core = {version="0.6",features=["getrandom"]}
+base64="0.22"
+sha2="0.10"
+anyhow="1"
+rusqlite={version="0.37",features=["bundled"]}
+time={version="0.3",features=["formatting"]}
+tempfile="3"
+flate2="1"
+reqwest = {version="0.12",default-features=false,features=["blocking","json"]}
+tokio-stream="0.1"
