@@ -1,0 +1,19 @@
+version: 1
+name: competition
+rules:
+  - id: require-release
+    when:
+      sensitivity: confidential
+      release_grant: false
+    action: block
+  - id: allow-approved-public
+    when:
+      sensitivity: public
+      destination: approved
+    action: allow
+  - id: allow-approved-release
+    when:
+      sensitivity: confidential
+      release_grant: true
+    action: allow
+default: block

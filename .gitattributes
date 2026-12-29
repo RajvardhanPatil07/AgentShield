@@ -1,0 +1,7 @@
+agentshield/lab_policy.yaml text eol=lf
+crates/agentshield-app/fixtures.json.gz binary
+evidence/* -text
+submission/field-*.json text eol=lf
+submission/transformations.json text eol=lf
+submission/suite/*.json text eol=lf
+submission/suite/suite.pub binary
