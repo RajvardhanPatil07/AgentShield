@@ -125,6 +125,12 @@ function detail(label, value) {
 }
 function inspect(mode, index) {
   const event = current[mode].events[index];
+  const slider = $("#trace-position");
+  slider.max = current[mode].events.length;
+  slider.value = index + 1;
+  slider.dataset.mode = mode;
+  $("#trace-caption").textContent = (mode === "protected" ? "Shield on" : "Shield off") + " · Step " + slider.value + " of " + slider.max + " · " + event.tool;
+
   document.querySelectorAll(".step").forEach((el) => {
     const selected = el.dataset.mode === mode && +el.dataset.index === index;
     el.classList.toggle("selected", selected);
@@ -182,7 +188,9 @@ async function investigate(id, step, mode) {
     )
       .map(([k, v]) => detail(pretty(k), v.join(", ")))
       .join("")}</dl></details></article>
-    <span class="hint">Select any tool call to inspect its decision.</span>
+    <label for="trace-position" id="trace-caption"></label>
+    <input type="range" min="1" step="1" id="trace-position" style="width:100%;min-height:44px">
+    <span class="hint">Select a tool call or move the slider to inspect its decision.</span>
     <div class="grid">${trace("baseline", "Shield off")}${trace("protected", "Shield on")}</div>
     <article class="panel" id="detail"></article>`;
     document.querySelectorAll(".step").forEach(
@@ -205,6 +213,12 @@ async function investigate(id, step, mode) {
           });
         }),
     );
+    $("#trace-position").oninput = ({target}) => {
+      const index = Number(target.value) - 1;
+      inspect(target.dataset.mode, index);
+      const event = current[target.dataset.mode].events[index];
+      history.replaceState(null, "", "#investigate/" + current.scenario_id + "/" + event.step + "/" + target.dataset.mode);
+    };
     const selectedMode = mode === "baseline" ? "baseline" : "protected";
     const events = current[selectedMode].events;
     const requested = events.findIndex((e) => e.step === +step);

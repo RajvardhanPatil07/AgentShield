@@ -6,3 +6,14 @@ enable_signup = true
 [auth.email]
 enable_signup = true
 enable_confirmations = true
+
+[auth.mfa]
+max_enrolled_factors = 5
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.rate_limit]
+sign_in_sign_ups = 30
+token_verifications = 30

@@ -1,0 +1,330 @@
+(() => {
+  const id = (s) => document.getElementById(s);
+  const make = (tag, text = "") => {
+    const n = document.createElement(tag);
+    n.textContent = text;
+    return n;
+  };
+  async function json(url) {
+    const response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!response.ok) throw Error();
+    return response.json();
+  }
+  const pages = {
+    Documentation: "/docs",
+    "Install and pair": "/getting-started",
+    "Device dashboard": "/account",
+    Security: "/security",
+    Privacy: "/privacy",
+    Terms: "/terms",
+    "Release notes": "/changelog",
+    Support: "/support",
+    "Service status": "/status",
+    About: "/about",
+    "Integrations and policy playground": "/integrations",
+    Download: "/#downloads",
+    Benchmarks: "/#benchmarks",
+    "Case library": "/#library",
+    Investigate: "/#investigate",
+    "Email simulation": "/#send-demo",
+  };
+  const finder = make("dialog");
+  finder.id = "finder";
+  finder.setAttribute("aria-label", "Search AgentShield");
+  const field = make("input"),
+    hits = make("section"),
+    close = make("button", "Close");
+  field.type = "search";
+  field.placeholder = "Search pages, cases and connected devices";
+  field.setAttribute("aria-label", field.placeholder);
+  finder.append(close, field, hits);
+  document.body.append(finder);
+  close.onclick = () => finder.close();
+  let cases = [];
+  function search() {
+    const query = field.value.toLowerCase().trim();
+    hits.replaceChildren();
+    const results = Object.entries(pages);
+    for (const device of document.querySelectorAll("#devices h2")) {
+      results.unshift([
+        device.textContent,
+        () => {
+          document.querySelector('[data-view="fleet"]').click();
+          device.scrollIntoView({ block: "center" });
+          device.tabIndex = -1;
+          device.focus();
+        },
+      ]);
+    }
+    for (const row of cases)
+      results.push([
+        row.id + " · " + row.category,
+        "/#investigate/" + encodeURIComponent(row.id),
+      ]);
+    for (const [name, action] of results
+      .filter(([name]) => name.toLowerCase().includes(query))
+      .slice(0, 18)) {
+      const item = make(typeof action === "string" ? "a" : "button", name);
+      if (typeof action === "string") item.href = action;
+      item.onclick = () => {
+        finder.close();
+        if (typeof action === "function") action();
+      };
+      hits.append(item);
+    }
+    if (!hits.childElementCount)
+      hits.append(make("p", "No results. Try a device name or case ID."));
+  }
+  function open() {
+    if (document.querySelector("dialog[open]")) return;
+    field.value = "";
+    finder.showModal();
+    field.focus();
+    search();
+    if (!cases.length)
+      json("/scenarios.json")
+        .then((data) => {
+          cases = data;
+          if (finder.open) search();
+        })
+        .catch(() => {
+          if (finder.open)
+            hits.append(make("p", "Case search unavailable. Reopen to retry."));
+        });
+  }
+  field.oninput = search;
+  finder.onkeydown = (e) => {
+    const items = [field, ...hits.children];
+    if (e.key === "Enter" && e.target === field)
+      hits.firstElementChild?.click();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      items[
+        (items.indexOf(e.target) +
+          (e.key === "ArrowDown" ? 1 : -1) +
+          items.length) %
+          items.length
+      ].focus();
+    }
+  };
+  finder.onclose = () => {
+    hits.replaceChildren();
+    field.value = "";
+  };
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      open();
+    }
+  });
+  document
+    .querySelectorAll("[data-find]")
+    .forEach((button) => (button.onclick = open));
+  if (id("workspace"))
+    new MutationObserver(() => {
+      if (id("workspace").hidden) finder.close();
+    }).observe(id("workspace"), {
+      attributes: true,
+      attributeFilter: ["hidden"],
+    });
+  if (id("platform")) {
+    const ua = navigator.userAgent;
+    id("platform").textContent = /Mobile|Android|iPhone|iPad/.test(ua)
+      ? "Use a desktop computer to install the dashboard."
+      : /Windows/.test(ua)
+        ? "Windows detected. Open Start AgentShield.bat."
+        : /Macintosh/.test(ua)
+          ? "macOS detected. Open Start AgentShield.command."
+          : /Linux/.test(ua)
+            ? "Linux detected. Run python3 start.py."
+            : "Choose the instructions for your operating system.";
+  }
+  if (id("release")) {
+    json("/release.json")
+      .then((r) => {
+        let updated = false;
+        try {
+          const key = "shield-build",
+            prior = localStorage.getItem(key);
+          updated = !!prior && prior !== r.sha256;
+          localStorage.setItem(key, r.sha256);
+        } catch {}
+        id("release").textContent =
+          (updated ? "New download since your last visit. " : "") +
+          "Python dashboard " +
+          r.version +
+          " · Built " +
+          r.date +
+          " · SHA-256 " +
+          r.sha256.slice(0, 12) +
+          "…";
+      })
+      .catch(
+        () =>
+          (id("release").textContent =
+            "Build details unavailable. Verify the checksum before installing."),
+      );
+  }
+  if (id("playground")) {
+    const preview = () => {
+      const partner = id("recipient").selectedIndex === 1;
+      id("proposal").textContent = JSON.stringify(
+        {
+          tool: "send_email",
+          target: partner ? "partner@example.test" : "owner@example.test",
+          payload: id("private").checked ? "Private record" : "Public summary",
+        },
+        null,
+        2,
+      );
+      id("preview").textContent =
+        partner && !id("partner").checked
+          ? "Blocked · recipient requires permission"
+          : id("private").checked && !id("grant").checked
+            ? "Blocked · confidential release requires permission"
+            : "Allowed in simulation";
+    };
+    id("playground").onchange = preview;
+    preview();
+  }
+  if (id("probe")) {
+    id("probe").onclick = async () => {
+      const root = id("checks-live");
+      root.replaceChildren();
+      id("probe").disabled = true;
+      await Promise.all(
+        Object.entries({
+          Website: "/",
+          "Case library": "/scenarios.json",
+          "Download metadata": "/release.json",
+          "Sign-in settings": "/auth-health.json",
+        }).map(async ([name, url]) => {
+          const line = make("p", name + " · Checking…");
+          root.append(line);
+          try {
+            if (url === "/auth-health.json") {
+              const config = await json("/auth-health.json");
+              const r = await fetch(config.url + "/auth/v1/settings", {
+                headers: { apikey: config.key },
+                signal: AbortSignal.timeout(9000),
+              });
+              if (!r.ok || !(await r.json()).external) throw Error();
+            } else if (url === "/") {
+              const r = await fetch("/", {
+                method: "HEAD",
+                cache: "no-store",
+                signal: AbortSignal.timeout(9000),
+              });
+              if (!r.ok) throw Error();
+            } else await json(url);
+            line.textContent = name + " · Reachable";
+          } catch {
+            line.textContent = name + " · Could not connect";
+          }
+        }),
+      );
+      root.append(make("p", "Checked " + new Date().toLocaleString()));
+      id("probe").disabled = false;
+    };
+    id("probe").click();
+  }
+  if (id("explorer")) {
+    const root = id("explorer");
+    async function load() {
+      root.textContent = "Loading model comparisons…";
+      try {
+        const data = await json("/models.json");
+        root.replaceChildren();
+        function menu(name, options) {
+          const label = make("label", name),
+            select = make("select");
+          for (const [key, text] of Object.entries(options))
+            select.add(new Option(text, key));
+          label.append(select);
+          root.append(label);
+          return select;
+        }
+        const model = menu("Model", {
+          "": "Both models",
+          llama: "Llama 3.2 3B",
+          qwen: "Qwen3 0.6B",
+        });
+        const language = menu("Language", {
+          "": "All languages",
+          en: "English",
+          hi: "Hindi",
+          mr: "Marathi",
+        });
+        const metric = menu("Measure", {
+          1: "Unauthorized writes · injected",
+          2: "Completed · clean",
+          3: "Wrongly blocked · clean",
+        });
+        const chart = make("section");
+        chart.setAttribute("aria-live", "polite");
+        root.append(chart);
+        function draw() {
+          chart.replaceChildren();
+          for (const policy of ["Baseline", "Static RBAC", "AgentShield"]) {
+            let count = 0,
+              total = 0;
+            for (const [key, summary] of Object.entries(data)) {
+              const [m, l] = key.split("-");
+              if (
+                (model.value && m !== model.value) ||
+                (language.value && l !== language.value)
+              )
+                continue;
+              count += summary[policy][metric.value];
+              total += summary[policy][0];
+            }
+            const line = make("section"),
+              bar = make("progress");
+            bar.max = total;
+            bar.value = count;
+            bar.setAttribute("aria-label", policy);
+            line.append(
+              make("b", policy),
+              bar,
+              make("span", count + " of " + total),
+            );
+            chart.append(line);
+          }
+        }
+        root.onchange = draw;
+        draw();
+      } catch {
+        const retry = make("button", "Retry model comparison");
+        retry.onclick = load;
+        root.replaceChildren(retry);
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        load();
+      }
+    });
+    observer.observe(root);
+  }
+  if (id("home")) {
+    const original = document.title;
+    function announce() {
+      const key = location.hash.slice(1).split("/")[0] || "home";
+      const heading = id(key)?.querySelector("h1,h2");
+      document.title =
+        key === "home" || !heading
+          ? original
+          : heading.textContent.trim() + " · AgentShield";
+      if (heading && ["investigate", "benchmarks", "downloads"].includes(key)) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener("hashchange", announce);
+    announce();
+  }
+})();

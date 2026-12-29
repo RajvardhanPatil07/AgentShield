@@ -1,6 +1,6 @@
 # AgentShield portal
 
-The Cloudflare Pages build combines the animated landing page and synthetic trace library with a Supabase account area at `/account`. Visitors can explore the examples and download the local workspace without signing in. Signed-in users can pair devices, monitor their last ten remote decisions per device and revoke access. The database retains up to 1,000 events per device.
+The Cloudflare Pages build combines the animated landing page and synthetic trace library with a Supabase account area at `/account`. Visitors can explore the examples and download the local workspace without signing in. Signed-in users can pair devices, search retained history, rename devices, manage two-step sign-in and revoke access. The database retains up to 1,000 events per device.
 
 ## Authentication
 
@@ -18,7 +18,7 @@ Launch the downloaded app and choose Connections → Hybrid. Enter the device na
 
 ## Build and release
 
-Use the repository root, the existing Python development environment, Node and a Cloudflare account with access to the Pages project. The portal uses a Supabase publishable key. Never put a service or secret key in the portal or installer.
+Use the repository root, the existing Python development environment, Node, cwebp, Docker for isolated database tests and a Cloudflare account with access to the Pages project. The portal uses a Supabase publishable key. Never put a service or secret key in the portal or installer.
 
 ```sh
 npm ci
@@ -26,10 +26,27 @@ npm ci --prefix deploy/portal
 .venv/bin/python -m pytest -q
 PATH="$PWD/.venv/bin:$PATH" sh deploy/portal/build.sh
 .venv/bin/python -m scripts.release smoke --output deploy/portal/public
-cd deploy/portal
-../../node_modules/.bin/wrangler pages deploy dist --project-name agentshield-incursion --branch main
+sh deploy/portal/preflight.sh
 ```
 
-The deployment must use the generated dist folder. Check the ZIP and SHA-256 linked by the main page together. Roll back a bad release through Pages deployment history. A Pages rollback does not change the database. Review migrations separately. Run the isolation SQL in a disposable database or a transaction that rolls back. The two test users must never be committed. Keep the schema private, and expose only the five explicitly granted RPCs. The anonymous pair and sync RPCs require their own one-use code or device token.
+The deployment must use the generated dist folder. Check the ZIP and SHA-256 linked by the main page together. Roll back a bad release through Pages deployment history. A Pages rollback does not change the database. Review migrations separately. Run the isolation SQL in a disposable database or a transaction that rolls back. The two test users must never be committed. Keep the schema private, and expose only the explicitly granted RPCs in the reviewed migrations. The anonymous pair and sync RPCs require their own one-use code or device token.
 
 For a new deployment, update the Supabase endpoint and publishable key in config.js, the CSP in public/_headers, the Auth site URL in supabase/config.toml, and the portal origin in the local launcher and dashboard connection script. Check the project reference before applying changes. Do not enable public signup until email delivery, abuse controls, retention and recovery have been reviewed.
+
+## Release review
+
+The preflight script builds and tests locally. It never applies hosted migrations, pushes commits or publishes Pages. Use a clean Python 3.12 environment with the locked dependencies and Playwright Chromium installed. Install WebP tools and Docker first. Set PORTAL_SHOTS to a local review folder to capture the first-run and populated workspace at both widths. Use `python deploy/portal/visual.py REFERENCE NEW` with captures from the same OS and browser. Inspect any difference over 1% before replacing a baseline. The CI workflow retains screenshots for review.
+
+### Staging
+
+Set STAGING_ORIGIN to a separate HTTPS host, STAGING_PROJECT_REF to a separate Supabase reference, and STAGING_PUBLISHABLE_KEY to that project's public browser key. Run `python -m deploy.portal.staging` to build a separate candidate locally. Do not use production users or keys in staging. Configure the callback URLs, custom SMTP, TOTP and provider abuse controls separately. The staging candidate contains its own Functions and web assets. Use its own ZIP for pairing.
+
+### Release gates
+
+- Review and test the SQL on an isolated Supabase project with real Auth semantics. Local tests use a PostgreSQL fixture that models the required Auth columns. Verify recent-session deletion, multiple sessions, authenticator recovery, code expiration, revocation, retention, and cross-account isolation. Keep the shield schema private. The new portal requires the workspace migration. Check compatibility of the old portal with enrolled MFA users before rollback.
+- Verify Google and email flows in staging with two test accounts. Check the confirmation email and reset link in real inboxes. Test an interrupted callback, a second browser, failed TOTP and connection loss. Review the terms, privacy copy, support contact and retention rules before launch.
+- Use `python scripts/native_bundle.py` followed by `python scripts/native_installer.py` on each target host. The native lab is a separate simulation product. MAC_APPLICATION_IDENTITY and MAC_INSTALLER_IDENTITY select signing identities. Notarize, staple and verify macOS releases before approval. Windows requires Inno Setup 6 and optionally WINDOWS_SIGNING_THUMBPRINT for SignTool. Verify publisher identity, timestamps and an install/uninstall cycle. Linux candidates require a separate signing step. Never publish unsigned candidates.
+- After independent platform signature checks, REVIEWED_INSTALLERS can point to a JSON map of platform to filename, sha256 and signature_verified. See installers.py for identifiers. The build checks the review flag and digest. The flag itself provides no independent signature verification. Omit the manifest for ordinary web builds.
+- Bind PORTAL_METRICS to an Analytics Engine dataset only after privacy review. The browser defaults to no telemetry. The endpoint accepts fixed categories and discards free text. Use the counts for trends, never for authorization or billing. The status page measures connectivity from the current browser.
+- Schedule `python deploy/portal/probe.py ORIGIN` on a trusted monitoring host after release authorization. Alert the on-call owner on repeated failures. Record the previous Pages deployment and artifact hashes, the migration state and the most recent verified recovery point. Confirm managed backups or point-in-time recovery before changes. Restore a backup into a separate project, test ownership and compare counts before considering cutover. The Docker drill only tests synthetic data.
+- For a release incident, stop further releases, record times and affected versions, disable the affected integration if necessary, and restore a known compatible Pages version. Keep MFA enforcement in place. A Pages rollback does not roll back the database. Recheck public probes, session isolation, pairing and revocation before reopening. Do not place user records, tokens or authentication links in logs or incident reports.

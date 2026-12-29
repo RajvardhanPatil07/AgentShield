@@ -31,6 +31,11 @@
 <button class="link" id="switch" hidden>Back to sign in</button>
 
 </section>
+<section id="challenge" hidden>
+<h1>Verify your sign-in</h1><p>Enter the six digits from your authenticator app.</p>
+<form id="verify-login"><label>Verification code<input autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label><button class="primary">Verify</button></form>
+<a href="/support">Trouble signing in?</a>
+</section>
 <section id="workspace" hidden>
 <article id="authorize" hidden>
 <h2>Connect this computer?</h2>
@@ -39,19 +44,56 @@
 <button class="primary" id="approve">Approve connection</button>
 <button id="cancel">Cancel</button>
 </article>
-<div class="line"><h1>Devices</h1><button class="primary" id="issue">Pair device</button></div>
-<p>The latest 10 decisions per device. Updates every 15 seconds. <a href="/#library">Explore sample cases</a></p>
+<nav id="views" aria-label="Workspace">
+<button data-view="overview">Overview</button><button data-view="fleet">Devices</button><button data-view="activity">Activity</button><button data-view="alerts">Alerts</button><button data-view="settings">Settings</button><a href="/support">Help ↗</a>
+</nav>
+<section class="line"><h1 tabindex="-1" id="view-title">Overview</h1><button class="primary" id="issue">Pair device</button></section>
+<section class="line" id="sync-line"><p id="sync" role="status">Loading devices…</p><button class="link" id="refresh">Refresh</button></section>
 <article id="pair" hidden>
 <h2>Connect your computer</h2>
 <p>Open Connections → Hybrid in the local app. Enter this single-use code within five minutes. Keep it private.</p>
-<div class="line"><output id="code"></output><button id="copy">Copy code</button></div>
+<p id="ttl"></p><div class="line"><output id="code"></output><button id="copy">Copy code</button></div><button id="renew" class="link">Generate new code</button>
 </article>
-<div id="devices"></div>
+<section id="overview" data-screen>
+<article id="setup" hidden>
+<h2>Connect your first computer</h2>
+<label for="progress">Setup progress</label> <progress id="progress" value="0" max="3"></progress> <span id="progress-label"></span>
+<ol><li><a href="/#downloads">Download the Python dashboard ↗</a> and open its launcher. <button id="installed" aria-pressed="false" class="link">Dashboard opened</button></li>
+<li>Open <b>Connections → Hybrid</b>. Choose Connect with AgentShield or enter a pairing code.</li>
+<li>Run a sample request in Inbox. Its decision will appear here.</li></ol>
+<a href="/getting-started">Installation guide ↗</a> · <button class="link" id="sample">Try sample workspace</button>
+</article>
+<section id="counts" aria-label="Activity summary"></section>
+<section id="recent"></section>
+</section>
+<section id="fleet" data-screen hidden><p>Revoke access here to delete remote decisions. To keep them and pause sync, select Local in the dashboard.</p></section>
+<section id="devices"></section>
+<section id="activity" data-screen hidden>
+<label>Search decisions<input id="filter" type="search" placeholder="Device, decision or date"></label>
+<label>Decision <select id="decision"><option value="">All decisions</option></select></label>
+<p id="matches"></p><section id="history"></section><button id="more" hidden>Show more</button>
+</section>
+<section id="alerts" data-screen hidden><p>Blocked and denied requests, plus devices that stopped reporting.</p><section id="warnings"></section></section>
+<section id="settings" data-screen hidden>
+<form id="profile-edit"><label>Display name<input maxlength="48" autocomplete="nickname" id="nickname" required></label><button>Save profile</button></form>
+<article><h2>Account</h2><p id="profile"></p>
+<label>Appearance <select id="appearance"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+<button id="everywhere">Sign out everywhere</button></article>
+<article><h2>Two-step sign-in</h2><p>Use an authenticator app to verify new sessions. Keep a backup of your authenticator before enabling this.</p>
+<button id="enroll">Set up authenticator</button>
+<form id="verify-setup" hidden><img alt="Scan this code in your authenticator" width="176" height="176"><label>Verification code<input autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
+<button class="primary">Enable two-step sign-in</button> <button id="cancel-setup" type="button">Cancel</button></form></article>
+<article><h2>Privacy and data</h2><p>Up to 1,000 decisions per device. The export contains your email, device names, IDs, contact times and decision history. Store it privately.</p>
+<button id="export-data">Export my data</button> <a href="/privacy">Privacy policy ↗</a></article>
+<details><summary>Delete account</summary><p>Sign in again within five minutes of deletion. This permanently removes the account, pairing codes, devices and remote history. Local files stay on your computer.</p>
+<form id="delete-account"><label>Enter your account email to confirm<input type="email" required autocomplete="off"></label><button class="danger">Permanently delete account</button></form></details>
+</section>
+<dialog id="rename"><form><h2>Rename device</h2><label>Device name<input required maxlength="48"></label><button type="button">Cancel</button> <button class="primary">Save name</button></form></dialog>
 <dialog id="confirm"><h2>Revoke device?</h2><p>Sync will stop and this device’s remote history will be deleted. Local records will stay on the device.</p>
 <form method="dialog" class="line"><button>Cancel</button><button value="revoke" class="danger">Revoke device</button></form></dialog>
 </section>
 <p id="notice"></p>
-<p id="status" role="status"></p>
+<p id="status" role="status"></p><button id="retry-auth" hidden>Reload sign-in options</button>
 <footer>
 <section id="files" aria-label="Workspace resources"></section>
 <section><h2>Run AgentShield locally</h2>

@@ -1,11 +1,22 @@
 """Exercise the built Pages site with an isolated OAuth provider simulation."""
 
+import base64
 import hashlib
+import json
+import os
 import sys
 import time
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+
+
+def simulated_token(level):
+    # Only used with the intercepted provider in this test.
+    claims = json.dumps({"aal": level, "sub": "test-user", "exp": int(time.time()) + 3600})
+    body = base64.urlsafe_b64encode(claims.encode()).decode().rstrip("=")
+    return f"eyJhbGciOiJIUzI1NiJ9.{body}.dGVzdA"
 
 
 def check(browser, base, width):
@@ -14,7 +25,30 @@ def check(browser, base, width):
     page.set_default_navigation_timeout(30000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    # Block unmocked provider requests even when testing a production-shaped build.
+    page.route("**/*.supabase.co/**", lambda route: route.abort())
     page.goto(base)
+
+    def capture(label):
+        if not os.getenv("PORTAL_SHOTS"):
+            return
+        folder = Path(os.environ["PORTAL_SHOTS"])
+        folder.mkdir(exist_ok=True, parents=True)
+        page.screenshot(
+            path=folder / f"{label}-{width}.png",
+            animations="disabled",
+            mask=[page.locator("#sync, #recent time, #devices article p")],
+            mask_color="#34343b",
+        )
+
+    size = page.evaluate(
+        "performance.getEntriesByType('resource').reduce((n,r)=>n+r.encodedBodySize,0)"
+    )
+    assert size < 1_500_000, size
+    print(width, "initial resources", size)
+    expect(page.locator("footer")).to_have_count(1)
+    expect(page.locator(".directory dt")).to_have_text(["Explore", "Tools", "Resources"])
+    expect(page.locator(".directory a")).to_have_count(17)
     expect(page.locator(".motion")).to_have_count(0)
     page.locator(".entry .cta").click()
     expect(page.locator("#demo.in-view")).to_be_visible()
@@ -66,10 +100,18 @@ def check(browser, base, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#send-trace").click()
     expect(page.locator("#report")).to_contain_text("owner@example.test")
+    page.locator("#trace-position").press("Home")
+    expect(page.locator("#trace-caption")).to_contain_text("Step 1")
     page.goto(base + "/#benchmarks")
     expect(page.locator("#checks")).to_contain_text("8 / 8 passed")
     expect(page.locator("#results")).to_contain_text("68 scenarios")
     expect(page.locator("#model-results")).to_contain_text("180 of 200 clean tasks")
+    page.locator("#explorer").scroll_into_view_if_needed()
+    expect(page.locator("#explorer progress")).to_have_count(3)
+    expect(page.locator("#explorer")).to_contain_text("20 of 200")
+    page.locator("#explorer select").first.select_option("llama")
+    page.locator("#explorer select").nth(1).select_option("hi")
+    expect(page.locator("#explorer progress").first).to_have_attribute("max", "30")
     for detail in page.locator("#model-results summary").all():
         detail.click()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -135,7 +177,7 @@ def check(browser, base, width):
         lambda route: route.fulfill(
             json={
                 "user": user,
-                "access_token": "test-token",
+                "access_token": simulated_token("aal1"),
                 "refresh_token": "test-refresh",
                 "expires_in": 3600,
                 "expires_at": int(time.time()) + 3600,
@@ -144,7 +186,20 @@ def check(browser, base, width):
         ),
     )
     page.route("**/auth/v1/user", lambda route: route.fulfill(json=user))
-    page.route("**/rest/v1/rpc/shield_list", lambda route: route.fulfill(json=[]))
+    devices = []
+    page.route("**/rest/v1/rpc/shield_history", lambda route: route.fulfill(json=devices))
+    page.route("**/rest/v1/rpc/shield_issue", lambda route: route.fulfill(json="a" * 32))
+
+    def rename(route):
+        devices[0]["name"] = route.request.post_data_json["label"]
+        route.fulfill(json=True)
+
+    def revoke(route):
+        devices.clear()
+        route.fulfill(status=204)
+
+    page.route("**/rest/v1/rpc/shield_rename", rename)
+    page.route("**/rest/v1/rpc/shield_revoke", revoke)
     page.route("**/auth/v1/logout*", lambda route: route.fulfill(status=204))
     page.goto(base + "/account?code=simulated")
     expect(page.locator("#devices")).to_contain_text("No devices paired")
@@ -153,13 +208,152 @@ def check(browser, base, width):
     expect(page.locator("#files .pfbox__hit")).to_have_count(5)
     expect(page.locator("#files nav a")).to_have_count(5)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture("first-run")
+    page.route(
+        "**/rest/v1/rpc/shield_history",
+        lambda route: route.fulfill(status=503, json={"message": "Test outage"}),
+        times=1,
+    )
+    page.locator("#refresh").click()
+    expect(page.locator("#sync")).to_contain_text("unavailable")
+    page.locator("#refresh").click()
+    expect(page.locator("#sync")).to_contain_text("Updated")
+    page.locator("#installed").click()
+    expect(page.locator("#progress-label")).to_have_text("1 of 3")
+    page.locator("#sample").click()
+    expect(page.locator("#devices")).to_contain_text("Demo laptop")
+    page.locator("#sample").click()
+    page.locator("#issue").click()
+    expect(page.locator("#code")).to_have_text("a" * 32)
+    expect(page.locator("#ttl")).to_contain_text("Expires in")
+    page.locator("#renew").click()
+    expect(page.locator("#code")).to_have_text("a" * 32)
+    devices.append(
+        {
+            "name": "Test laptop",
+            "id": "demo",
+            "seen": int(time.time()),
+            "events": [
+                {"status": state, "occurred": int(time.time()) - i * 30}
+                for i, state in enumerate(["blocked", "allowed", "pending"])
+            ],
+        }
+    )
+    page.locator("#refresh").click()
+    expect(page.locator("#recent")).to_contain_text("blocked")
+    capture("overview")
+    page.locator('[data-view="fleet"]').click()
+    page.get_by_role("button", name="Rename").click()
+    page.locator("#rename input").fill("Studio Mac")
+    page.get_by_role("button", name="Save name").click()
+    expect(page.locator("#devices")).to_contain_text("Studio Mac")
+    page.locator('[data-view="activity"]').click()
+    page.locator("#filter").fill("studio")
+    page.locator("#decision").select_option("allowed")
+    expect(page.locator("#history .entry-row")).to_have_count(1)
+    page.locator('[data-view="alerts"]').click()
+    expect(page.locator("#warnings")).to_contain_text("blocked")
+    page.locator('[data-view="settings"]').click()
+    page.locator("#appearance").select_option("system")
+    page.route(
+        "**/auth/v1/factors",
+        lambda route: route.fulfill(
+            json={
+                "id": "test-factor",
+                "type": "totp",
+                "totp": {"qr_code": "<svg xmlns='http://www.w3.org/2000/svg'/>"},
+            }
+        ),
+    )
+    page.route(
+        "**/auth/v1/factors/test-factor", lambda route: route.fulfill(json={"id": "test-factor"})
+    )
+    page.locator("#enroll").click()
+    expect(page.locator("#verify-setup")).to_be_visible()
+    page.locator("#cancel-setup").click()
+    expect(page.locator("#verify-setup")).to_be_hidden()
+    with page.expect_download() as export:
+        page.locator("#export-data").click()
+    assert json.loads(export.value.path().read_bytes())["devices"] == devices
+    page.keyboard.press("Control+k")
+    page.locator("#finder input").fill("Studio")
+    page.locator("#finder input").press("Enter")
+    expect(page.locator("#fleet")).to_be_visible()
+    page.get_by_role("button", name="Revoke device").click()
+    page.locator('#confirm [value="revoke"]').click()
+    expect(page.locator("#devices")).to_contain_text("No devices paired")
     page.reload()
+    expect(page.locator("#workspace")).to_be_visible()
+    page.locator('[data-view="settings"]').click()
+    page.locator("#nickname").fill("Reviewer")
+    page.locator("#profile-edit button").click()
+    expect(page.locator("#status")).to_have_text("Profile saved.")
+    page.locator("#settings summary").click()
+    page.locator("#delete-account input").fill("wrong@example.test")
+    page.locator("#delete-account button").click()
+    expect(page.locator("#status")).to_contain_text("exact account email")
+    page.locator("#everywhere").click()
+    expect(page.locator("#auth")).to_be_visible()
+    expect(page.locator("#devices")).to_be_empty()
+    factor = {"id": "test-factor", "status": "verified", "factor_type": "totp"}
+    user["factors"] = [factor]
+    page.route(
+        "**/auth/v1/factors/test-factor/challenge",
+        lambda r: r.fulfill(json={"id": "test-challenge"}),
+    )
+    page.route(
+        "**/auth/v1/factors/test-factor/verify",
+        lambda r: r.fulfill(
+            json={
+                "user": user,
+                "access_token": simulated_token("aal2"),
+                "refresh_token": "test-refresh",
+                "expires_in": 3600,
+                "token_type": "bearer",
+            }
+        ),
+    )
+    page.locator('[name="email"]').fill(user["email"])
+    page.locator("#password").fill("synthetic test password")
+    page.locator("#submit").click()
+    expect(page.locator("#challenge")).to_be_visible()
+    expect(page.locator("#workspace")).to_be_hidden()
+    page.locator("#verify-login input").fill("123456")
+    page.locator("#verify-login button").click()
     expect(page.locator("#workspace")).to_be_visible()
     page.locator("#logout").click()
     expect(page.locator("#auth")).to_be_visible()
-    expect(page.locator("#devices")).to_be_empty()
+    page.route("**/auth/v1/recover*", lambda route: route.fulfill(json={}))
+    page.locator("#forgot").click()
+    page.locator('[name="email"]').fill(user["email"])
+    page.locator("#submit").click()
+    expect(page.locator("#status")).to_contain_text("Check your email")
     page.goto(base + "/account?error=access_denied")
     expect(page.locator("#status")).to_contain_text("cancelled")
+    for path in [
+        "docs",
+        "getting-started",
+        "terms",
+        "changelog",
+        "support",
+        "about",
+        "privacy",
+        "security",
+        "status",
+        "integrations",
+    ]:
+        response = page.goto(base + "/" + path)
+        assert response.ok, path
+        expect(page.locator("h1")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), path
+        if path == "status":
+            expect(page.locator("#checks-live")).to_contain_text("Checked")
+            assert page.locator("#checks-live").inner_text().count("Reachable") == 4
+    page.locator("#private").check()
+    expect(page.locator("#preview")).to_contain_text("Blocked")
+    page.locator("#grant").check()
+    expect(page.locator("#preview")).to_contain_text("Allowed")
+    assert page.goto(base + "/missing-page").status == 404
     assert not errors, errors
     page.close()
     print(width, "passed")

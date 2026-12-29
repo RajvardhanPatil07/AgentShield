@@ -10,3 +10,10 @@
 
 /account
   Cache-Control: no-store
+
+/release.json
+  Cache-Control: no-store
+/auth-health.json
+  Cache-Control: no-store
+/metrics
+  Cache-Control: no-store

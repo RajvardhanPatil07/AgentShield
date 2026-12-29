@@ -29,3 +29,4 @@ for name in ("_headers", "_routes.json"):
     shutil.copyfile(source / name, stage / name)
 PY
 python -m deploy.portal.landing
+node --input-type=module -e 'import {url,key} from "./deploy/portal/config.js"; console.log(JSON.stringify({url,key}))' > deploy/portal/dist/auth-health.json

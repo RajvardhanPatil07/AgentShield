@@ -6,6 +6,7 @@ from shutil import copyfile
 from fastapi.testclient import TestClient
 
 from agentshield.api import app
+from deploy.portal.pages import resources
 
 
 def build():
@@ -29,9 +30,8 @@ def build():
     )
     archive = next(dist.glob("*/AgentShield.zip")).relative_to(dist)
     html = html.replace('href="/download"', f'href="/{archive}"')
-    html = html.replace(
-        'href="/docs">API docs', 'href="/privacy">Privacy</a><a href="/account">My devices'
-    )
+    start = html.index('<footer class="wrap">')
+    html = html[:start] + html[html.index("</footer>", start) + len("</footer>") :]
     html = html.replace("Run live demo", "See how it works").replace("Live demo", "Tour")
     html = html.replace(
         'href="#benchmarks">Benchmarks</a>',
@@ -41,7 +41,7 @@ def build():
         "<!-- portal-checksum -->",
         f'<a class="btn" href="/{archive}.sha256">SHA-256 checksum</a>',
     ).replace("in your account and enter", 'in <a href="/account">your account</a> and enter')
-    assert html.count('href="/account"') >= 3
+    assert html.count('href="/account"') >= 2
     (dist / "index.html").write_text(html)
     # Serve the same public fixtures on Pages without hosting the local runtime.
     with TestClient(app) as client:
@@ -60,6 +60,7 @@ def build():
             snapshot(name)
     reports = dist / "reports.js"
     reports.write_text(reports.read_text().replace("fetch(path,", 'fetch(path + ".json",'))
+    resources(dist, archive)
 
 
 if __name__ == "__main__":
