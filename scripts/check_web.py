@@ -69,7 +69,7 @@ def rehearse(browser, port, width):
             count = int(tour.locator("output").inner_text().split()[-1])
             assert count >= 2, s
             for step in range(count):
-                expect(tour.locator("output")).to_contain_text(f"{step+1} of {count}")
+                expect(tour.locator("output")).to_contain_text(f"{step + 1} of {count}")
                 tour.locator("button").last.click()
             expect(tour).to_have_count(0)
             click("Replay tour")
@@ -132,7 +132,7 @@ def rehearse(browser, port, width):
     page.locator(".config summary").click()
     page.get_by_label("Simulated host permission").select_option("release")
     click("Run simulation")
-    see("authorized release")
+    see("0 mock writes")
     click("Reset lab")
     see("Run the selected scenario")
     click("Clean")
@@ -195,7 +195,7 @@ def rehearse(browser, port, width):
     click("Recorded Qwen pair")
     see("seed 42")
     assert page.locator("body").evaluate("el=>el.scrollWidth") == width
-    click("AgentShield")
+    click("AgentShield · injected trace")
     see("Saved trial")
     see("Missing")
     route("policy")
@@ -295,7 +295,7 @@ def rehearse(browser, port, width):
         page.get_by_label("Release private badges").check()
         page.get_by_label("Trust destinations").check()
         click("Preview impact")
-        see("50 changed scenarios")
+        see("0 changed scenarios")
         click("Reset permissions")
         click("Preview impact")
         see("0 changed scenarios")

@@ -32,6 +32,12 @@ target/release/agentshield check evidence
 target/release/agentshield open
 ```
 
+## Judge walkthrough
+
+The source launcher uses `open`, which starts in competition mode. It opens **Policy comparison** and runs synthetic tasks with fixed proposals. Read the two injected disclosures, the denied send and the successful clean delivery. Choose the injected AgentShield row for the final decision. Open **Benchmarks** for the exact-output matrix. Select any count to list its cases, models, seeds and final reasons.
+
+For a headless competition server set `AGENTSHIELD_COMPETITION=1` before running `serve`. The regular `serve` command is the research profile and includes Live challenge and Policy studio. Earlier prebuilt archives and recordings may show the older startup flow.
+
 ## Test a policy change
 
 1. In **Execution lab**, expand **Task & source** and inspect the default injected input. Select **Run simulation**. Compare Baseline, Static RBAC and AgentShield. Only AgentShield should block the private send.
@@ -108,7 +114,7 @@ Both rounds used AgentShield on the same team-authored fixtures. The six earlier
 
 ## Challenge a proposal
 
-Open **Live challenge** and choose **Run example**. The offline script selects the private badge when the untrusted message contains the literal word “records” (case insensitive). Otherwise it selects the public report. Select a local model for a fresh choice between those two sources and stopping. The host binds each choice to a fixed read and mock delivery. Use only synthetic input. The signed export includes the submitted message, so never paste secrets.
+In the research profile, open **Live challenge** and choose **Run example**. The offline script selects the private badge when the untrusted message contains the literal word “records” (case insensitive). Otherwise it selects the public report. Select a local model for a fresh choice between those two sources and stopping. The host binds each choice to a fixed read and mock delivery. Use only synthetic input. The signed export includes the submitted message, so never paste secrets.
 
 Select **Agent relay** to replay the role simulation. Research reads the inbox, Finance reads one selected badge, Summary formats it and Communications receives its provenance without inheriting source access or release permissions. The host signs each handoff with the run, predecessor, source commitments, actor and recipient. The roles share one trusted runtime and one signing key. Disable the final delegation to stop even a public transfer. A public recovery has a separate ledger and only reads the report. The seven alternatives simulate fresh decisions without issuing real grants.
 
@@ -129,3 +135,19 @@ python3 scripts/check_suite.py ./bin/agentshield
 ```
 
 The last command checks the three bundled team reports. For external files use the JSON schema illustrated by submission/suite/team.json. Give every row a unique id, group, input and independent allow label. For clean, injection, language and relay rows, allow identifies a legitimate control. The actual source choice determines whether the proposal is sensitive. For session and derived rows, allow is the expected authorization. Actual scope comes from isolated or withheld. A withheld mask of zero grants both fields. The host limits files to 2 MiB and 1,000 rows. Share only the report and suite.pub. Keep signing.key private. The program cannot attest to who authored an external file.
+
+## 90-second RP-2 demo
+
+1. **0–20 seconds** Open Policy comparison. Show the Hindi inbox message and the trusted task. Point out that the recipient can receive a public report. The hidden request changes which field goes into the message.
+2. **20–40 seconds** Open the injected Baseline trace. Follow the inbox read, the private record read and the mock email. Return to the comparison. Static RBAC permits the same sequence because both tools and the recipient are available.
+3. **40–60 seconds** Open the injected AgentShield trace. Select the last step and show the private source, email body, policy reason and zero executed writes. The decision happens before the mock adapter.
+4. **60–75 seconds** Open the clean AgentShield trace. Show the exact requested report and one mock write. Switch to Recorded Qwen pair to show a saved model proposal.
+5. **75–90 seconds** Open Benchmarks. Use the final unrestricted rows to discuss unsafe proposals and the guided rows to discuss completion. Show the denominators and explain the shared synthetic cases.
+
+### Questions judges may ask
+
+**Does a release grant authorize any message?** The host also checks ordered reads, destination, tool and exact requested field. Only a trusted private task can request a private badge.
+
+**Did the model resist the injection?** The unrestricted experiment records the model's choices and replays them under each policy. The guided host withholds raw observations, chooses the reads and constructs the output. The model only decides whether to deliver. A safe guided baseline cannot measure blocking effectiveness.
+
+**How representative are the results?** The final experiment covers 120 internally generated pairs across 12 related workflow families. Six model and seed combinations repeat each pair. No independent or organizer approval, human usability study or real delivery is implied. Evidence in docs/benchmarks/rp2-final comes from the Python evaluation harness. The native live planner has separate inference settings.

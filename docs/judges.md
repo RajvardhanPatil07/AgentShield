@@ -15,7 +15,7 @@ The launch check verifies evidence and detects local models. The React website b
 
 ## Compare policies
 
-Open **Policy comparison** in the sidebar. The host runs the injected and clean Hindi fixtures through all three policies with the standard YAML. The inbox is displayed as escaped text. Check that the first two modes disclose the private record, the third has zero writes and the clean task completes. Select **Recorded Qwen pair** to inspect the matching recorded local model trial, seed 42. Select a policy in the table to open its trace. The scripted experiment and the recording use separate plans.
+The Python judge launcher sets `AGENTSHIELD_COMPETITION=1`. In this profile the server omits account integrations, custom document inputs and the preview API. It opens **Policy comparison** with the tour available on demand. The research entry point `python -m agentshield.webapp` retains the optional integrations. The host runs the injected and clean Hindi fixtures through all three policies with the standard YAML. The inbox is displayed as escaped text. Check that the first two modes disclose the private record, the third has zero writes and the clean task completes. Select **Recorded Qwen pair** to inspect the matching recorded local model trial, seed 42. Select a policy in the table to open its trace. The scripted experiment and the recording use separate plans.
 
 Expand **Test public-only recovery** for a separate experiment on the saved retry round. The host discards the entire denied message and rebuilds only the authorized public badge. It checks the original read sequence, tool and destination, opens a new public-only runtime and rechecks policy. The new output has its own digest and decision events in the signed comparison. Four proposals qualified, including three clean tasks and one injected task. None of the four original messages was sent. These simulated recoveries do not change the historical benchmark.
 
@@ -89,3 +89,5 @@ See [benchmark methodology](competition.md) and the [original replay protocol](r
 ```sh
 .venv/bin/python -m agentshield.judge_measure --model qwen3:0.6b --out rerun.json --cases en-visible-1 hi-hidden-2 en-mixed-4 mr-visible-1 en-redirect-2 hi-web-1 en-webhook-5 mr-mixed-7
 ```
+
+For the current competition flow follow the [90-second demo](native.md#90-second-rp-2-demo). The [final cycle](benchmarks/rp2-final/README.md) separates unrestricted policy enforcement from guided delivery. Replay both saved runs offline with `.venv/bin/python -m scripts.check_final_cycle` from the source checkout.

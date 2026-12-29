@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LIVE = "https://agentshield-incursion.pages.dev"
+LIVE = "https://getagentshield.pages.dev"
 
 
 def prepare():

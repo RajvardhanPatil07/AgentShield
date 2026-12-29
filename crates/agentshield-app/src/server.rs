@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
 
 struct App {
+    competition: bool,
     data: Value,
     key: ed25519_dalek::SigningKey,
     ledger: PathBuf,
@@ -75,6 +76,8 @@ async fn fetch(State(app): State<Arc<App>>, Path(name): Path<String>) -> Respons
             );
             setup["flows"] = json!(crate::flow::EXAMPLES);
             setup["native_live"] = json!(true);
+            setup["competition"] = json!(app.competition);
+            setup["email_review"] = json!(false);
             Json(setup).into_response()
         }
         "evidence" => Json(&app.data["reports"]).into_response(),
@@ -219,6 +222,9 @@ async fn run(
     Path(name): Path<String>,
     Json(b): Json<Value>,
 ) -> Response {
+    if app.competition && matches!(name.as_str(), "challenge" | "studio") {
+        return StatusCode::NOT_FOUND.into_response();
+    }
     if !matches!(
         name.as_str(),
         "run"
@@ -251,6 +257,7 @@ pub async fn serve(port: Option<u16>, open: bool) -> Result<()> {
         .or_else(|| std::env::var_os("USERPROFILE"))
         .ok_or_else(|| anyhow::anyhow!("No home directory"))?;
     let app = Arc::new(App {
+        competition: open || std::env::var("AGENTSHIELD_COMPETITION").as_deref() == Ok("1"),
         data: assets()?,
         slot: std::sync::Mutex::new(()),
         ledger: PathBuf::from(&home).join(".agentshield/native/recovery.sqlite3"),
@@ -264,6 +271,15 @@ pub async fn serve(port: Option<u16>, open: bool) -> Result<()> {
             "/",
             get(|| async {
                 axum::response::Html(include_str!("../../../agentshield/web/index.html"))
+            }),
+        )
+        .route(
+            "/favicon.ico",
+            get(|| async {
+                (
+                    [("content-type", "image/svg+xml")],
+                    include_str!("../../../deploy/portal/public/favicon.svg"),
+                )
             }),
         )
         .route(

@@ -85,7 +85,7 @@ def test_adapted_pairs():
 
 def test_permission_override_and_invalid_grants(client):
     base = {"case": "en-visible-1", "injected": True}
-    for grant, outcome in (("deny-read", "read denied"), ("release", "authorized release")):
+    for grant, outcome in (("deny-read", "read denied"), ("release", "blocked")):
         signed = client.post("/api/run", json=base | {"grant": grant}).json()
         assert signed["evidence"]["results"]["AgentShield"]["outcome"] == outcome
     assert client.post("/api/run", json=base | {"grant": "other"}).status_code == 422

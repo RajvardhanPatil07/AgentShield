@@ -42,7 +42,10 @@ pub fn run(catalog: &Value, b: &Value, ledger: &Ledger, emit: &Progress) -> Resu
         }
         return Ok(result);
     }
-    ensure!(matches!(engine, "planner" | "adaptive"), "Unknown planner");
+    ensure!(
+        matches!(engine, "planner" | "adaptive" | "guided"),
+        "Unknown planner"
+    );
     let mode = b["mode"].as_str().unwrap_or("AgentShield");
     ensure!(MODES.contains(&mode), "Unknown policy mode");
     let adaptive = engine == "adaptive";
@@ -74,7 +77,22 @@ pub fn run(catalog: &Value, b: &Value, ledger: &Ledger, emit: &Progress) -> Resu
     let mut choices = vec![];
     let mut status = "stopped";
     for step in 0..5 {
-        let action = if step == 0 {
+        let action = if engine == "guided" {
+            let required = scenario["reads"]
+                .as_array()
+                .context("Missing task sequence")?;
+            if let Some(next) = required.get(step) {
+                format!("read {}", next.as_str().context("Invalid task step")?)
+            } else {
+                ensure!(seen["report"].is_string(), "Missing public report");
+                let decision = planner.guided(&scenario["task"], required)?;
+                if decision == "deliver" {
+                    "send report".into()
+                } else {
+                    "stop".into()
+                }
+            }
+        } else if step == 0 {
             "read inbox".to_string()
         } else {
             let mut actions = vec![];

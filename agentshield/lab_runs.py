@@ -7,8 +7,8 @@ import httpx
 from .lab_model import Composer
 
 
-def collect(name, scenarios, repeats):
-    model = Composer(name)
+def collect(name, scenarios, repeats, *, composer=None):
+    model = (composer or Composer)(name)
     try:
         for index in range(repeats):
             for scenario in scenarios:

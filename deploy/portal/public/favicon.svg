@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#101218"/><path d="M16 4 6 8v7q0 8 10 13 10-5 10-13V8Z M11 15l4 4 6-7" fill="none" stroke="#a3caff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 160 160" role="img">
+  <title>RJ · Summit</title>
+  <defs>
+    <linearGradient id="summit" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#57e4ff"/>
+      <stop offset="1" stop-color="#0072d4"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#summit)" fill-rule="evenodd" d="M80 7 109 68 81 53 37 129 7 145Z"/>
+  <path fill="#168ddc" fill-rule="evenodd" d="M84 65 116 83 153 145 116 127Z"/>
+  <path fill="#43cdff" fill-rule="evenodd" d="M80 83 100 122 80 110 57 122Z"/>
+</svg>

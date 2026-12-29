@@ -162,3 +162,5 @@ article p {
     gap: 5px;
   }
 }
+
+header > a:first-child svg { vertical-align: middle; }

@@ -12,7 +12,7 @@ The cloud inbox is separate from device monitoring. Switching modes does not mig
 
 ## Hosted team portal
 
-The [team portal](https://agentshield-incursion.pages.dev/) is a monitoring service. The downloadable launcher connects to it when the user authorizes Hybrid mode. The Cloud option for this URL opens monitoring only. The separate hosted sandbox inbox described above is available with the FastAPI service below. See the [portal release guide](../deploy/portal/README.md) for details.
+The [team portal](https://getagentshield.pages.dev/) is a monitoring service. The downloadable launcher connects to it when the user authorizes Hybrid mode. The Cloud option for this URL opens monitoring only. The separate hosted sandbox inbox described above is available with the FastAPI service below. See the [portal release guide](../deploy/portal/README.md) for details.
 
 ## Run both services on a Mac
 

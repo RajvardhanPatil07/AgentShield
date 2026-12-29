@@ -4,7 +4,7 @@ const connections = (() => {
   const modes = {local: "Local", cloud: "Cloud", hybrid: "Hybrid"};
   const error = el("connection-error");
   let state, selection, busy = false, version = 0, expiry;
-  const hostedOrigin = "https://agentshield-incursion.pages.dev";
+  const hostedOrigin = "https://getagentshield.pages.dev";
   let authorization;
   el("authorize-device").onclick = () => {
     const name=el("pair-form").elements.name.value.trim();

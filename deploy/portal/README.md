@@ -4,7 +4,7 @@ The Cloudflare Pages build combines the animated landing page and synthetic trac
 
 ## Authentication
 
-Google OAuth uses the external AgentShield Web client in the dedicated Google project `agentshield-incursion-auth`. The production origin is `https://agentshield-incursion.pages.dev`. The registered Google callback is `https://qxhwgpzdqmvqqvojquma.supabase.co/auth/v1/callback`. Manage the client secret in the hosted Supabase Auth provider settings. Never put it in the site bundle or the repository.
+Google OAuth uses the external AgentShield Web client in the dedicated Google project `agentshield-incursion-auth`. The production origin is `https://getagentshield.pages.dev`. The registered Google callback is `https://qxhwgpzdqmvqqvojquma.supabase.co/auth/v1/callback`. Manage the client secret in the hosted Supabase Auth provider settings. Never put it in the site bundle or the repository.
 
 The browser uses PKCE and returns to `/account`. The allowlist includes the exact production path and the local Wrangler URL on port 18791. Visitors can use Google or enter an address and choose **Email me a sign-in link**. Open the link in the same browser. The email flow follows the Supabase signup setting. Existing users can still sign in with a password. Email confirmations are required. Configure custom SMTP before relying on public email confirmations or password resets. Keep the Google project unlinked from a billing account.
 

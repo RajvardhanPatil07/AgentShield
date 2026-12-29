@@ -1,4 +1,4 @@
-"""Launch the local workspace. Optional delivery requires a separate review."""
+"""Launch the local workspace. Competition mode disables delivery and custom inputs."""
 
 import argparse
 import json
@@ -78,7 +78,7 @@ def main():
         try:
             sock.bind(("127.0.0.1", 18791))
         except OSError:
-            print("Email review requires port 18791. Opening the offline workspace on another port.")
+            print("Port 18791 is busy. Opening the offline workspace on another port.")
             sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
@@ -96,7 +96,12 @@ def main():
             str(port),
         ],
         cwd=ROOT,
-        env={**os.environ, "LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false"},
+        env={
+            **os.environ,
+            "AGENTSHIELD_COMPETITION": "1",
+            "LANGSMITH_TRACING": "false",
+            "LANGCHAIN_TRACING_V2": "false",
+        },
     )
     try:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

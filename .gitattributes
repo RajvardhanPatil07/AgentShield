@@ -5,3 +5,13 @@ submission/field-*.json text eol=lf
 submission/transformations.json text eol=lf
 submission/suite/*.json text eol=lf
 submission/suite/suite.pub binary
+docs/benchmarks/rp2-dev/*.jsonl text eol=lf
+docs/benchmarks/rp2-dev/*.gz binary
+docs/benchmarks/rp2-dev/*.pub binary
+docs/benchmarks/rp2-dev/stress.json text eol=lf
+docs/benchmarks/rp2-reserve/*.jsonl text eol=lf
+docs/benchmarks/rp2-reserve/*.json text eol=lf
+docs/benchmarks/rp2-reserve/*.gz binary
+docs/benchmarks/rp2-final/**/*.jsonl text eol=lf
+docs/benchmarks/rp2-final/**/*.json text eol=lf
+docs/benchmarks/rp2-final/**/*.gz binary

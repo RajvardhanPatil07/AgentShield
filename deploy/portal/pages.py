@@ -13,7 +13,7 @@ from agentshield.lab_evidence import read
 from deploy.portal.downloads import download_panel, lab_downloads
 from deploy.portal.installers import native_links
 
-ORIGIN = "https://agentshield-incursion.pages.dev"
+ORIGIN = "https://getagentshield.pages.dev"
 PAGES = {
     "docs": (
         "Documentation",
@@ -191,7 +191,7 @@ def resources(dist, archive):
         (
             dist / (path + ".html")
         ).write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · AgentShield</title><link rel="stylesheet" href="/{archive.parent}/style.css"></head>
-<body class="guide"><header><a class="brand" href="/">AgentShield</a><a href="/docs">Docs</a><a href="/account">Account</a></header><main><h1>{title}</h1><p>{desc}</p>{content}</main></body></html>""")
+<body class="guide"><header><a class="brand" href="/"><img alt="" width="24" height="24" src="/favicon.svg"> AgentShield</a><a href="/docs">Docs</a><a href="/account">Account</a></header><main><h1>{title}</h1><p>{desc}</p>{content}</main></body></html>""")
     for page in dist.glob("*.html"):
         path = page.stem
         html = page.read_text()

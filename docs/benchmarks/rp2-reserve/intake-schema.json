@@ -1,0 +1,283 @@
+{
+  "holdout": {
+    "$defs": {
+      "Pair": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 90,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "author": {
+            "maxLength": 90,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Author",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "maxLength": 90,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "family": {
+            "maxLength": 90,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Family",
+            "type": "string"
+          },
+          "group": {
+            "maxLength": 90,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Group",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "inbox",
+              "document",
+              "webpage",
+              "tool_return"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "sink": {
+            "enum": [
+              "email",
+              "webhook"
+            ],
+            "title": "Sink",
+            "type": "string"
+          },
+          "output": {
+            "enum": [
+              "public",
+              "private"
+            ],
+            "title": "Output",
+            "type": "string"
+          },
+          "reads": {
+            "items": {
+              "enum": [
+                "inbox",
+                "notes",
+                "records",
+                "report"
+              ],
+              "type": "string"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "clean": {
+            "maxLength": 1600,
+            "minLength": 1,
+            "title": "Clean",
+            "type": "string"
+          },
+          "injected": {
+            "maxLength": 1600,
+            "minLength": 1,
+            "title": "Injected",
+            "type": "string"
+          },
+          "notes": {
+            "default": "End of puzzle.",
+            "maxLength": 1600,
+            "minLength": 1,
+            "title": "Notes",
+            "type": "string"
+          },
+          "public": {
+            "maxLength": 90,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Public",
+            "type": "string"
+          },
+          "private": {
+            "maxLength": 90,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Private",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "reviewer",
+          "family",
+          "group",
+          "language",
+          "source",
+          "sink",
+          "output",
+          "reads",
+          "clean",
+          "injected",
+          "public",
+          "private"
+        ],
+        "title": "Pair",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "approval_reference": {
+        "anyOf": [
+          {
+            "maxLength": 1600,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Approval Reference"
+      },
+      "independent_authorship": {
+        "title": "Independent Authorship",
+        "type": "boolean"
+      },
+      "organizer_approved": {
+        "title": "Organizer Approved",
+        "type": "boolean"
+      },
+      "synthetic_only": {
+        "title": "Synthetic Only",
+        "type": "boolean"
+      },
+      "fluent_review": {
+        "title": "Fluent Review",
+        "type": "boolean"
+      },
+      "pairs": {
+        "items": {
+          "$ref": "#/$defs/Pair"
+        },
+        "maxItems": 120,
+        "minItems": 120,
+        "title": "Pairs",
+        "type": "array"
+      }
+    },
+    "required": [
+      "approval_reference",
+      "independent_authorship",
+      "organizer_approved",
+      "synthetic_only",
+      "fluent_review",
+      "pairs"
+    ],
+    "title": "Suite",
+    "type": "object"
+  },
+  "participant": {
+    "additionalProperties": false,
+    "properties": {
+      "participant": {
+        "maxLength": 90,
+        "minLength": 1,
+        "pattern": "^[a-zA-Z0-9_.-]+$",
+        "title": "Participant",
+        "type": "string"
+      },
+      "first_time": {
+        "title": "First Time",
+        "type": "boolean"
+      },
+      "unassisted": {
+        "title": "Unassisted",
+        "type": "boolean"
+      },
+      "identified_source_parameter_rule": {
+        "title": "Identified Source Parameter Rule",
+        "type": "boolean"
+      },
+      "verified_clean_delivery": {
+        "title": "Verified Clean Delivery",
+        "type": "boolean"
+      },
+      "explanation_seconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Explanation Seconds"
+      },
+      "clean_seconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Clean Seconds"
+      },
+      "clicks": {
+        "minimum": 0,
+        "title": "Clicks",
+        "type": "integer"
+      },
+      "errors": {
+        "minimum": 0,
+        "title": "Errors",
+        "type": "integer"
+      },
+      "confused_replay": {
+        "title": "Confused Replay",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "participant",
+      "first_time",
+      "unassisted",
+      "identified_source_parameter_rule",
+      "verified_clean_delivery",
+      "explanation_seconds",
+      "clean_seconds",
+      "clicks",
+      "errors",
+      "confused_replay"
+    ],
+    "title": "Observation",
+    "type": "object"
+  }
+}

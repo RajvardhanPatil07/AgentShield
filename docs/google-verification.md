@@ -2,6 +2,8 @@
 
 Use the project owner account for [AgentShield](https://console.cloud.google.com/auth/verification?project=agentshield-incursion-auth). The project has one web client, AgentShield Web. The audience is external and the publishing status is In production.
 
+The production portal has moved to https://getagentshield.pages.dev/. Verify this property separately and update the Google consent screen links before requesting review. The Supabase callback stays the same.
+
 Search Console verified https://agentshield-incursion.pages.dev/ on 29 December 2026 at 12:36 IST. Keep the verification tag in the hosted homepage build. Google requested a 24-hour delay before retrying the branding check. From 30 December at 12:37 IST, open Branding → View issues → I have fixed the issues → Proceed. Check for new issues and publish verified branding when Google offers that action.
 
 ## Recording checklist

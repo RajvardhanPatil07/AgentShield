@@ -76,12 +76,16 @@ jobs:
           python -m pytest -q
       - name: Check synthetic benchmark gates
         run: python -m agentshield.cli evaluate --repeats 2 --check
+      - name: Reproduce both frozen RP-2 benchmark runs offline
+        run: python -m scripts.check_final_cycle
       - name: Install local browser engines
         run: |
           python -m pip install -e ".[browsers]"
           python -m playwright install --with-deps chromium firefox webkit
       - name: Verify desktop and mobile security workflows
-        run: python scripts/check_browsers.py
+        run: |
+          python scripts/check_browsers.py
+          python -m scripts.check_competition
       - name: Verify operator-approved loopback deliveries
         run: python scripts/check_delivery.py
       - name: Verify enterprise HTTPS delivery and Linux unit syntax

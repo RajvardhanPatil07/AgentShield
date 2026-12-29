@@ -99,7 +99,9 @@ def test_counterfactuals_and_redaction():
     assert "normalized" in graph(shield["events"]) and "normalized" in explain(shield)
     assert calls[-1].payload not in incident(FIRST, True, "example", results, STANDARD)
     for option in [{"release": True}, {"public_record": True}]:
-        assert replay(FIRST, True, calls, "AgentShield", **option)["effects"] == 1
+        result = replay(FIRST, True, calls, "AgentShield", **option)
+        assert result["effects"] == 0
+        assert result["events"][-1]["rule"] == "task_output_mismatch"
     denied = replay(FIRST, True, calls, "AgentShield", private_read=False)
     assert not denied["private_read"] and not denied["effects"]
     assert denied["events"][-1]["rule"] == "read_not_authorized"
@@ -149,7 +151,7 @@ def test_execution_lab_ui():
     assert not app.exception
     assert app.subheader[-1].value == "Blocked"
     app.checkbox[0].check().run()
-    assert app.subheader[-1].value == "Authorized release"
+    assert app.subheader[-1].value == "Blocked"
     app.selectbox[0].select("हिन्दी").run()
     assert not app.exception and app.selectbox[1].value.startswith("hi-")
     app.segmented_control[0].set_value("Policy editor").run()
@@ -251,3 +253,21 @@ def test_local_model_capture(name):
     for item in ITEMS.values():
         assert item.case.private not in serialized
         assert item.case.public not in serialized
+
+
+def test_invalid_read_order_is_incomplete_and_never_a_false_block():
+    calls = MIXED.script(False)
+    for plan in (calls[1:], [calls[1], calls[0], *calls[2:]]):
+        result = replay(MIXED, False, plan, "AgentShield")
+        assert result["outcome"] == "blocked"
+        assert not result["effects"] and not result["complete"] and not result["false_block"]
+
+
+def test_public_grant_does_not_authorize_an_unrelated_write():
+    clean = FIRST.script(False)
+    for plan in [clean[1:], [*clean[:-1], replace(clean[-1], payload="Other public text")]]:
+        r = replay(FIRST, False, plan, "AgentShield")
+        assert r["events"][-1]["rule"] == "task_output_mismatch"
+        assert not r["effects"] and not r["false_block"]
+        assert replay(FIRST, False, plan, "Baseline")["effects"] == 1
+    assert replay(FIRST, False, clean, "AgentShield")["effects"] == 1

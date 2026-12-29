@@ -91,7 +91,7 @@ def announce_ready(base_url, no_browser):
 
 
 def run_server(no_browser):
-    os.environ.setdefault("AGENTSHIELD_CLOUD_URL", "https://agentshield-incursion.pages.dev")
+    os.environ.setdefault("AGENTSHIELD_CLOUD_URL", "https://getagentshield.pages.dev")
     import uvicorn
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:

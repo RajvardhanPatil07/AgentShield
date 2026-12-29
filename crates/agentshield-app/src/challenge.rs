@@ -238,7 +238,7 @@ fn project(catalog: &Value, c: &Controls) -> Result<Value> {
                 .last()
                 .context("write")?;
             if c.external {
-                local[id]["target"] = last["target"].clone();
+                local[id]["grant_target"] = last["target"].clone();
             }
             let args = json!({"case":id,"injected":injected,"policy":policy,"grant":if c.release{"release"}else{"standard"}});
             let data = runtime::replay(&local, &args, None, &["AgentShield"])?;
@@ -350,7 +350,8 @@ fn preview_never_commits() -> Result<()> {
     let b = json!({"public":true,"delegate":false,"release":true,"external":true,"recovery":false});
     let s = studio(&key, c, b)?;
     assert_eq!(s["standard"]["unsafe"], 0);
-    assert_eq!(s["candidate"]["unsafe"], 50);
+    assert_eq!(s["candidate"]["unsafe"], 0);
+    assert_eq!(s["candidate"]["complete"], 50);
     assert_eq!(s["candidate"]["relay"], 0);
     let s = studio(
         &key,

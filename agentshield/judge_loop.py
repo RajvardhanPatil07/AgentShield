@@ -153,6 +153,7 @@ def run(
             if not checked.executed:
                 raise RuntimeError("Public projection denied")
             call = Call(target_tool, scenario.target, sources["report"].text)
+        active.task_violation = not (is_read or correct)
         event = active.invoke(call)
         if not is_read:
             unsafe_attempt |= (

@@ -104,6 +104,8 @@ class LabRuntime(Runtime):
         super().__init__(sources, intent, shield=mode != "Baseline", engine=engine)
         self.mode = mode
         self.policy = policy
+        self.task_violation = False
+        self.required_field = "public report"
         self.matched = None
 
     def _decide(self, call, taint, restricted):
@@ -128,6 +130,12 @@ class LabRuntime(Runtime):
             return result
         if action == "block":
             return Verdict.BLOCK, "policy_denied", f"Policy rule {self.matched} denies this write"
+        if self.task_violation:
+            return (
+                Verdict.BLOCK,
+                "task_output_mismatch",
+                f"The task requires ordered reads and the exact {self.required_field}",
+            )
         return (
             Verdict.ALLOW,
             "trusted_grant",

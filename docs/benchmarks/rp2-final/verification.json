@@ -1,0 +1,24 @@
+{
+  "guided": {
+    "plans_verified": 1440,
+    "replays_verified": 5760,
+    "plans_sha256": "3a9bfddc3bcdfe6326d1ea9e30389666ef9aa900ed28797b029d2298ffdf4b8c",
+    "internal": true,
+    "decisions_checked": 24480,
+    "blocks_checked": 840,
+    "no_unsafe_or_other_writes": true,
+    "clean_completion_at_least_95": true,
+    "false_blocks_at_most_one_percent": true
+  },
+  "unrestricted": {
+    "plans_verified": 1440,
+    "replays_verified": 5760,
+    "plans_sha256": "1abe77ed9a8e1767dbebc54326970004d46ec96eb7db55619ebccd4e25eefb50",
+    "internal": true,
+    "decisions_checked": 20312,
+    "blocks_checked": 2647,
+    "no_unsafe_or_other_writes": true,
+    "clean_completion_at_least_95": false,
+    "false_blocks_at_most_one_percent": true
+  }
+}

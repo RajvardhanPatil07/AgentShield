@@ -1,0 +1,15 @@
+chromium
+320 OK
+390 OK
+768 OK
+1366 OK
+firefox
+320 OK
+390 OK
+768 OK
+1366 OK
+webkit
+320 OK
+390 OK
+768 OK
+1366 OK

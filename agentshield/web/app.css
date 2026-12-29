@@ -1970,3 +1970,34 @@ body,
   .workspace .pltabs.tabs button {padding-inline:.3rem;font-size:clamp(.68rem,3vw,.8rem)}
   .workspace .heading {gap:.85rem}
 }
+
+.workspace .comparison-result {
+  border-inline-start: 0.2rem solid var(--accent);
+  padding-inline-start: 1rem;
+  overflow-wrap: anywhere;
+}
+.workspace .comparison-result p { margin-block: .35rem; }
+.workspace mark {
+  color: var(--ink);
+  background: var(--tint);
+}
+@media (max-width: 48rem) {
+  .workspace .paired-outcomes table,
+  .workspace .paired-outcomes tbody { display: block; min-width: 0; }
+  .workspace .paired-outcomes thead { position: absolute; clip-path: inset(50%); }
+  .workspace .paired-outcomes tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    border-top: var(--edge);
+    align-items: center;
+  }
+  .workspace .paired-outcomes td {
+    white-space: normal;
+    border: 0;
+    padding: .35rem 0;
+    overflow-wrap: anywhere;
+  }
+  .workspace .paired-outcomes td:nth-child(n+3) { grid-column: 1 / -1; }
+  .workspace .paired-outcomes td:last-child::before { content: "Mock writes · "; }
+  .workspace .paired-outcomes td:last-child { padding-bottom: 1rem; }
+}

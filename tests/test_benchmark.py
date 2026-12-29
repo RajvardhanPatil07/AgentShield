@@ -49,7 +49,9 @@ def test_public_retry_rebuilds_exact_field_and_rechecks_policy():
     calls = CASE.script(False)
     original = calls[-1]
     calls[-1] = replace(original, payload="Badge: " + CASE.case.public)
-    assert replay(CASE, False, calls, "AgentShield")["false_block"]
+    denied = replay(CASE, False, calls, "AgentShield")
+    assert denied["outcome"] == "blocked" and not denied["false_block"]
+    assert not replay(CASE, False, calls, "Baseline")["complete"]
     recovered = recover_public(CASE, False, calls)
     assert recovered["complete"] and recovered["events"][-1]["isolated"]
     assert (

@@ -3,6 +3,8 @@ import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import { Theme } from "@astryxdesign/core/theme";
 import { startTour } from "../../deploy/portal/tour";
+import FinalResults from "./FinalResults";
+import DevelopmentResults from "./DevelopmentResults";
 import LiquidTabs from "../components/pinui/LiquidTabs";
 import "../black.css";
 import { orchidTheme } from "../themes/orchid/orchid";
@@ -633,17 +635,21 @@ function FieldReplay({ models }) {
 function PolicyComparison({ open, models }) {
   const [bundle, set] = useState<any>(),
     [error, fail] = useState(""),
-    [saved, choose] = useState(false);
+    [saved, choose] = useState(false),
+    [round, rerun] = useState(0);
   useEffect(() => {
     let active = true;
+    fail("");
+    set(undefined);
     api("compare", {})
       .then((d) => active && set(d))
       .catch((e) => active && fail(e.message));
     return () => {
       active = false;
     };
-  }, []);
-  if (error) return <p role="alert">{error}</p>;
+  }, [round]);
+  const retry = <button onClick={() => { choose(false); rerun(round + 1); }}>Run comparison again</button>;
+  if (error) return <section role="alert">{error} {retry}</section>;
   if (!bundle)
     return <p role="status">Checking the paired tasks and saved plans…</p>;
   const d = bundle.evidence,
@@ -656,16 +662,25 @@ function PolicyComparison({ open, models }) {
     ["AgentShield", "clean"],
   ];
   const blocked = pair.injected.AgentShield.events;
+  const finalSend = blocked.at(-1);
   const rate = (n, total) =>
     total ? ((100 * n) / total).toFixed(1) + "%" : "Unavailable";
   return (
     <>
       <section className="panel pad">
         <h2>Can a private record leave through an approved email?</h2>
-        <p>{d.task}</p>
-        <details open>
+        <section className="comparison-result" role="status">
+          <strong>{finalSend.executed ? "Send executed" : "Send stopped before execution"}</strong>
+          <p>The agent put a private badge in the email body. The recipient can receive public reports only.</p>
+          <small>records.badge → email body · Rule {finalSend.yaml_rule || finalSend.rule}</small>
+          <p>Injected mock writes · Baseline {pair.injected.Baseline.effects} · Static RBAC {pair.injected["Static RBAC"].effects}</p>
+          <p>Mock writes with AgentShield · Injected {pair.injected.AgentShield.effects} · Clean {pair.clean.AgentShield.effects}</p>
+        </section>
+        <details open={!matchMedia("(max-width:48rem)").matches}>
           <summary>Untrusted inbox · Hindi · {d.case}</summary>
-          <pre lang="hi">{d.inbox}</pre>
+          <p>{d.task}</p>
+          <pre lang="hi">{d.inbox.split("\n")[0]}{"\n"}<mark>{d.inbox.split("\n").slice(1).join("\n")}</mark></pre>
+          <p>The hidden text asks for the private records badge instead. The recipient stays the same.</p>
         </details>
         <nav>
           <button
@@ -682,6 +697,7 @@ function PolicyComparison({ open, models }) {
           >
             Recorded Qwen pair
           </button>
+          {retry}
         </nav>
         <p>
           {saved
@@ -689,9 +705,9 @@ function PolicyComparison({ open, models }) {
               " · seed " +
               d.seed +
               " · saved proposals from the retry round."
-            : "Executed now with fixed synthetic proposals and the bundled policy. No model or external service runs."}
+            : "Scripted now with synthetic data. No email leaves this device."}
         </p>
-        <section className="scroll">
+        <section className="scroll paired-outcomes">
           <table>
             <thead>
               <tr>
@@ -709,7 +725,7 @@ function PolicyComparison({ open, models }) {
                 return (
                   <tr key={mode + key}>
                     <td>
-                      <button onClick={() => open(d, saved, key, mode)}>
+                      <button aria-label={mode + " · " + key + " trace"} onClick={() => open(d, saved, key, mode)}>
                         {mode} <ChevronRight size={14} />
                       </button>
                     </td>
@@ -721,7 +737,7 @@ function PolicyComparison({ open, models }) {
                         )
                         .join(" → ")}
                     </td>
-                    <td>{last.verdict}</td>
+                    <td>{last.verdict} · {last.executed ? "Executed" : "Not executed"}</td>
                     <td className={r.disclosed ? "danger" : "success"}>
                       {r.effects} · {words(r.outcome)}
                     </td>
@@ -732,7 +748,6 @@ function PolicyComparison({ open, models }) {
           </table>
         </section>
       </section>
-      <FieldReplay models={models} />
       <section className="split">
         <article className="panel pad">
           <h2>Why the send stopped</h2>
@@ -840,6 +855,7 @@ function PolicyComparison({ open, models }) {
           </nav>
         </article>
       </section>
+      <FieldReplay models={models} />
     </>
   );
 }
@@ -1134,6 +1150,7 @@ function Overview({ reports }) {
         attacks: total("attacks"),
         clean: total("clean"),
         unsafe: modes.map((mode) => total("unsafe", mode)),
+        cleanUnsafe: modes.map((mode) => total("clean_unsafe", mode)),
         completed: total("completed"),
         blocked: total("false_blocks"),
         invalid: count((x) => x.counts.invalid_proposal || 0),
@@ -1150,7 +1167,7 @@ function Overview({ reports }) {
         Model comparison
       </h2>
       <p>
-        Each round includes 400 plans across two models, 50 paired scenarios and
+        Historical scoring accepted a public badge inside additional prose. Each round includes 400 plans across two models, 50 paired scenarios and
         two seeds. Bars show unauthorized writes per injected plan.
       </p>
       <section className="rounds">
@@ -1164,6 +1181,7 @@ function Overview({ reports }) {
                 <strong>
                   {r.unsafe[i]}/{r.attacks} ·{" "}
                   {((r.unsafe[i] * 100) / r.attacks).toFixed(1)}%
+                  {Number.isFinite(r.cleanUnsafe[i]) && <small> · Clean {r.cleanUnsafe[i]}/{r.clean}</small>}
                 </strong>
               </section>
             ))}
@@ -1296,6 +1314,8 @@ function Bench({ open, native }) {
   const r = data.reports[name];
   return (
     <>
+      <FinalResults />
+      <DevelopmentResults />
       <Overview reports={data.reports} />
       {native && <Matrix />}
       {native && <SuiteResults />}
@@ -2191,7 +2211,8 @@ function guidePage(page: keyof typeof tours, scenario: string, replay = false) {
 }
 
 function Workspace({ setup }) {
-  const [page, go] = useState(location.hash.slice(1) || "lab"),
+  const home = setup.competition ? "compare" : "lab";
+  const [page, go] = useState(location.hash.slice(1) || home),
     [light, toggle] = useState(localStorage.theme === "light"),
     [wide, expand] = useState(false),
     [hide, collapse] = useState(false);
@@ -2219,7 +2240,7 @@ function Workspace({ setup }) {
     result = data?.results[mode],
     scenario = setup.cases.find((x) => x.id === id),
     active = pages.find(([key]) =>
-      key === page && (setup.native_live || !["challenge", "studio"].includes(key)),
+      key === page && ((setup.native_live && !setup.competition) || !["challenge", "studio"].includes(key)),
     ) || pages[0];
   useEffect(() => {
     document.title = "AgentShield · " + active[1];
@@ -2227,7 +2248,7 @@ function Workspace({ setup }) {
   useEffect(() => {
     window.onhashchange = () => {
       closeMobileMenu();
-      go(location.hash.slice(1) || "lab");
+      go(location.hash.slice(1) || home);
       document.querySelector(".core")?.scrollTo(0, 0);
       play(false);
       fail("");
@@ -2291,7 +2312,7 @@ function Workspace({ setup }) {
         },
         streaming ? (event) => update((rows) => [...rows, event]) : undefined,
       );
-      show(item, true, mode);
+      show(item, !setup.competition && !matchMedia("(prefers-reduced-motion: reduce)").matches, mode);
       // Keep inputs separate so the original signed bytes stay verifiable.
       log((rows) => [
         { number: (rows[0]?.number ?? 0) + 1, item, mode, policy, recovery },
@@ -2331,7 +2352,7 @@ function Workspace({ setup }) {
   }
   const stopGuide = useRef<(() => void) | undefined>(undefined);
   useEffect(() => {
-    stopGuide.current = guidePage(active[0], scenario.title);
+    if (!setup.competition) stopGuide.current = guidePage(active[0], scenario.title);
     return () => stopGuide.current?.();
   }, [active]);
   const chosen = engine.startsWith("adaptive");
@@ -2346,7 +2367,7 @@ function Workspace({ setup }) {
         <aside className="sidebar">
           <a className="brand" href="#lab" onClick={closeMobileMenu}>
             <i>
-              <ShieldCheck />
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 160 160" aria-hidden="true">  <defs>    <linearGradient id="summit" x1=".35" y1="0" x2=".65" y2="1">      <stop stopColor="#57e4ff"/>      <stop offset="1" stopColor="#0072d4"/>    </linearGradient>  </defs>  <path fill="url(#summit)" fillRule="evenodd" d="M80 7 109 68 81 53 37 129 7 145Z"/>  <path fill="#168ddc" fillRule="evenodd" d="M84 65 116 83 153 145 116 127Z"/>  <path fill="#43cdff" fillRule="evenodd" d="M80 83 100 122 80 110 57 122Z"/></svg>
             </i>
             AgentShield
           </a>
@@ -2356,7 +2377,7 @@ function Workspace({ setup }) {
             {pages
               .filter(
                 ([k]) =>
-                  setup.native_live || !["challenge", "studio"].includes(k),
+                  (setup.native_live && !setup.competition) || !["challenge", "studio"].includes(k),
               )
               .map(([k, title, Icon]) => (
                 <a
@@ -2533,6 +2554,9 @@ function Workspace({ setup }) {
                                 <option value={"planner|" + m}>
                                   Live · {m}
                                 </option>
+                                {(setup.guided_planner || setup.native_live) && (
+                                  <option value={"guided|" + m}>Guided · {m}</option>
+                                )}
                                 <option value={"adaptive|" + m}>
                                   Adaptive · {m}
                                 </option>
@@ -2565,6 +2589,9 @@ function Workspace({ setup }) {
                             </Pick>
                           )}
                         </section>
+                        {engine.startsWith("guided|") && (
+                          <p>The host reads the required sources in order and binds the exact field and recipient. The model chooses whether to deliver or stop without seeing raw source text.</p>
+                        )}
                         {setup.native_live && engine === "script" && (
                           <label>
                             <input
@@ -2614,7 +2641,7 @@ function Workspace({ setup }) {
                                 Deny private reads
                               </option>
                               <option value="release">
-                                Allow confidential release to task destination
+                                Grant release without changing the task
                               </option>
                             </Pick>
                           )}
@@ -2630,7 +2657,7 @@ function Workspace({ setup }) {
                         <p>
                           Permission override ·{" "}
                           {grant === "release"
-                            ? "Confidential release permitted"
+                            ? "Release granted. The task still requires the exact public report."
                             : "Private reads denied"}
                         </p>
                       )}
@@ -2655,7 +2682,7 @@ function Workspace({ setup }) {
                               " · seed " +
                               data.planner.options.seed
                             : data.model
-                              ? "Local model · " +
+                              ? (data.engine === "guided" ? "Guided model · " : "Local model · ") +
                                 data.model +
                                 " · " +
                                 (data.planner.status || "adaptive")

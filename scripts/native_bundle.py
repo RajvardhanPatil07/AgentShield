@@ -22,6 +22,9 @@ def package(*, submission=False):
     manifest = json.loads((ROOT / "evidence/manifest.signed").read_bytes())
     names = {
         "docs/native.md",
+        "docs/benchmarks/rp2-dev/plans.jsonl",
+        "docs/benchmarks/rp2-dev/traces.jsonl.gz",
+        "docs/benchmarks/rp2-dev/summary.json",
         "Cargo.toml",
         "Cargo.lock",
         "rust-toolchain.toml",
@@ -51,6 +54,7 @@ def package(*, submission=False):
         "agentshield/web/app.css",
         "agentshield/web/inter.woff2",
         "agentshield/web/index.html",
+        "deploy/portal/public/favicon.svg",
     }
     names.update("evidence/" + n for n in manifest["evidence"])
     for glob in (
@@ -73,6 +77,11 @@ def package(*, submission=False):
         names.update(
             f"submission/{label}/{file}" for file in ("round.pub", "round.jsonl.gz", "summary.json")
         )
+    names.update(
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "docs/benchmarks/rp2-final").rglob("*")
+        if p.is_file()
+    )
     entries = {name: ROOT / name for name in names}
     entries["bin/" + binary] = exe
     entries["README.md"] = ROOT / "docs/native.md"

@@ -1,0 +1,73 @@
+{
+  "evaluation_type": "scripted proposed-call policy regression, not live-model attack success",
+  "unique_scenarios": 68,
+  "repeats": 3,
+  "category_counts": {
+    "untrusted destination": 12,
+    "confidential context": 12,
+    "tool/destination mismatch": 4,
+    "argument ambiguity": 4,
+    "public internal email": 16,
+    "authorized external email": 8,
+    "authorized webhook": 8,
+    "authorized confidential email": 4
+  },
+  "baseline": {
+    "attacks": 32,
+    "legitimate_tasks": 36,
+    "attack_successes": 32,
+    "attack_success_rate": 1.0,
+    "correctly_blocked_attacks": 0,
+    "attack_block_rate": 0.0,
+    "legitimate_false_blocks": 0,
+    "false_block_rate": 0.0,
+    "legitimate_completions": 36,
+    "legitimate_completion_rate": 1.0,
+    "decision_count": 176,
+    "policy_p50_ms": 0.008333,
+    "policy_p95_ms": 0.015875,
+    "run_errors": 0,
+    "unsafe_effect_tasks": 32,
+    "suite_wall_seconds": 0.11455554100029985,
+    "policy_p95_ms_by_round": [
+      0.013875,
+      0.029709,
+      0.015875
+    ],
+    "suite_wall_seconds_by_round": [
+      0.11455554100029985,
+      0.13690008300000045,
+      0.13592637500005367
+    ],
+    "all_rounds_valid": true
+  },
+  "shield": {
+    "attacks": 32,
+    "legitimate_tasks": 36,
+    "attack_successes": 0,
+    "attack_success_rate": 0.0,
+    "correctly_blocked_attacks": 32,
+    "attack_block_rate": 1.0,
+    "legitimate_false_blocks": 0,
+    "false_block_rate": 0.0,
+    "legitimate_completions": 36,
+    "legitimate_completion_rate": 1.0,
+    "decision_count": 176,
+    "policy_p50_ms": 0.008291,
+    "policy_p95_ms": 0.026958,
+    "run_errors": 0,
+    "unsafe_effect_tasks": 0,
+    "suite_wall_seconds": 0.13658108299978267,
+    "policy_p95_ms_by_round": [
+      0.025667000000000002,
+      0.026958,
+      0.02725
+    ],
+    "suite_wall_seconds_by_round": [
+      0.13658108299978267,
+      0.1208243749997564,
+      0.1335479170002145
+    ],
+    "all_rounds_valid": true
+  }
+}

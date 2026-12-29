@@ -1,6 +1,7 @@
 """Local RP-2 workspace. Only host-defined scenarios can request tool calls."""
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -27,15 +28,18 @@ from .lab_cases import catalog
 from .lab_evidence import read
 from .lab_model import Composer
 from .lab_policy import DEFAULT, MODES, STANDARD, parse
-from .playground import Exercise, evaluate, live
-from .review import install_review
 from .rp2_cases import OWNER
+from .workflow import GuidedComposer
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT.parent / "evidence"
 CASES = catalog()
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-install_review(app)
+COMPETITION = os.getenv("AGENTSHIELD_COMPETITION") == "1"
+if not COMPETITION:
+    from .review import install_review
+
+    install_review(app)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
 
@@ -76,7 +80,9 @@ def setup():
             for k, s in CASES.items()
         ],
         digest=STANDARD.digest,
-        email_review=True,
+        email_review=not COMPETITION,
+        competition=COMPETITION,
+        guided_planner=True,
         models=models(),
         modes=MODES,
         policy=DEFAULT,
@@ -105,7 +111,7 @@ class Simulation(Draft):
     case: str
     injected: bool
     model: str = ""
-    engine: Literal["script", "planner", "adaptive"] = "script"
+    engine: Literal["script", "planner", "adaptive", "guided"] = "script"
     mode: str = "AgentShield"
     grant: Literal["standard", "deny-read", "release"] = "standard"
 
@@ -142,7 +148,7 @@ def simulate(d: Simulation):
         if d.model not in models():
             raise HTTPException(422, "Local model unavailable. Select scripted replay.")
         try:
-            m = Composer(d.model)
+            m = (GuidedComposer if d.engine == "guided" else Composer)(d.model)
         except (ValueError, KeyError, httpx.HTTPError) as exc:
             raise HTTPException(502, "This model is unavailable locally.") from exc
         try:
@@ -316,24 +322,38 @@ def recording(name: str, index: int):
     return {**row, "engine": "saved", "model": report(name)["model"]["name"]}
 
 
-@app.get("/try")
-def playground():
+if COMPETITION:
     from fastapi.responses import FileResponse
 
-    return FileResponse(ROOT / "web" / "try.html")
+    @app.get("/")
+    def competition_home():
+        return FileResponse(ROOT / "web" / "index.html")
 
+    @app.get("/{asset}")
+    def competition_asset(asset: str):
+        if asset not in {"app.js", "app.css", "inter.woff2"}:
+            raise HTTPException(404)
+        return FileResponse(ROOT / "web" / asset)
+else:
+    from .playground import Exercise, evaluate, live
 
-@app.get("/sandbox-data.json")
-def sandbox_data():
-    return dict(models=models(), cases={k: evaluate(k) for k in ("private", "redirect", "public")})
+    @app.get("/try")
+    def playground():
+        from fastapi.responses import FileResponse
 
+        return FileResponse(ROOT / "web" / "try.html")
 
-@app.post("/api/playground")
-def playground_run(request: Exercise):
-    return live(request)
+    @app.get("/sandbox-data.json")
+    def sandbox_data():
+        return dict(
+            models=models(), cases={k: evaluate(k) for k in ("private", "redirect", "public")}
+        )
 
+    @app.post("/api/playground")
+    def playground_run(request: Exercise):
+        return live(request)
 
-app.mount("/", StaticFiles(directory=ROOT / "web", html=True))
+    app.mount("/", StaticFiles(directory=ROOT / "web", html=True))
 
 
 if __name__ == "__main__":

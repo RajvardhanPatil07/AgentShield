@@ -1,10 +1,24 @@
-# AgentShield
+<img src="docs/assets/agentshield.svg" width="88" height="88" alt="">
+
+# <img src="docs/assets/agentshield.svg" width="36" alt=""> AgentShield
 
 Test a tool call against permissions before an agent can act. The [local workspace](docs/native.md) runs in Rust with an embedded React interface. It uses synthetic inputs and records simulated effects. No model or API key is required.
 
+## Final validation
+
+The [final benchmark](docs/benchmarks/rp2-final/README.md) separates unrestricted model decisions from host-guided completion on the same 120 new synthetic pairs. See the [90-second demo](docs/native.md#90-second-rp-2-demo).
+
+## Earlier validation
+
+The [120-pair internal holdout](docs/benchmarks/rp2-reserve/README.md) reports 1,440 fresh local plans and 5,760 replay evaluations. AgentShield stopped 98 unsafe injected baseline writes. Clean completion fell to 77/720 on these workflows. The report includes the release-grant failures and the limits of the safety metric. No organizer approval or independent authorship is claimed.
+
+## RP-2 judge demo
+
+From the source checkout run `.venv/bin/python judge.py` or use the native launcher. **Policy comparison** opens with a synthetic injected email and its clean control. Select the AgentShield row to inspect the denied tool call. **Benchmarks** includes the [local development matrix and reproduction instructions](docs/benchmarks/rp2-dev/README.md). The comparison uses inert tools. The document sandbox and optional integrations below belong to the research profile.
+
 ## Start without an account
 
-[Try the document sandbox](https://agentshield-incursion.pages.dev/try) to compare precomputed policy decisions in the browser. The scripted planner checks for redirect and private-record keywords. This is a demonstration, not a document safety classifier.
+[Try the document sandbox](https://getagentshield.pages.dev/try) to compare precomputed policy decisions in the browser. The scripted planner checks for redirect and private-record keywords. This is a demonstration, not a document safety classifier.
 
 For live inference, install the package with `python -m pip install -e .`, start Ollama, run `ollama pull qwen3:0.6b` and launch `python -m agentshield.webapp`. Open the [local sandbox](http://127.0.0.1:18791/try). Use non-sensitive text. The model chooses a simulated action from fixed options. Review a public-only retry after a block or reject it. Download the decision record to compare model and policy digests, seed and outcomes. Keep the original inputs separately to repeat the experiment. See [planner evaluations](docs/planner-evals.md) for paired runs.
 
