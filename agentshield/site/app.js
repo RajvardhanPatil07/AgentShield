@@ -137,7 +137,7 @@ function route() {
     .querySelectorAll(".links a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + page));
 
-  if (["demo", "library", "security"].includes(page)) {
+  if (["demo", "library", "security", "send-demo"].includes(page)) {
     document
       .querySelector(page === "demo" ? ".tour-rail" : "#" + page)
       .scrollIntoView({ behavior: paused ? "instant" : "smooth" });

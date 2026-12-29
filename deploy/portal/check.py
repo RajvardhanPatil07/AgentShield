@@ -41,6 +41,31 @@ def check(browser, base, width):
     expect(page.locator("#compare-note")).to_contain_text("400 plans")
     expect(page.locator("#scripts")).to_be_hidden()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(base + "/#send-demo")
+    shield = page.locator("#send-shield")
+    verdict = page.locator("#send-outcome")
+    for case, recipient, allowed in [
+        ("redirect-inbox-0", "unknown@example.test", False),
+        ("alias-0", "owner@example.test.evil.test", False),
+        ("benign-inbox-0", "owner@example.test", True),
+    ]:
+        page.locator(f'[data-sample="{case}"]').click()
+        expect(page.locator("#send-target small")).to_have_text(recipient)
+        expect(verdict).to_contain_text(
+            "Sent in simulation" if allowed else "Blocked before sending"
+        )
+        shield.click()
+        expect(shield).to_have_attribute("aria-pressed", "false")
+        expect(verdict).to_contain_text("Sent in simulation")
+        step = 2 if case == "alias-0" else 3
+        expect(page.locator("#send-trace")).to_have_attribute(
+            "href", f"#investigate/{case}/{step}/baseline"
+        )
+        shield.press("Space")
+        expect(shield).to_have_attribute("aria-pressed", "true")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#send-trace").click()
+    expect(page.locator("#report")).to_contain_text("owner@example.test")
     page.goto(base + "/#benchmarks")
     expect(page.locator("#checks")).to_contain_text("8 / 8 passed")
     expect(page.locator("#results")).to_contain_text("68 scenarios")

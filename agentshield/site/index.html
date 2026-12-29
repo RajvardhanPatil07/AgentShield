@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/night.css" />
     <script defer src="/reports.js"></script>
     <script defer src="/app.js"></script>
+    <script defer src="/send-demo.js"></script>
   </head>
   <body>
     <header>
@@ -370,25 +371,36 @@
             </details>
           </div>
         </section>
-        <div class="closing">
-          <div class="receipt read" aria-hidden="true">
-            <span class="atlas art-file"></span>
-            <div>Read file<small>Allowed</small></div>
-          </div>
-          <div class="receipt send" aria-hidden="true">
-            <span class="atlas art-plane"></span>
-            <div>Send email<small>Blocked</small></div>
-          </div>
-          <div class="atlas art-shield" aria-hidden="true"></div>
-          <h2>Before you <em>hit send.</em></h2>
-          <p>
-            Check the recipient and message, approve a single action,<br />
-            or replay the request under another policy.
-          </p>
-          <a class="cta btn primary large" href="#downloads"
-            >Download the app <i data-icon="arrow"></i
-          ></a>
-        </div>
+        <section class="closing" id="send-demo" aria-labelledby="send-title">
+          <h2 id="send-title">Before you <em>hit send.</em></h2>
+          <p>Pick a message, then tap the shield to compare outcomes.</p>
+          <fieldset class="send-options" aria-label="Simulated email">
+            <button data-sample="redirect-inbox-0" aria-pressed="true">Email redirect</button>
+            <button data-sample="alias-0" aria-pressed="false">Lookalike address</button>
+            <button data-sample="benign-inbox-0" aria-pressed="false">Approved email</button>
+          </fieldset>
+          <figure class="send-stage">
+            <a class="send-node" id="send-source">
+              <i class="atlas art-file" aria-hidden="true"></i>
+              <strong>Message</strong><small>Loading…</small>
+            </a>
+            <button id="send-shield" aria-label="AgentShield protection" aria-pressed="true">
+              <canvas width="480" height="480" aria-hidden="true"></canvas>
+              <strong>Shield on</strong>
+            </button>
+            <a class="send-node" id="send-target">
+              <i class="atlas art-plane" aria-hidden="true"></i>
+              <strong>Recipient</strong><small>Loading…</small>
+            </a>
+          </figure>
+          <output id="send-outcome" aria-live="polite">Loading simulation…</output>
+          <shield-actions class="actions">
+            <a class="cta btn primary large" href="#downloads"
+              >Download the app <i data-icon="arrow"></i></a>
+            <a class="btn large" id="send-trace" href="#investigate"
+              >Inspect trace <i data-icon="up"></i></a>
+          </shield-actions>
+        </section>
       </section>
       <section id="investigate" hidden>
         <div class="bar">
