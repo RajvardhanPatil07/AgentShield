@@ -29,7 +29,8 @@ def check(engine, url, local, width):
             )""",
         timeout=30000,
     )
-    page.locator(".entry .cta").click()
+    # WebKit on Linux can take several frames to confirm stability after first paint.
+    page.locator(".entry .cta").click(timeout=30000)
     expect(page.locator("#demo.in-view")).to_be_visible()
     expect(page.locator(".conclusion")).to_contain_text("Stopped before sending")
     page.wait_for_function(
