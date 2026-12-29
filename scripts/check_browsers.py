@@ -21,10 +21,20 @@ def check(engine, url, local, width):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(url)
+    # Font swaps and the opening transform can move the link on a cold WebKit launch.
+    page.wait_for_function(
+        """() => document.fonts.status === 'loaded' &&
+            document.querySelector('.opening')?.getAnimations().every(
+                animation => animation.playState === 'finished'
+            )""",
+        timeout=30000,
+    )
     page.locator(".entry .cta").click()
     expect(page.locator("#demo.in-view")).to_be_visible()
     expect(page.locator(".conclusion")).to_contain_text("Stopped before sending")
-    page.wait_for_timeout(900)
+    page.wait_for_function(
+        """() => Math.abs(document.querySelector('.tour-rail').getBoundingClientRect().top - 80) < 3"""
+    )
     for step in [1, 2, 3, 4, 5, 0]:
         page.evaluate(
             """step=>{
