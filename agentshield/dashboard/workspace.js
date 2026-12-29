@@ -194,7 +194,7 @@ const workspace = (() => {
     );
     mountReplay(root.querySelector(".replay-holder"), r);
   }
-  async function open(id) {
+  async function open(id, { scrollToReader = true } = {}) {
     const version = ++loadId;
     $("#reader").inert = true;
     $("#room-error").textContent = "";
@@ -219,7 +219,7 @@ const workspace = (() => {
         const scenario = queued;
         queued = null;
         compose(scenario.id, scenario.payload);
-      } else if (id && matchMedia("(max-width:760px)").matches)
+      } else if (scrollToReader && id && matchMedia("(max-width:760px)").matches)
         $("#reader").scrollIntoView({ block: "start" });
     } catch {
       if (version === loadId) {
@@ -352,7 +352,7 @@ const workspace = (() => {
             ? "Sends already reserved may still complete."
             : "",
       );
-      await open(selected?.id);
+      await open(selected?.id, { scrollToReader: false });
     } catch (error) {
       editLimits(false);
       notifyOperator(
@@ -360,7 +360,7 @@ const workspace = (() => {
           ? "Permissions changed in another window. Check them before retrying."
           : error.message,
       );
-      await open(selected?.id);
+      await open(selected?.id, { scrollToReader: false });
     } finally {
       changing = false;
     }
@@ -428,7 +428,7 @@ const workspace = (() => {
           control.used !== latest.used
         ) {
           notifyOperator("Permissions updated.");
-          await open(selected?.id);
+          await open(selected?.id, { scrollToReader: false });
         }
       } catch {
         notifyOperator("Cannot verify permissions. Refresh the inbox.");

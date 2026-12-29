@@ -3,16 +3,10 @@ function motion(value) {
   paused = value;
   document.body.classList.toggle("paused", value);
   document.dispatchEvent(new Event("motionchange"));
-  $(".motion").innerHTML = icon(value ? "play" : "pause");
-  $(".motion").setAttribute(
-    "aria-label",
-    value ? "Resume motion" : "Pause motion",
-  );
 }
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 motion(motionPreference.matches);
 motionPreference.addEventListener("change", (event) => motion(event.matches));
-$(".motion").onclick = () => motion(!paused);
 
 let demoCase = initial,
   protection = true,
@@ -75,7 +69,7 @@ async function replay() {
     b.setAttribute("aria-pressed", active);
     if (active) $("#demo-title").textContent = b.textContent;
   });
-  $("#flow").textContent = "Running sandbox…";
+  $("#flow").textContent = "Loading example…";
   $("#full").href = "#investigate/" + demoCase;
   try {
     const data = await get("/investigate/" + demoCase);
@@ -143,7 +137,7 @@ function route() {
     .querySelectorAll(".links a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + page));
 
-  if (["demo", "library", "security"].includes(page)) {
+  if (["demo", "library", "security", "send-demo"].includes(page)) {
     document
       .querySelector(page === "demo" ? ".tour-rail" : "#" + page)
       .scrollIntoView({ behavior: paused ? "instant" : "smooth" });
@@ -413,8 +407,25 @@ function createDesktop() {
   };
 }
 
+const comparisonNote = $("#compare-note");
+const modelNote = comparisonNote.textContent.trim();
+let scriptedNote = "Loading scripted results…";
+
+function selectComparison(set) {
+  for (const button of document.querySelectorAll(".compare-switch button")) {
+    const selected = button.dataset.set === set;
+    button.setAttribute("aria-pressed", String(selected));
+    document.getElementById(button.dataset.set).hidden = !selected;
+  }
+  $("#compare-context").hidden = set !== "models";
+  comparisonNote.textContent = set === "models" ? modelNote : scriptedNote;
+}
+
+for (const button of document.querySelectorAll(".compare-switch button")) {
+  button.onclick = () => selectComparison(button.dataset.set);
+}
+
 async function loadComparison() {
-  const note = $("#compare-note");
   try {
     const report = await get("/evaluation");
     const runs = [report.shield, report.baseline];
@@ -429,11 +440,11 @@ async function loadComparison() {
           (row.cells[i + 1].textContent = run[metric] + " of " + run[total]),
       );
     }
-    note.textContent = `Both runs use the same ${report.unique_scenarios} scripted scenarios. All deliveries are simulated.`;
+    scriptedNote = `We tested the same ${report.unique_scenarios} scripted cases with protection on and off. All deliveries were simulated.`;
   } catch {
-    note.textContent =
-      "Comparison results are unavailable. Run the suite in Benchmarks to retry.";
+    scriptedNote = "Scripted results are unavailable. Open Benchmarks to retry.";
   }
+  if (!$("#scripts").hidden) comparisonNote.textContent = scriptedNote;
 }
 const comparisonObserver = new IntersectionObserver(
   ([entry], observer) => {

@@ -1,0 +1,134 @@
+name: AgentShield ZIP release
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - name: Install build dependencies
+        run: |
+          python -m pip install -r requirements-lock.txt
+          python -m pip install --no-deps -e .
+          python -m pip check
+      - name: Build and verify the download bundle
+        run: |
+          python scripts/release.py build --output release
+          python scripts/release.py verify --output release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AgentShield-candidate
+          path: |
+            release/AgentShield.zip
+            release/AgentShield.zip.sha256
+          if-no-files-found: error
+          overwrite: true
+
+  smoke:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+          - os: macos-latest
+            platform: Darwin
+          - os: windows-latest
+            platform: Windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AgentShield-candidate
+          path: release
+      - name: Install verified wheels, run the ZIP, and check its platform SBOM
+        run: |
+          python scripts/release.py smoke --output release --sbom evidence/AgentShield-${{ matrix.platform }}.cdx.json
+          python scripts/release.py verify-sbom --output release --sbom evidence/AgentShield-${{ matrix.platform }}.cdx.json --platform ${{ matrix.platform }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AgentShield-sbom-${{ matrix.platform }}
+          path: evidence/AgentShield-${{ matrix.platform }}.cdx.json
+          if-no-files-found: error
+          overwrite: true
+
+  attest:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AgentShield-candidate
+          path: release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: AgentShield-sbom-*
+          merge-multiple: true
+          path: release
+      - name: Verify SBOM subjects and all expected platforms
+        run: |
+          for platform in Linux Darwin Windows; do
+            python scripts/release.py verify-sbom --output release --sbom "release/AgentShield-$platform.cdx.json" --platform "$platform" || exit 1
+          done
+      - name: Attest ZIP and SBOM file provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            release/AgentShield.zip
+            release/AgentShield-*.cdx.json
+      - name: Attest Linux runtime inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/AgentShield.zip
+          sbom-path: release/AgentShield-Linux.cdx.json
+      - name: Attest macOS runtime inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/AgentShield.zip
+          sbom-path: release/AgentShield-Darwin.cdx.json
+      - name: Attest Windows runtime inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/AgentShield.zip
+          sbom-path: release/AgentShield-Windows.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AgentShield-release
+          path: release/
+          if-no-files-found: error
+          overwrite: true

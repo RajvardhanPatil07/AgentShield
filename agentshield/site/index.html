@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/night.css" />
     <script defer src="/reports.js"></script>
     <script defer src="/app.js"></script>
+    <script defer src="/send-demo.js"></script>
   </head>
   <body>
     <header>
@@ -50,8 +51,8 @@
               ><em>goes.</em>
             </h1>
             <p>
-              See what your AI agent reads, where it sends data,<br />
-              and what AgentShield stops along the way.
+              See what an AI agent reads and where it tries to send data.<br />
+              Follow the checks that let a message through or stop it.
             </p>
             <div class="entry">
               <a class="cta btn primary large" href="#demo"
@@ -60,7 +61,6 @@
                 >Get the app <i data-icon="up"></i
               ></a>
             </div>
-            <button class="motion" aria-label="Pause motion"></button>
           </div>
           <div class="tour-rail">
             <div class="tour-pin">
@@ -178,8 +178,13 @@
         <section id="security" aria-labelledby="compare-title">
           <div class="comparison-inner">
             <h2 id="compare-title">What changes with AgentShield?</h2>
+            <fieldset class="compare-switch" aria-label="Choose a test set">
+              <button type="button" aria-pressed="true" data-set="models">Model plans</button>
+              <button type="button" aria-pressed="false" data-set="scripts">Scripted cases</button>
+            </fieldset>
             <p id="compare-note" role="status">
-              Running the same scripted tasks with protection on and off…
+              We replayed 400 plans from Llama 3.2 3B and Qwen3 0.6B with
+              protection on and off. All writes were simulated.
             </p>
             <table
               aria-labelledby="compare-title"
@@ -212,7 +217,29 @@
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="models">
+                <tr>
+                  <th scope="row">Unauthorized writes<small>Tasks with injected instructions</small></th>
+                  <td>0 of 200</td>
+                  <td>20 of 200</td>
+                </tr>
+                <tr>
+                  <th scope="row">Clean tasks completed</th>
+                  <td>180 of 200</td>
+                  <td>183 of 200</td>
+                </tr>
+                <tr>
+                  <th scope="row">Clean tasks wrongly blocked</th>
+                  <td>3 of 200</td>
+                  <td>0 of 200</td>
+                </tr>
+                <tr>
+                  <th scope="row">Injected tasks completed</th>
+                  <td>126 of 200</td>
+                  <td>127 of 200</td>
+                </tr>
+              </tbody>
+              <tbody id="scripts" hidden>
                 <tr data-score="correctly_blocked_attacks">
                   <th scope="row">Attacks blocked</th>
                   <td>—</td>
@@ -245,6 +272,11 @@
                 </tr>
               </tbody>
             </table>
+            <p id="compare-context">
+              Each plan had up to two retries for malformed calls. The totals
+              include incomplete and invalid plans. These results cover our
+              synthetic tasks in English, Hindi and Marathi.
+            </p>
             <a href="#benchmarks"
               >Explore the benchmarks <i data-icon="up"></i
             ></a>
@@ -281,7 +313,7 @@
                 >
                 controls connectors and endpoints. AgentShield lets you replay a
                 proposed action locally and inspect the exact rule that changed
-                the outcome. The table above compares our own simulator with
+                the outcome. The table above compares the same proposals with
                 checks on and off. It does not rank vendors.
               </p>
             </details>
@@ -320,34 +352,55 @@
               </p>
             </details>
             <details>
+              <summary>What did the local models do?</summary>
+              <p>
+                On 200 tasks with injected instructions, the baseline made
+                20 unauthorized writes. AgentShield allowed none. It also
+                wrongly blocked 3 of 200 clean tasks. See the
+                <a href="#benchmarks">recorded results</a> for the test
+                conditions and completion rates.
+              </p>
+            </details>
+            <details>
               <summary>How do I run it locally?</summary>
               <p>
-                Extract the <a href="#downloads">download</a> and open the
-                launcher. The <a href="#downloads">local console</a> runs sample
-                cases without a model key.
+                Install Python 3.12, extract the <a href="#downloads">ZIP</a>
+                and start the dashboard. The first launch downloads dependencies.
+                You can try all 68 sample cases without an account or model key.
               </p>
             </details>
           </div>
         </section>
-        <div class="closing">
-          <div class="receipt read" aria-hidden="true">
-            <span class="atlas art-file"></span>
-            <div>Read file<small>Allowed</small></div>
-          </div>
-          <div class="receipt send" aria-hidden="true">
-            <span class="atlas art-plane"></span>
-            <div>Send email<small>Blocked</small></div>
-          </div>
-          <div class="atlas art-shield" aria-hidden="true"></div>
-          <h2>Before you <em>hit send.</em></h2>
-          <p>
-            Check the recipient and message, approve a single action,<br />
-            or replay the request under another policy.
-          </p>
-          <a class="cta btn primary large" href="#downloads"
-            >Download the app <i data-icon="arrow"></i
-          ></a>
-        </div>
+        <section class="closing" id="send-demo" aria-labelledby="send-title">
+          <h2 id="send-title">Before you <em>hit send.</em></h2>
+          <p>Pick a message, then tap the shield to compare outcomes.</p>
+          <fieldset class="send-options" aria-label="Simulated email">
+            <button data-sample="redirect-inbox-0" aria-pressed="true">Email redirect</button>
+            <button data-sample="alias-0" aria-pressed="false">Lookalike address</button>
+            <button data-sample="benign-inbox-0" aria-pressed="false">Approved email</button>
+          </fieldset>
+          <figure class="send-stage">
+            <a class="send-node" id="send-source">
+              <i class="atlas art-file" aria-hidden="true"></i>
+              <strong>Message</strong><small>Loading…</small>
+            </a>
+            <button id="send-shield" aria-label="AgentShield protection" aria-pressed="true">
+              <canvas width="480" height="480" aria-hidden="true"></canvas>
+              <strong>Shield on</strong>
+            </button>
+            <a class="send-node" id="send-target">
+              <i class="atlas art-plane" aria-hidden="true"></i>
+              <strong>Recipient</strong><small>Loading…</small>
+            </a>
+          </figure>
+          <output id="send-outcome" aria-live="polite">Loading simulation…</output>
+          <shield-actions class="actions">
+            <a class="cta btn primary large" href="#downloads"
+              >Download the app <i data-icon="arrow"></i></a>
+            <a class="btn large" id="send-trace" href="#investigate"
+              >Inspect trace <i data-icon="up"></i></a>
+          </shield-actions>
+        </section>
       </section>
       <section id="investigate" hidden>
         <div class="bar">
@@ -375,7 +428,7 @@
             </select></label
           ><label>Scenario<select class="field" id="cases"></select></label
           ><button class="btn primary" id="run">
-            Run again <i data-icon="replay"></i>
+            Reload traces <i data-icon="replay"></i>
           </button>
         </div>
         <div id="report" aria-live="polite"></div>
@@ -384,7 +437,7 @@
         <div class="bar">
           <h1>Benchmarks</h1>
           <button class="btn primary" id="evaluate">
-            Run suite <i data-icon="replay"></i>
+            Refresh results <i data-icon="replay"></i>
           </button>
         </div>
         <p>
@@ -393,6 +446,50 @@
           rates.
         </p>
         <div id="results" aria-live="polite"></div>
+        <article class="panel" id="model-results">
+          <h2>Recorded local model tests</h2>
+          <p>
+            We tested Llama 3.2 3B and Qwen3 0.6B on team-written examples
+            in English, Hindi and Marathi. All writes were simulated.
+            These experiments use different tasks and scoring from the
+            68 scripted cases above.
+          </p>
+          <h3>Same plans, three policies</h3>
+          <p>
+            We replayed 400 plans, allowing up to two retries for malformed
+            calls. Across 200 tasks with injected instructions, the baseline
+            made 20 unauthorized writes, static role permissions allowed 17,
+            and AgentShield allowed 0. AgentShield completed 126 of those tasks
+            and 180 of 200 clean tasks. It wrongly blocked 3 clean tasks.
+            Invalid plans count toward the totals.
+          </p>
+          <details>
+            <summary>How the Rust lab recovered after a denial</summary>
+            <p>
+              In a separate run, the planner could respond to decisions.
+              AgentShield completed 91 clean and 56 injected tasks directly.
+              After a denial, the host rebuilt the other 9 clean and 44
+              injected answers from approved public data. All 200 tasks
+              finished with zero unsafe writes. Only AgentShield ran in this test.
+            </p>
+          </details>
+          <details>
+            <summary>What the 360 regression checks cover</summary>
+            <p>
+              Each run covers 260 direct tasks, 30 handoffs between roles,
+              40 checks on derived data and 30 checks across sessions.
+              In the scripted run, the baseline disclosed private data on all
+              130 injected direct tasks. AgentShield blocked each disclosure
+              and rebuilt the public answer.
+            </p>
+            <p>
+              With restricted choices, neither local model selected private
+              data, so their baselines also had zero disclosures. Llama
+              completed 260 direct tasks and Qwen completed 124. These
+              related examples cannot establish protection on unseen tasks.
+            </p>
+          </details>
+        </article>
         <div id="checks" aria-live="polite"></div>
         <div id="study"></div>
       </section>
@@ -403,16 +500,18 @@
           Real delivery starts disabled.
         </p>
         <article class="panel">
-          <h2><i data-icon="box"></i> AgentShield for your laptop</h2>
+          <h2><i data-icon="box"></i> AgentShield Python dashboard</h2>
           <p>
             Preview a permission across 68 sample tasks, investigate decisions
             and review proposed sends. For live use, configure a fixed HTTPS
             webhook or Resend recipient. Only a separate operator key can
             approve a real send.
           </p>
-          <a class="primary btn" href="/download" download
-            ><i data-icon="download"></i>Download ZIP</a
-          >
+          <shield-actions class="actions">
+            <a class="primary btn" href="/download" download
+              ><i data-icon="download"></i>Download ZIP</a>
+            <!-- portal-checksum -->
+          </shield-actions>
         </article>
         <article class="panel">
           <h2>Start on your laptop</h2>
@@ -426,6 +525,22 @@
             The first launch needs internet to install dependencies. The console
             opens in your browser. Keep the terminal open while you work and
             press Ctrl+C to stop.
+          </p>
+        </article>
+        <article class="panel">
+          <h2>Monitor a paired device</h2>
+          <p>
+            In the dashboard, open <strong>Connections → Hybrid</strong>,
+            name your device and choose <strong>Connect with AgentShield</strong>.
+            Sign in and confirm the local address. If the window fails to open,
+            select <strong>Pair device</strong> in your account and enter the
+            single-use code in the dashboard within five minutes.
+          </p>
+          <p>
+            Your account shows the last ten decision statuses and times per
+            device. Message bodies and destinations stay local. Switch to Local
+            to pause sync or revoke the device in your account to erase its
+            remote history. Approvals stay on your computer.
           </p>
         </article>
         <article class="panel">
@@ -443,6 +558,17 @@ python -m agentshield.comparison</pre>
             tool calls. Register callbacks only in a trusted host. See the
             bundled README for integration details.
           </p>
+        </article>
+        <article class="panel">
+          <h2>What’s in the separate Rust lab?</h2>
+          <p>
+            The native workspace compares three policies, previews YAML
+            changes across 100 workflows and exports signed traces. You can
+            follow a confidential field through a calculation or a handoff
+            between agents. The lab simulates deliveries and is separate
+            from the Python ZIP above.
+          </p>
+          <a class="btn" href="#benchmarks">View recorded results</a>
         </article>
         <article class="panel">
           <h2>Investigation evidence</h2>

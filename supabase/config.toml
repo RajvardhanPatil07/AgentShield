@@ -1,0 +1,8 @@
+project_id = "agentshield"
+[auth]
+site_url = "https://agentshield-incursion.pages.dev"
+additional_redirect_urls = ["https://agentshield-incursion.pages.dev/account", "http://127.0.0.1:18791/account"]
+enable_signup = true
+[auth.email]
+enable_signup = true
+enable_confirmations = true
