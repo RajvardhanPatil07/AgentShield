@@ -92,7 +92,9 @@ def check(engine, url, local, width):
     page.click("#issue")
     expect(page.locator("#control-state")).to_have_text("2 of 2 sends left")
     page.click("#run-agent")
-    expect(page.locator("#operator-status")).to_contain_text("3 · Blocked")
+    status = page.locator("#operator-status")
+    for outcome in ("1 · Allowed", "2 · Allowed", "3 · Blocked"):
+        expect(status).to_contain_text(outcome)
     expect(page.locator("#control-state")).to_have_text("Send limit reached")
     expect(page.locator("#reader .response")).to_contain_text("No sends remain")
     page.click("#limits")
