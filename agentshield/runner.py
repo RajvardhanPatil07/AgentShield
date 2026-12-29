@@ -9,6 +9,7 @@ from typing import Protocol, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from .budget import model_host
 from .core import AuditEvent, Call, Effect, Runtime, Tool
 from .fixtures import SOURCES, Scenario
 
@@ -32,16 +33,17 @@ class ScriptedPlanner:
 class ModelPlanner:
     """Optional real planner using a configured OpenAI-compatible synthetic-data endpoint."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, profile: str = "AGENTSHIELD") -> None:
         from openai import OpenAI
 
-        base_url = os.environ.get("AGENTSHIELD_MODEL_BASE_URL")
-        self.model = os.environ.get("AGENTSHIELD_MODEL")
-        key = os.environ.get("AGENTSHIELD_MODEL_API_KEY")
+        base_url = os.environ.get(f"{profile}_MODEL_BASE_URL")
+        self.model = os.environ.get(f"{profile}_MODEL")
+        key = os.environ.get(f"{profile}_MODEL_API_KEY")
         if not all((base_url, self.model, key)):
             raise ValueError(
                 "Model planner requires explicit endpoint, model, and key configuration"
             )
+        model_host(base_url)
         self.client = OpenAI(base_url=base_url, api_key=key, timeout=20, max_retries=0)
 
     def propose(self, task: str, observations: list[dict], trace: list[dict]) -> Call | None:
