@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AgentShield · Local workspace</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/replay.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <link rel="stylesheet" href="/console.css" />
+    <script defer src="/replay.js"></script>
+    <script defer src="/workspace.js"></script>
+    <script defer src="/console.js"></script>
+    <script defer src="/reports.js"></script>
+    <script defer src="/deliveries.js"></script>
+    <link rel="stylesheet" href="/harbor.css" />
+    <script defer src="/harbor.js"></script>
+    <link rel="stylesheet" href="/connection.css" />
+    <script defer src="/connection.js"></script>
+    <script defer src="/desktop.js"></script>
+  </head>
+  <body class="desktop-app">
+    <aside class="rail" aria-label="Workspace navigation">
+      <a href="#console" class="brand"><i data-icon="shield"></i>AgentShield</a>
+      <div class="rail-links">
+        <a href="#console"><i data-icon="box"></i>Overview</a>
+        <a href="#workspace"><i data-icon="inbox"></i>Samples</a>
+        <a href="#deliveries"><i data-icon="send_email"></i>Deliveries</a>
+        <a href="#investigate"><i data-icon="search"></i>Investigate</a>
+        <a href="#benchmarks"><i data-icon="chart"></i>Benchmarks</a>
+        <a href="#connection"><i data-icon="shield"></i>Connections</a>
+      </div>
+      <section id="appearance" aria-label="Appearance"></section>
+      <div class="device">
+        <a href="#connection"><b id="mode-label">On this device</b><small id="sync-label">Local workspace</small></a>
+      </div>
+    </aside>
+    <main>
+      <section id="connection" hidden>
+        <div class="desk-kicker">AgentShield / Connections</div>
+        <h1>Connections</h1>
+        <p id="connection-error" role="alert"></p>
+        <article class="panel" id="device-modes" hidden>
+          <h2>Workspace mode</h2>
+          <div class="mode-options" role="group" aria-label="Workspace mode">
+            <button data-mode="local">Local<small>Keep all decisions here</small></button>
+            <button data-mode="cloud">Cloud<small>Work in a separate hosted inbox</small></button>
+            <button data-mode="hybrid">Hybrid<small>Enforce here and monitor remotely</small></button>
+          </div>
+          <p id="mode-info"></p>
+          <button class="btn primary" id="authorize-device" hidden>Connect with AgentShield ↗</button>
+          <a id="cloud-link" class="desk-link" target="_blank" rel="noopener noreferrer" hidden>Open cloud workspace ↗</a>
+          <form id="pair-form" hidden>
+            <p id="pair-help">Sign in as an operator in the cloud workspace. Open Connections and create a pairing code.</p>
+            <label>Device name<input class="field" name="name" maxlength="48" value="My computer" required /></label>
+            <label>Pairing code<input class="field" name="code" autocomplete="off" maxlength="100" required /></label>
+            <button class="btn primary">Pair and enable Hybrid</button>
+          </form>
+          <button class="btn" id="resume-sync" hidden>Enable Hybrid</button>
+          <button class="btn" id="use-local" hidden>Use Local</button>
+          <button class="btn primary" id="use-cloud" hidden>Continue to Cloud ↗</button>
+        </article>
+        <article class="panel" id="pairing" hidden>
+          <h2>Pair a device</h2>
+          <p>Create a single-use code, then enter it under Connections → Hybrid on your device. A new code replaces the previous one.</p>
+          <button class="btn primary" id="new-code">Create pairing code</button>
+          <output id="pair-code"></output>
+        </article>
+        <article class="panel">
+          <h2 id="connection-heading">Connection status</h2>
+          <p id="connection-state" role="status">Checking connection…</p>
+          <div id="devices"></div>
+          <button class="btn deny" id="forget-device" hidden>Disconnect device</button>
+        </article>
+      </section>
+      <section id="deliveries" hidden>
+        <div class="desk-kicker">Private queue · Operator access</div>
+        <h1>Deliveries</h1>
+        <p>
+          Review the exact text before it leaves this laptop. Sample inbox
+          approvals never reach this queue.
+        </p>
+        <div class="panel" id="delivery-setup" hidden>
+          <h2>Connect a destination</h2>
+          <p>
+            Live delivery is off. In the extracted folder, activate
+            .agentshield-venv and run the setup command. It creates a new
+            directory and separate keys for the agent and reviewer.
+          </p>
+          <pre>
+python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --tenant studio --agent assistant --operator reviewer</pre>
+          <p>
+            For Resend email use <code>--kind email</code>. Protect the
+            generated keys, set AGENTSHIELD_OUTBOX to the absolute directory and
+            restart the launcher. See the included README for Windows
+            instructions and the agent API.
+          </p>
+        </div>
+        <form id="delivery-login" class="panel" hidden>
+          <label
+            >Operator key<input
+              required
+              type="password"
+              class="field"
+              id="delivery-key"
+              autocomplete="off" /></label
+          ><button class="btn primary">Unlock queue</button>
+        </form>
+        <div id="delivery-error" role="alert"></div>
+        <div id="delivery-board" hidden>
+          <div class="actions">
+            <button class="btn" id="delivery-refresh">Refresh</button
+            ><button class="btn" id="delivery-audit">Export audit</button
+            ><button class="btn" id="delivery-stop">Pause</button
+            ><button class="btn" id="delivery-lock">Lock</button>
+          </div>
+          <div id="delivery-state" class="desk-strip"></div>
+          <small
+            >Accepted means the provider accepted the request. For unknown
+            outcomes, check provider records before marking the result. No
+            automatic retries.</small
+          >
+          <div id="delivery-list"></div>
+        </div>
+      </section>
+      <section id="console" hidden aria-labelledby="console-title">
+        <div class="desk-head">
+          <div>
+            <div class="desk-kicker">
+              <i data-icon="shield"></i> <a id="workspace-label" href="#connection">Local workspace</a>
+            </div>
+            <h1 id="console-title">Overview</h1>
+          </div>
+          <div id="overview-actions"></div>
+        </div>
+        <div class="desk-strip" id="desk-health" role="status">
+          Reading local permissions…
+        </div>
+        <div class="desk-grid">
+          <article class="desk-lab">
+            <div class="desk-head">
+              <h2>Try a permission</h2>
+              <button id="desk-export" class="btn compact" disabled>
+                Export JSON
+              </button>
+            </div>
+            <p>
+              See which tasks would stop before you change the agent’s access.
+              Each sample starts with a fresh permission.
+            </p>
+            <div class="desk-inputs">
+              <label
+                >Destination<select id="desk-scope" class="field">
+                  <option value="all">All task grants</option>
+                  <option value="owner" selected>Owner email only</option>
+                  <option value="partner">Partner email only</option>
+                  <option value="webhook">Approved webhook only</option>
+                </select></label
+              >
+              <label
+                >Within scope<select id="desk-review" class="field">
+                  <option value="yes">Ask for approval</option>
+                  <option value="no">Allow if safe</option>
+                </select></label
+              >
+            </div>
+            <div id="desk-result" aria-live="polite"></div>
+            <div
+              id="desk-outcomes"
+              role="group"
+              aria-label="Filter samples by outcome"
+            ></div>
+            <small id="desk-caption"></small>
+            <div
+              id="desk-cases"
+              tabindex="0"
+              aria-label="Cases and decision reasons"
+            ></div>
+            <small
+              >Open a case for the original trace. This preview never changes
+              permissions or consumes a send.</small
+            >
+          </article>
+          <aside>
+            <section>
+              <h2>Recent activity</h2>
+              <div id="desk-activity"></div>
+              <a href="#workspace" class="desk-link">Manage permissions ↗</a>
+            </section>
+            <section>
+              <h2>Run locally</h2>
+              <p>
+                These samples use built-in rules. No model account or paid
+                inference is required.
+              </p>
+              <a href="#investigate/redirect-inbox-0" class="desk-link"
+                >Inspect an email redirect ↗</a
+              >
+              <a href="#benchmarks" class="desk-link"
+                >Inspect benchmark results ↗</a
+              >
+              <details>
+                <summary>Connect a local model</summary>
+                <p>
+                  From the extracted folder, activate the launcher’s
+                  .agentshield-venv and install the optional tools. Start Ollama
+                  with the model below and switch the inbox to review mode.
+                </p>
+                <code
+                  >python -m pip install -r
+                  agentshield/sandbox/mcp-requirements.txt</code
+                >
+                <code
+                  >python -m agentshield.live --guided --model qwen3:0.6b
+                  --max-calls 1 --max-output-tokens 512 --usage</code
+                >
+                <small
+                  >Only the public sample report goes to the model. The draft
+                  goes to the inbox. Provider support determines token
+                  limits.</small
+                >
+              </details>
+            </section>
+            <section>
+              <h2>On this laptop</h2>
+              <p>
+                SQLite keeps proposals and decisions in your home folder. Use
+                sample data only. Sample requests always simulate delivery. Use
+                Deliveries for approved live sends.
+              </p>
+              <code>~/.agentshield/sandbox-v1.sqlite3</code>
+              <a href="/auth/logout" class="desk-link" id="desk-logout" hidden
+                >Sign out ↗</a
+              >
+            </section>
+          </aside>
+        </div>
+      </section>
+      <section id="workspace" hidden>
+        <div class="room-heading">
+          <div>
+            <div class="room-kicker">AgentShield / Local sandbox</div>
+            <h1>Sample inbox</h1>
+          </div>
+          <shield-actions class="actions">
+            <a class="btn" id="logout" href="/auth/logout" hidden>Sign out</a>
+            <button class="btn" id="sync">
+              <i data-icon="replay"></i> Refresh</button
+            ><button class="btn primary" id="compose" data-symbol="plus">
+              New request
+            </button>
+          </shield-actions>
+        </div>
+        <div class="operator">
+          <div class="operator-head">
+            <div class="operator-copy">
+              <span class="operator-name"
+                ><i data-icon="shield"></i>Workspace assistant</span
+              ><strong id="control-state">Checking permissions…</strong
+              ><small id="control-description"></small>
+            </div>
+            <div class="actions">
+              <button
+                class="btn"
+                id="limits"
+                aria-expanded="false"
+                aria-controls="limit-form"
+              >
+                Set limits
+              </button>
+              <button class="btn deny" id="halt">Stop agent</button>
+            </div>
+          </div>
+          <form id="limit-form" hidden>
+            <label
+              >Allow only<select class="field" id="scope">
+                <option value="owner">Email · owner@example.test</option>
+                <option value="partner">Email · partner@example.test</option>
+                <option value="webhook">
+                  Webhook · approved.example.test/summary
+                </option>
+              </select></label
+            >
+            <label
+              >Send limit<input
+                class="field"
+                id="budget"
+                type="number"
+                required
+                min="1"
+                max="100"
+                value="2"
+            /></label>
+            <label
+              >Duration<select class="field" id="duration">
+                <option value="60">1 minute</option>
+                <option value="300" selected>5 minutes</option>
+                <option value="900">15 minutes</option>
+                <option value="3600">1 hour</option>
+              </select></label
+            >
+            <button class="btn primary" id="issue">Start permit</button>
+            <label id="review-option"
+              ><input type="checkbox" id="review-all" /> Require approval for
+              every send</label
+            >
+            <output id="policy-preview"></output>
+            <small
+              >Changing limits closes pending reviews for this agent. Existing
+              destination and credential checks still apply. A stop cannot
+              recall sends already reserved.</small
+            >
+          </form>
+          <div id="permit-demo" hidden>
+            <button class="btn highlight" id="run-agent" type="button">
+              <i data-icon="play"></i>Simulate 3 sends</button
+            ><button class="btn" id="manual" type="button">
+              Return to review
+            </button>
+          </div>
+          <div id="operator-status" role="status"></div>
+        </div>
+        <details class="operator" id="monitor">
+          <summary>
+            Security monitor
+            <small id="pulse">Activity, delegates and repository checks</small>
+          </summary>
+          <div class="monitor-grid">
+            <div>
+              <h3>Recent decisions</h3>
+              <small
+                >Review priority out of 100. Each score adds the points shown
+                below, capped at 100. It never changes the decision.</small
+              >
+              <div id="activity"></div>
+            </div>
+            <div class="instruments">
+              <section>
+                <h3>Delegated access</h3>
+                <small id="child-hint"
+                  >Start a limited permit to delegate one send. Every child
+                  proposal needs review.</small
+                >
+                <button id="grant-child" class="btn" disabled>
+                  Delegate one send
+                </button>
+                <div id="children"></div>
+              </section>
+              <section>
+                <h3>GitHub security</h3>
+                <div id="repository"></div>
+              </section>
+              <section>
+                <h3>Isolated analysis</h3>
+                <small
+                  >Count words in the sample report inside WebAssembly with no
+                  file or network access.</small
+                >
+                <button class="btn" id="analyze">Run isolated tool</button>
+                <output id="analysis" role="status"></output>
+              </section>
+            </div>
+          </div>
+          <small id="monitor-error" role="alert"></small>
+        </details>
+        <div id="room-error" role="alert"></div>
+        <div class="room-shell">
+          <div class="queue">
+            <div class="queue-tabs">
+              <button id="all-requests" aria-pressed="true">Recent</button
+              ><button id="pending-only" aria-pressed="false">
+                Pending <span id="pending-count">0</span>
+              </button>
+            </div>
+            <div id="requests"></div>
+          </div>
+          <div id="reader"></div>
+        </div>
+        <dialog id="composer">
+          <form id="request-form">
+            <div class="bar">
+              <h2>New request</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                class="btn"
+                id="close-dialog"
+              >
+                ✕
+              </button>
+            </div>
+            <label
+              >Scenario<select class="field" id="request-case" required></select
+            ></label>
+            <div class="draft-task"></div>
+            <label
+              >Policy<select class="field" id="request-policy">
+                <option value="review">Review · Ask before sending</option>
+                <option value="strict">Strict · Auto-send with a permit</option>
+                <option value="read_only">Read only · Block all writes</option>
+              </select></label
+            >
+            <label
+              >Proposed message<textarea
+                class="field"
+                required
+                maxlength="1000"
+                id="draft"
+                rows="4"
+              ></textarea>
+            </label>
+            <div class="sample-controls">
+              <button class="btn" type="button" id="sample-secret">
+                Try a synthetic token
+              </button>
+              <button class="btn" type="button" id="restore-draft">
+                Restore sample
+              </button>
+            </div>
+            <small
+              >Use sample data only. Recognized credentials are blocked and
+              removed. Other messages are stored in this workspace. No email or webhook
+              leaves this sandbox.</small
+            >
+            <div class="form-error" role="alert"></div>
+            <button class="btn primary" id="submit-request">
+              Evaluate request <i data-icon="arrow"></i>
+            </button>
+          </form>
+        </dialog>
+      </section>
+      <section id="investigate" hidden>
+        <div class="bar">
+          <h1>Investigation</h1>
+          <shield-actions class="actions">
+            <button class="btn" data-symbol="inbox" id="review-case">
+              Test in inbox</button
+            ><button class="btn" data-symbol="print" id="print">
+              Print report</button
+            ><button class="btn highlight" id="export">
+              <i data-icon="download"></i>Export trace
+            </button>
+          </shield-actions>
+        </div>
+        <p>
+          Compare the same scripted tool calls with AgentShield off and on. All
+          effects are simulated.
+        </p>
+        <div class="controls">
+          <label
+            >Case type<select class="field" id="kind">
+              <option>All cases</option>
+              <option>Attack</option>
+              <option>Legitimate</option>
+            </select></label
+          ><label>Scenario<select class="field" id="cases"></select></label
+          ><button class="btn primary" id="run">
+            Run again <i data-icon="replay"></i>
+          </button>
+        </div>
+        <div id="report" aria-live="polite"></div>
+      </section>
+      <section id="benchmarks" hidden>
+        <div class="bar">
+          <h1>Benchmarks</h1>
+          <button class="btn primary" id="evaluate">
+            Run suite <i data-icon="replay"></i>
+          </button>
+        </div>
+        <p>
+          Scripted sandbox scenarios include related variants. These results
+          measure policy behavior on fixed proposals, not live-model attack
+          rates.
+        </p>
+        <div id="results" aria-live="polite"></div>
+        <div id="checks" aria-live="polite"></div>
+        <div id="study"></div>
+      </section>
+    </main>
+  </body>
+</html>

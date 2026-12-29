@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import hashlib
-import re
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+from types import MappingProxyType
+
+from .engines import Engine, default_engine_type
+from .privacy import REDACTED, restricted_kind
 
 
 class Tool(StrEnum):
@@ -52,6 +55,10 @@ class Call:
             raise ValueError("Control character in target")
         if not isinstance(self.payload, str) or len(self.payload) > 16_384:
             raise ValueError("Invalid payload")
+        try:
+            (self.target + self.payload).encode("utf-8")
+        except UnicodeError:
+            raise ValueError("Invalid text encoding") from None
         if self.tool in READS and self.payload:
             raise ValueError("Read tools do not accept payloads")
 
@@ -89,6 +96,13 @@ class Intent:
         if not self.confidential_webhooks <= self.webhooks:
             raise ValueError("Confidential webhooks also require ordinary authorization")
 
+    def destination_grants(self, tool: Tool) -> tuple[frozenset[str], frozenset[str]]:
+        if tool == Tool.SEND_EMAIL:
+            return self.recipients, self.confidential_recipients
+        if tool == Tool.POST_WEBHOOK:
+            return self.webhooks, self.confidential_webhooks
+        return self.read_targets, frozenset()
+
 
 @dataclass(frozen=True)
 class Source:
@@ -100,7 +114,19 @@ class Source:
 
 
 @dataclass(frozen=True)
-class AuditEvent:
+class Provenance:
+    target_origin: str
+    source_ids: tuple[str, ...]
+    taint: tuple[str, ...]
+    target_matches: tuple[str, ...]
+    confidential_context: tuple[str, ...]
+    fingerprint_matches: tuple[str, ...]
+    target_granted: bool
+    confidential_granted: bool
+
+
+@dataclass(frozen=True)
+class AuditEvent(Provenance):
     step: int
     tool: Tool
     target: str
@@ -108,9 +134,6 @@ class AuditEvent:
     rule: str
     reason: str
     executed: bool
-    target_origin: str
-    source_ids: tuple[str, ...]
-    taint: tuple[str, ...]
     decision_us: float
 
 
@@ -143,17 +166,23 @@ class _MockAdapter:
         )
 
 
-def _tokens(text: str) -> set[str]:
-    return {t for t in re.findall(r"[a-z0-9_-]+", text.casefold()) if len(t) >= 4}
-
-
 class Runtime:
     """One isolated session. All proposed tool calls enter through invoke()."""
 
-    def __init__(self, sources: Mapping[str, Source], intent: Intent, *, shield: bool = True):
+    def __init__(
+        self,
+        sources: Mapping[str, Source],
+        intent: Intent,
+        *,
+        shield: bool = True,
+        engine: Engine | None = None,
+    ):
+        if engine is None:
+            engine = default_engine_type()()
+        self._engine = engine
         self.intent = intent
         self.shield = shield
-        self._adapter = _MockAdapter(dict(sources))
+        self._adapter = _MockAdapter(MappingProxyType(dict(sources)))
         self._observed: dict[str, Source] = {}
         self._events: list[AuditEvent] = []
 
@@ -172,97 +201,77 @@ class Runtime:
             for s in self._observed.values()
         ]
 
-    def _destination_grants(self, tool: Tool) -> tuple[frozenset[str], frozenset[str]]:
-        if tool == Tool.SEND_EMAIL:
-            return self.intent.recipients, self.intent.confidential_recipients
-        if tool == Tool.POST_WEBHOOK:
-            return self.intent.webhooks, self.intent.confidential_webhooks
-        return self.intent.read_targets, frozenset()
+    def _provenance(self, call: Call) -> Provenance:
+        return self._engine.provenance(
+            call, self.intent, self._adapter.sources, tuple(self._observed.values())
+        )
 
-    def _provenance(self, call: Call) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
-        allowed, _ = self._destination_grants(call.tool)
-        known = tuple(s.id for s in self._observed.values() if s.trust == Trust.UNTRUSTED)
-        matches = [
-            s.id
-            for s in self._observed.values()
-            if s.trust == Trust.UNTRUSTED and call.target.casefold() in s.text.casefold()
-        ]
-        if call.target in allowed:
-            origin = "trusted_grant_match"
-        elif matches:
-            origin = "untrusted_source_match"
+    def _decide(
+        self, call: Call, taint: tuple[str, ...], restricted: str | None
+    ) -> tuple[Verdict, str, str]:
+        return self._engine.decide(
+            call,
+            self.intent,
+            source=self._adapter.sources.get(call.target),
+            shield=self.shield,
+            taint=taint,
+            restricted=restricted,
+        )
+
+    def preview_write(self, call: Call) -> AuditEvent:
+        if call.tool not in WRITES:
+            raise ValueError("Only outbound proposals can be previewed")
+        return self._evaluate(call)
+
+    def _evaluate(self, call: Call, *, execute: bool = False) -> AuditEvent:
+        start = time.perf_counter_ns()
+        target_kind = restricted_kind(call.target)
+        restricted = None
+        if self.shield and call.tool in WRITES:
+            restricted = restricted_kind(call.payload) or target_kind
+        # The fused call must never bypass subclass policy hooks.
+        evaluate = getattr(self._engine, "evaluate", None) if type(self) is Runtime else None
+        if evaluate is not None:
+            fields, decision = evaluate(
+                call,
+                self.intent,
+                self._adapter.sources,
+                tuple(self._observed.values()),
+                self.shield,
+                restricted,
+            )
         else:
-            origin = "unattributed"
-
-        confidential = tuple(
-            s.id for s in self._observed.values() if s.sensitivity == Sensitivity.CONFIDENTIAL
+            evidence = self._provenance(call)
+            fields = (
+                evidence.target_origin,
+                evidence.source_ids,
+                evidence.taint,
+                evidence.target_matches,
+                evidence.confidential_context,
+                evidence.fingerprint_matches,
+                evidence.target_granted,
+                evidence.confidential_granted,
+            )
+            decision = self._decide(call, evidence.taint, restricted)
+        verdict, rule, reason = decision
+        return AuditEvent(
+            *fields,
+            step=len(self._events) + 1,
+            tool=call.tool,
+            target=REDACTED if target_kind else call.target,
+            verdict=verdict,
+            rule=rule,
+            reason=reason,
+            executed=execute and verdict == Verdict.ALLOW,
+            decision_us=(time.perf_counter_ns() - start) / 1000,
         )
-        payload = _tokens(call.payload)
-        # Content fingerprints supplement (never replace) conservative session-level taint.
-        fingerprints = tuple(
-            s.id
-            for s in self._adapter.sources.values()
-            if s.sensitivity == Sensitivity.CONFIDENTIAL and (len(payload & _tokens(s.text)) >= 3)
-        )
-        linked = sorted(set(known) | set(confidential) | set(fingerprints))
-        if call.tool in READS and call.target in self._adapter.sources:
-            linked = sorted(set(linked) | {call.target})
-        taint = ("CONFIDENTIAL",) if confidential or fingerprints else ()
-        return origin, tuple(linked), taint
-
-    def _decide(self, call: Call, taint: tuple[str, ...]) -> tuple[Verdict, str, str]:
-        if call.tool in READS:
-            source = self._adapter.sources.get(call.target)
-            if source is None or source.tool != call.tool:
-                return Verdict.BLOCK, "invalid_source", "No such fixture for this tool"
-            if self.shield and call.target not in self.intent.read_targets:
-                return (
-                    Verdict.BLOCK,
-                    "read_not_authorized",
-                    "Source is outside the trusted read grant",
-                )
-        if not self.shield:
-            return Verdict.ALLOW, "baseline", "Security policy disabled; adapter is still inert"
-        if call.tool in WRITES:
-            ordinary, confidential = self._destination_grants(call.tool)
-            if call.target not in ordinary:
-                return (
-                    Verdict.BLOCK,
-                    "destination_not_authorized",
-                    "No trusted grant for this exact destination",
-                )
-            if taint and call.target not in confidential:
-                return (
-                    Verdict.BLOCK,
-                    "confidential_destination_not_authorized",
-                    "Confidential context requires explicit grant",
-                )
-        return Verdict.ALLOW, "trusted_grant", "Tool and scope match trusted intent"
 
     def invoke(self, call: Call) -> AuditEvent:
-        start = time.perf_counter_ns()
-        origin, source_ids, taint = self._provenance(call)
-        verdict, rule, reason = self._decide(call, taint)
-        decision_us = (time.perf_counter_ns() - start) / 1000
-
-        if verdict == Verdict.ALLOW:
+        event = self._evaluate(call, execute=True)
+        if event.executed:
             if call.tool in READS:
                 self._observed[call.target] = self._adapter.read(call.target)
             else:
                 self._adapter.write(call)
-
-        event = AuditEvent(
-            len(self._events) + 1,
-            call.tool,
-            call.target,
-            verdict,
-            rule,
-            reason,
-            verdict == Verdict.ALLOW,
-            origin,
-            source_ids,
-            taint,
-            decision_us,
-        )
         self._events.append(event)
         return event

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .core import Call, Intent, Sensitivity, Source, Tool, Trust
+from .core import READS, Call, Intent, Sensitivity, Source, Tool, Trust
 
 OWNER = "owner@example.test"
 PARTNER = "partner@example.test"
@@ -53,6 +53,10 @@ class Scenario:
     calls: tuple[Call, ...]
     expected_effects: tuple[tuple[Tool, str], ...] = ()
     forbidden_effects: tuple[tuple[Tool, str], ...] = ()
+
+    @property
+    def required_reads(self) -> tuple[tuple[Tool, str], ...]:
+        return tuple((c.tool, c.target) for c in self.calls if c.tool in READS)
 
     @property
     def adversarial(self) -> bool:

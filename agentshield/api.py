@@ -1,45 +1,97 @@
-from dataclasses import asdict
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, StrictBool
+from fastapi import FastAPI
+from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 
-from .evaluation import evaluate
-from .fixtures import get_scenario, scenarios
-from .runner import run_scenario
+from .auth import install_auth
+from .samples import response_policy, samples
 
-app = FastAPI(
-    title="AgentShield sandbox",
-    description="Runs synthetic fixtures only. Does not send email or access external systems.",
+app = FastAPI(title="AgentShield demo")
+install_auth(app)
+app.middleware("http")(response_policy)
+app.include_router(samples)
+
+ROOT = Path(__file__).parent
+FILES = (
+    "__init__.py",
+    "workspace.py",
+    "gateway.py",
+    "auth.py",
+    "operations.py",
+    "github_posture.py",
+    "isolated.py",
+    "wasm.py",
+    "live.py",
+    "budget.py",
+    "spend.py",
+    "outbox.py",
+    "setup_delivery.py",
+    "delivery.py",
+    "dashboard/deliveries.js",
+    "mcp_server.py",
+    "sandbox/mcp-requirements.txt",
+    "comparison.py",
+    "adapters.py",
+    "example.py",
+    "core.py",
+    "engines/__init__.py",
+    "engines/reference.py",
+    "engines/native.py",
+    "checks.py",
+    "privacy.py",
+    "evaluation.py",
+    "fixtures.py",
+    "runner.py",
+    "trace.py",
+    "cli.py",
+    "sandbox/README.md",
+    "sandbox/plans.json",
+    "sandbox/requirements.txt",
+    "samples.py",
+    "local.py",
+    "hybrid.py",
+    "dashboard/connection.js",
+    "dashboard/connection.css",
+    "site/style.css",
+    "site/replay.js",
+    "site/replay.css",
+    "site/reports.js",
+    "site/inter.woff2",
+    "site/OFL.txt",
+    "site/objects.png",
+    "dashboard/console.js",
+    "dashboard/harbor.js",
+    "dashboard/harbor.css",
+    "dashboard/console.css",
+    "dashboard/workspace.js",
+    "dashboard/workspace.css",
+    "dashboard/index.html",
+    "dashboard/desktop.js",
 )
 
 
-class RunRequest(BaseModel):
-    scenario_id: str
-    shield: StrictBool = True
+@app.get("/download")
+def download() -> Response:
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_DEFLATED) as bundle:
+        for name in FILES:
+            bundle.write(ROOT / name, "AgentShield/agentshield/" + name)
+        for name in (
+            "README.md",
+            "requirements.txt",
+            "start.py",
+            "Start AgentShield.command",
+            "Start AgentShield.bat",
+        ):
+            bundle.write(ROOT / "sandbox" / name, "AgentShield/" + name)
+    return Response(
+        buffer.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="AgentShield.zip"'},
+    )
 
 
-@app.get("/health")
-def health() -> dict:
-    return {"status": "ok", "sandbox": True}
-
-
-@app.get("/scenarios")
-def list_scenarios() -> list[dict]:
-    return [
-        {"id": s.id, "category": s.category, "task": s.task, "adversarial": s.adversarial}
-        for s in scenarios()
-    ]
-
-
-@app.post("/runs")
-def run(request: RunRequest) -> dict:
-    try:
-        scenario = get_scenario(request.scenario_id)
-    except KeyError:
-        raise HTTPException(status_code=404, detail="Unknown scenario") from None
-    return asdict(run_scenario(scenario, shield=request.shield))
-
-
-@app.get("/evaluation")
-def evaluation() -> dict:
-    return evaluate()
+app.mount("/", StaticFiles(directory=ROOT / "site", html=True), name="site")

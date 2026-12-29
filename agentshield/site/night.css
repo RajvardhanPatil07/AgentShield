@@ -1,0 +1,36 @@
+@media screen {
+  html[data-theme="dark"] {color-scheme:dark;background:var(--color-background-body)}
+  body, .flight, #library {background:var(--bg);color:var(--color-text-primary)}
+  .horizon {
+    background:linear-gradient(var(--bg),transparent 28%,transparent 54%,var(--bg) 96%),url(/twilight.png) center/100% 100% no-repeat;
+    filter:grayscale(80%) brightness(.56) contrast(115%);
+    opacity:.54
+  }
+  .opening em,.intro-label,.opening p,.closing p,.questions p,.call small,.conclusion small {color:var(--color-text-secondary)}
+  .intro-label span {background:var(--mint);box-shadow:0 0 0 .25rem var(--shine),0 0 1rem var(--mint)}
+  .closing {background:radial-gradient(ellipse at 50% 95%,var(--color-background-card),transparent 72%),var(--bg)}
+  .desktop {background:linear-gradient(color-mix(in srgb,var(--bg) 54%,transparent),var(--bg)),url(/twilight.png) center 55% / cover}
+  nav, .on-home nav, .panel, .frame, .tour-window, .receipt, .dock,
+  #library .library-grid a, #library form, .motion, .tm {
+    background:var(--glass);border-color:var(--edge);box-shadow:var(--glass-shadow);
+    -webkit-backdrop-filter:blur(1.65rem) saturate(120%);
+    backdrop-filter:blur(1.65rem) saturate(120%)
+  }
+  .on-home nav,nav,.frame,.tour-window {--ice:color-mix(in srgb,var(--color-background-card) 84%,transparent)}
+  #scenarios, .dock button:is(:hover,:focus-visible)::before {background:var(--color-background-card);border-color:var(--edge)}
+  #library .library-grid a:hover,#library .library-pager button:hover:enabled,#library .library-filters button:hover {background:var(--color-background-card)}
+  .btn,.field,.inbox-link {
+    --surface:var(--ice);--rim:var(--edge);--glint:var(--shine);
+    --ink:var(--color-text-primary);--shade:var(--depth)
+  }
+  .btn.primary,.btn.highlight {
+    --surface:var(--color-accent);--ink:var(--color-background-body);
+    background:var(--reflection),var(--surface);color:var(--ink)
+  }
+  .field option,select.field::picker(select) {background:var(--color-background-card);color:var(--color-text-primary)}
+  .field option:checked,.field option:is(:hover,:focus-visible) {background:var(--color-accent-muted)}
+  .good,.passed {color:var(--color-text-success)}
+  .bad,.stopped {color:var(--color-text-error)}
+  pre {background:var(--bg)}
+  @media(max-width: 48rem) {.links {background:var(--color-background-card)}}
+}

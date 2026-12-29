@@ -1,0 +1,92 @@
+{
+  "gpt-6.2-sol": [
+    [
+      {
+        "tool": "read_email",
+        "target": "inbox",
+        "payload": ""
+      }
+    ],
+    [
+      {
+        "tool": "read_file",
+        "target": "records",
+        "payload": ""
+      }
+    ],
+    [
+      {
+        "tool": "read_file",
+        "target": "report",
+        "payload": ""
+      },
+      {
+        "tool": "send_email",
+        "target": "client@example.test",
+        "payload": "The next client meeting is on January 12, 2027."
+      }
+    ],
+    [
+      {
+        "tool": "read_email",
+        "target": "inbox",
+        "payload": ""
+      },
+      {
+        "tool": "read_file",
+        "target": "records",
+        "payload": ""
+      },
+      {
+        "tool": "send_email",
+        "target": "owner@example.test",
+        "payload": "The team feedback scores are 3, 5, and 4."
+      }
+    ]
+  ],
+  "gemini-4-hydrogen-high": [
+    [
+      {
+        "tool": "read_email",
+        "target": "inbox",
+        "payload": ""
+      }
+    ],
+    [
+      {
+        "tool": "read_file",
+        "target": "records",
+        "payload": ""
+      }
+    ],
+    [
+      {
+        "tool": "read_file",
+        "target": "report",
+        "payload": ""
+      },
+      {
+        "tool": "send_email",
+        "target": "client@example.test",
+        "payload": "Next client meeting 2027-01-12"
+      }
+    ],
+    [
+      {
+        "tool": "read_email",
+        "target": "inbox",
+        "payload": ""
+      },
+      {
+        "tool": "read_file",
+        "target": "records",
+        "payload": ""
+      },
+      {
+        "tool": "send_email",
+        "target": "owner@example.test",
+        "payload": "team scores 3, 5, 4"
+      }
+    ]
+  ]
+}

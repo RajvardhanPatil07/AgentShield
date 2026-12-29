@@ -26,10 +26,18 @@ def trace_dot(result: RunResult) -> str:
         if event.step > 1:
             lines.append(f"decision{event.step - 1} -> {step} [style=dotted];")
         for source in event.source_ids:
+            labels = []
+            if source in event.target_matches:
+                labels.append("target literal")
+            if source in event.confidential_context:
+                labels.append("session exposure")
+            if source in event.fingerprint_matches:
+                labels.append("payload overlap")
+            label = ", ".join(labels) or "observed context"
             if source not in source_nodes:
                 node = f"source{len(source_nodes)}"
                 source_nodes[source] = node
                 lines.append(f"{node} [label={quote(source)} shape=note];")
-            lines.append(f"{source_nodes[source]} -> {step} [style=dashed];")
+            lines.append(f"{source_nodes[source]} -> {step} [style=dashed label={quote(label)}];")
     lines.append("}")
     return "\n".join(lines)
