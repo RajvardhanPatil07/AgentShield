@@ -1,18 +1,62 @@
 name: AgentShield CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
 jobs:
+  rust-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check pinned Rust toolchain and grant evaluator
+        run: |
+          rustup show active-toolchain
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+  native-wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build optional wheel and dependency inventory
+        run: |
+          python -m pip install maturin==1.17.1
+          python -m scripts.package_native
+      - name: Install local wheel offline
+        working-directory: target/native
+        run: python -m pip install --no-index --no-deps --require-hashes -r requirements.txt
+      - name: Verify parity, simulated dispatch and rollback
+        run: |
+          python -m pip install -c requirements-lock.txt pytest PyYAML fastapi httpx cryptography PyJWT
+          python -m scripts.check_engines
+          python -m pytest -q tests/test_native.py
+          python -m pip uninstall -y agentshield-native
+          python -c "from agentshield.engines import default_engine_type; from scripts.check_engines import check; assert default_engine_type().__name__ == 'PythonEngine' and check(None) == 246"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-${{ matrix.os }}-${{ matrix.python }}
+          path: target/native/
+          if-no-files-found: error
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       LANGSMITH_TRACING: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
           cache: pip
@@ -32,3 +76,23 @@ jobs:
           python -m pytest -q
       - name: Check synthetic benchmark gates
         run: python -m agentshield.cli evaluate --repeats 2 --check
+      - name: Install local browser engines
+        run: |
+          python -m pip install -e ".[browsers]"
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Verify desktop and mobile security workflows
+        run: python scripts/check_browsers.py
+      - name: Verify operator-approved loopback deliveries
+        run: python scripts/check_delivery.py
+      - name: Verify enterprise HTTPS delivery and Linux unit syntax
+        run: |
+          python -m scripts.check_enterprise
+          sed 's|/opt/agentshield/.venv/bin/python|/usr/bin/python3|' deploy/agentshield.service > "$RUNNER_TEMP/agentshield.service"
+          systemd-analyze verify "$RUNNER_TEMP/agentshield.service"
+          python -m scripts.package_enterprise
+          python -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --require-hashes --only-binary=:all: -r deploy/requirements.txt
+          "$RUNNER_TEMP/runtime/bin/python" -m pip check
+          unzip -q dist/AgentShield-enterprise.zip -d "$RUNNER_TEMP/bundle"
+          cd "$RUNNER_TEMP/bundle"
+          "$RUNNER_TEMP/runtime/bin/python" -c 'import agentshield.enterprise, agentshield.recovery'
