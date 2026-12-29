@@ -1,0 +1,6 @@
+cryptography==51.0.1
+fastapi==0.168.5
+httpx==0.29.0
+pydantic==2.14.4
+PyJWT==2.15.1
+uvicorn==0.58.0

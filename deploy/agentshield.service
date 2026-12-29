@@ -1,0 +1,46 @@
+[Unit]
+Description=AgentShield enterprise API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=agentshield
+Group=agentshield
+WorkingDirectory=/opt/agentshield
+Environment=AGENTSHIELD_STATE=/var/lib/agentshield
+Environment=AGENTSHIELD_SECRETS=/etc/agentshield/secrets
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=agentshield
+StateDirectoryMode=0700
+UMask=0077
+
+ExecStart=/opt/agentshield/.venv/bin/python -m uvicorn agentshield.enterprise:create_app \
+    --factory --host 0.0.0.0 --port 8443 --workers 1 \
+    --no-proxy-headers --no-access-log --no-server-header --ws none \
+    --ssl-certfile /etc/agentshield/tls/fullchain.pem \
+    --ssl-keyfile /etc/agentshield/tls/privkey.pem
+Restart=on-failure
+RestartSec=5s
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
