@@ -1,0 +1,18 @@
+html[data-astryx-theme="harbor"] body {
+  --bg:var(--color-background-body);
+  --dim:var(--color-text-secondary);
+  --mint:var(--color-text-accent);
+  --line:var(--color-border);
+  --ice:color-mix(in srgb,var(--color-background-card) 66%,transparent);
+  --edge:color-mix(in srgb,var(--color-text-primary) 12%,transparent);
+  --shine:color-mix(in srgb,var(--color-background-inverted) 8%,transparent);
+  --mist:color-mix(in srgb,var(--color-accent-muted) 55%,transparent);
+  --depth:color-mix(in srgb,var(--color-text-primary) 5%,transparent);
+  --reflection:linear-gradient(158deg,var(--shine),transparent 28%,transparent 82%,var(--depth));
+
+  --glass:var(--reflection),var(--ice);
+  --glass-shadow:inset 0 .06rem var(--edge),inset 0 -.04rem var(--depth),0 .65rem 2rem light-dark(var(--depth),var(--bg));
+}
+@media (prefers-reduced-transparency:reduce) {
+  html[data-astryx-theme="harbor"] body {--ice:var(--color-background-card);--reflection:none}
+}

@@ -1,0 +1,132 @@
+/* Shared palette for the two offline applications. */
+.workspace[data-scheme="dark"],
+html[data-astryx-theme="harbor"]:not([data-theme="light"]) body.desktop-app {
+  --color-background-body: rgb(9 9 10);
+  --color-background-surface: rgb(16 16 18);
+  --color-background-card: rgb(24 24 27);
+  --color-border: rgb(44 44 49);
+  --color-accent: rgb(174 183 255);
+  --color-accent-muted: rgb(42 42 48);
+  --color-text-primary: rgb(242 242 245);
+  --color-text-secondary: rgb(169 169 180);
+  --color-text-accent: rgb(174 183 255);
+  --color-text-success: rgb(99 211 166);
+  --color-text-error: rgb(255 131 143);
+  --color-text-warning: rgb(242 190 112);
+  --action: rgb(91 99 211);
+  --action-hover: rgb(102 110 221);
+}
+.workspace, body.desktop-app {
+  --panel-radius: clamp(1rem, 1.4vw, 1.25rem);
+  --inner-radius: calc(var(--panel-radius) - .25rem);
+  --control-radius: .7rem;
+  --inset-radius: calc(var(--control-radius) - .2rem);
+  --rim: inset 0 .08rem 0 color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+  --ease-out: cubic-bezier(.2,.75,.25,1);
+  font-variant-numeric: tabular-nums;
+}
+html[data-astryx-theme="harbor"] body.desktop-app {
+  --reflection: none;
+  --ice: var(--color-background-card);
+  --edge: var(--color-border);
+  --depth: var(--color-background-body);
+  background: var(--bg);
+  & .rail, & #console .desk-strip, & :is(.desk-lab,.desk-grid aside section,.panel,.room-shell,.operator,#composer) {
+    background: var(--color-background-surface);
+    border-color: var(--edge);
+    box-shadow: var(--rim);
+    border-radius: var(--panel-radius);
+    backdrop-filter: none;
+  }
+  & .rail { border-radius: 0; box-shadow: none }
+  & .rail .brand { letter-spacing: -.035em; gap: .6rem; font-weight: 640 }
+  & .rail .brand i {color: var(--color-text-primary)}
+  & .rail-links a {border-radius: var(--control-radius); gap:.65rem}
+  & .rail-links a[aria-current] {background:var(--color-accent-muted);color:var(--color-text-primary);box-shadow:none}
+  & .rail-links svg {width:1.05rem;height:1.05rem}
+  & main > section:not(#home) h1 {
+    font-size:clamp(1.55rem,2vw,1.85rem);
+    font-weight:620;
+    letter-spacing:-.035em;
+  }
+  & #console {font-size:.9rem;line-height:1.55}
+  & #console h2 {font-size:1.04rem;font-weight:600;letter-spacing:-.02em}
+  & #console p {font-size:.875rem;line-height:1.6}
+  & #console .desk-strip strong {font-size:.96rem;letter-spacing:-.015em}
+  & #console .desk-strip {font-size:.78rem}
+  & :is(.letter,.tm,.tm-pair,.step,pre,#requests a) {border-radius:var(--inner-radius)}
+  & .queue-tabs {border-radius:var(--control-radius)}
+  & .queue-tabs button {border-radius:var(--inset-radius)}
+  & #desk-outcomes {gap:.25rem;padding-bottom:.7rem}
+  & #desk-outcomes button {
+    border:thin solid transparent;
+    border-radius:var(--control-radius);
+    padding:.6rem clamp(.18rem,1vw,.85rem);
+    min-width:0;
+  }
+  & #desk-outcomes button[aria-pressed=true] {
+    background:var(--ice);
+    border-color:color-mix(in srgb,currentColor 35%,transparent);
+    box-shadow:var(--rim);
+  }
+  & :is(#desk-cases,#desk-activity) a {border-radius:var(--inset-radius);padding-inline:.5rem}
+  & :is(.desk-strip,.room-shell,.operator) {border-radius:var(--panel-radius)}
+  & #console .field, & #desk-export, & #appearance button, & #overview-actions :is(button,a), & :is(.field,.btn) {
+    border-radius:var(--control-radius);
+    font-size:.83rem;
+    box-shadow:none;
+  }
+  & #overview-actions :is(button,a), & #desk-export {
+    border:thin solid var(--edge);
+    padding:.55rem .9rem;
+    line-height:1.2;
+  }
+  & #console .field {background:var(--bg);min-height:2.3rem}
+  & #overview-actions a, & .btn.primary {
+    background:var(--action,var(--color-accent));
+    color:white;
+    border-color:transparent;
+  }
+  & #overview-actions a:hover, & .btn.primary:hover { background:var(--action-hover,var(--color-accent));filter:none }
+  @media (min-width:60.01rem) {
+    & .rail {padding:1.5rem .85rem}
+    & .rail .brand {font-size:1.06rem}
+    & .rail-links {margin-top:2.3rem;gap:.2rem}
+    & .rail-links a {padding:.57rem .75rem;font-size:.85rem}
+    & #desk-health > * + * {border-left:thin solid var(--edge);padding-left:1.15rem}
+    & #console :is(.desk-lab,.desk-grid aside section,.desk-strip) {padding:1.3rem}
+  }
+  @media (max-width:34rem) {
+    & #console > .desk-head {flex-wrap:wrap;gap:.65rem}
+    & #console .desk-strip {grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+    & #console .desk-strip strong {font-size:.82rem}
+    & #console .desk-lab, & #console .desk-grid aside section {padding:1rem}
+    & .rail-links {display:flex;overflow:auto}
+    & .rail-links a {padding:.65rem .55rem;font-size:.75rem;flex:1}
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.workspace[data-scheme], body.desktop-app) :is(button, a, select, textarea, input, summary) {
+    transition-property: background-color, border-color, box-shadow, color, opacity, translate;
+    transition-duration: .18s;
+    transition-timing-function: var(--ease-out);
+  }
+  :is(.workspace[data-scheme], body.desktop-app) :is(button:enabled,.btn):active {
+    translate: 0 .07rem;
+    transition-duration: .07s;
+  }
+  .workspace .flow button:hover:enabled {translate:0 -.13rem}
+  .workspace .panel, .desktop-app main > section:not([hidden]), .workspace details[open] > :not(summary) {
+    animation: reveal-surface .24s var(--ease-out);
+  }
+}
+@keyframes reveal-surface {
+  from {opacity: .45; translate: 0 .3rem}
+  to {opacity: 1; translate: 0 0}
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.workspace[data-scheme], body.desktop-app) :is(button,a,select,input,textarea,summary) {
+    transition:none;
+  }
+}
