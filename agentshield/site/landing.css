@@ -124,20 +124,6 @@
 .entry .cta svg {
   fill: currentColor;
 }
-.motion {
-  position: absolute;
-  right: 4%;
-  bottom: 15%;
-  border: 1px solid #ffffff66;
-  background: #14284a26;
-  padding: 10px;
-  border-radius: 50%;
-  backdrop-filter: blur(8px);
-}
-.motion svg {
-  width: 14px;
-  height: 14px;
-}
 #demo {
   scroll-margin-top: 84px;
   position: relative;
@@ -532,11 +518,6 @@
   .entry {
     gap: 9px;
     margin-top: 25px;
-  }
-  .motion {
-    right: 5%;
-    bottom: 5%;
-    padding: 7px;
   }
   .horizon {
     height: 690px;

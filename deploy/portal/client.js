@@ -180,11 +180,9 @@ if(query.has("error") || location.hash.startsWith("#error=")){
 }
 
 const clip=byId("rocket");
-const motion=byId("motion");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-let animate=!reduced.matches && !navigator.connection?.saveData;
 function syncMotion(){
-  if(!animate || document.hidden || byId("auth").hidden){
+  if(reduced.matches || navigator.connection?.saveData || document.hidden || byId("auth").hidden){
     clip.pause();
     return;
   }
@@ -192,30 +190,15 @@ function syncMotion(){
   clip.muted=true;
   clip.play().catch(()=>{});
 }
-function updateControl(){
-  motion.setAttribute("aria-label",clip.paused?"Play animation":"Pause animation");
-  motion.classList.toggle("playing",!clip.paused);
-}
-clip.addEventListener("play",updateControl);
-clip.addEventListener("pause",updateControl);
 clip.addEventListener("error",()=>{
   if(clip.getAttribute("src")!==clip.dataset.fallback){
     clip.src=clip.dataset.fallback;
     syncMotion();
   }else{
-    motion.hidden=true;
     clip.removeAttribute("src");
   }
 });
-motion.hidden=false;
-motion.onclick=()=>{
-  animate=clip.paused;
-  syncMotion();
-};
-reduced.addEventListener("change",()=>{
-  animate=!reduced.matches;
-  syncMotion();
-});
+reduced.addEventListener("change",syncMotion);
 document.addEventListener("visibilitychange",syncMotion);
 new MutationObserver(syncMotion).observe(byId("auth"),{attributes:true,attributeFilter:["hidden"]});
 syncMotion();

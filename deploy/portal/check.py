@@ -1,5 +1,6 @@
 """Exercise the built Pages site with an isolated OAuth provider simulation."""
 
+import hashlib
 import sys
 import time
 from urllib.parse import parse_qs, urlsplit
@@ -14,6 +15,7 @@ def check(browser, base, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base)
+    expect(page.locator(".motion")).to_have_count(0)
     page.locator(".entry .cta").click()
     expect(page.locator("#demo.in-view")).to_be_visible()
     expect(page.locator(".conclusion")).to_contain_text("Stopped before sending")
@@ -28,10 +30,25 @@ def check(browser, base, width):
         expect(page.locator(".dock button").nth(step)).to_have_attribute("aria-pressed", "true")
     page.goto(base + "/#benchmarks")
     expect(page.locator("#checks")).to_contain_text("8 / 8 passed")
+    expect(page.locator("#results")).to_contain_text("68 scenarios")
+    expect(page.locator("#model-results")).to_contain_text("180 of 200 clean tasks")
+    for detail in page.locator("#model-results summary").all():
+        detail.click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base + "/#downloads")
+    expect(page.locator('#downloads a[href="/account"]')).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     with page.expect_download() as download:
         page.locator("#downloads [download]").click()
-    assert download.value.path().read_bytes()[:2] == b"PK"
+    archive = download.value.path().read_bytes()
+    assert archive.startswith(b"PK")
+    checksum = page.locator('#downloads a[href$=".sha256"]').get_attribute("href")
+    assert checksum == page.locator("#downloads [download]").get_attribute("href") + ".sha256"
+    response = page.request.get(base + checksum)
+    assert response.ok and response.text().split() == [
+        hashlib.sha256(archive).hexdigest(),
+        "AgentShield.zip",
+    ]
     page.route(
         "**/auth/v1/settings",
         lambda route: route.fulfill(
@@ -54,10 +71,8 @@ def check(browser, base, width):
         assert abs(box["x"] - heading["x"]) < 1 and abs(box["width"] - heading["width"]) < 1
     clip = page.locator("#rocket")
     expect(clip).to_have_js_property("readyState", 4)
-    assert clip.evaluate("v => v.muted && v.loop")
-    page.get_by_role("button", name="Pause animation").click()
-    assert clip.evaluate("v => v.paused")
-    page.get_by_role("button", name="Play animation").click()
+    expect(page.locator("#motion")).to_have_count(0)
+    assert clip.evaluate("v => v.muted && v.loop && !v.controls")
     expect(clip).to_have_js_property("paused", False)
     page.emulate_media(reduced_motion="reduce")
     expect(clip).to_have_js_property("paused", True)

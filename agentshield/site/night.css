@@ -11,7 +11,7 @@
   .closing {background:radial-gradient(ellipse at 50% 95%,var(--color-background-card),transparent 72%),var(--bg)}
   .desktop {background:linear-gradient(color-mix(in srgb,var(--bg) 54%,transparent),var(--bg)),url(/twilight.png) center 55% / cover}
   nav, .on-home nav, .panel, .frame, .tour-window, .receipt, .dock,
-  #library .library-grid a, #library form, .motion, .tm {
+  #library .library-grid a, #library form, .tm {
     background:var(--glass);border-color:var(--edge);box-shadow:var(--glass-shadow);
     -webkit-backdrop-filter:blur(1.65rem) saturate(120%);
     backdrop-filter:blur(1.65rem) saturate(120%)

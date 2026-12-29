@@ -3,16 +3,10 @@ function motion(value) {
   paused = value;
   document.body.classList.toggle("paused", value);
   document.dispatchEvent(new Event("motionchange"));
-  $(".motion").innerHTML = icon(value ? "play" : "pause");
-  $(".motion").setAttribute(
-    "aria-label",
-    value ? "Resume motion" : "Pause motion",
-  );
 }
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 motion(motionPreference.matches);
 motionPreference.addEventListener("change", (event) => motion(event.matches));
-$(".motion").onclick = () => motion(!paused);
 
 let demoCase = initial,
   protection = true,
@@ -75,7 +69,7 @@ async function replay() {
     b.setAttribute("aria-pressed", active);
     if (active) $("#demo-title").textContent = b.textContent;
   });
-  $("#flow").textContent = "Running sandbox…";
+  $("#flow").textContent = "Loading example…";
   $("#full").href = "#investigate/" + demoCase;
   try {
     const data = await get("/investigate/" + demoCase);
@@ -432,7 +426,7 @@ async function loadComparison() {
     note.textContent = `Both runs use the same ${report.unique_scenarios} scripted scenarios. All deliveries are simulated.`;
   } catch {
     note.textContent =
-      "Comparison results are unavailable. Run the suite in Benchmarks to retry.";
+      "Comparison results are unavailable. Open Benchmarks to retry.";
   }
 }
 const comparisonObserver = new IntersectionObserver(

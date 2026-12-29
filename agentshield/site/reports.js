@@ -13,7 +13,6 @@ const icons = {
   arrow: "M3 12h18m-7-7 7 7-7 7",
   download: "M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5",
   replay: "M3 4v6h6M3 10a9 9 0 1 1 1 7",
-  pause: "M9 5v14M15 5v14",
   play: "M6 4v16l13-8Z",
   pulse: "M1 12h5l4-9 4 18 4-9h5",
   read_email: "M2 5h20v14H2ZM2 6l10 7 10-7",
@@ -75,7 +74,7 @@ function save(data, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 const failure =
-  '<span class="bad">Sandbox unavailable. Check the local server and try again.</span>';
+  '<span class="bad">Results unavailable. Refresh the page to try again.</span>';
 let cases = [],
   current,
   version = 0;
@@ -157,7 +156,7 @@ async function investigate(id, step, mode) {
     $("#run").disabled =
     $("#export").disabled =
       true;
-  $("#report").textContent = "Running both policies…";
+  $("#report").textContent = "Loading both traces…";
   try {
     if (!cases.length) {
       cases = await loadScenarios();
@@ -246,7 +245,7 @@ async function benchmark() {
   if ($("#evaluate").disabled) return;
   $("#evaluate").disabled = true;
   securityChecks();
-  $("#results").textContent = "Running the full suite with both policies…";
+  $("#results").textContent = "Loading results for both policies…";
   try {
     const data = await get("/evaluation");
     function row(label, key, total) {
@@ -291,7 +290,7 @@ async function study() {
            `<div class="policy-row"><strong>${policyName[key]}</strong><span>${p.allowed}</span><span>${p.pending}</span><span>${p.blocked}</span></div>`,
        )
        .join("")}
-     <h3 class="recorded-title">Recorded model proposals</h3><p>Each model saw all four tasks with sample data in one prompt. Matches count the expected tools and destinations, not answer quality. The server replays saved plans without calling a model.</p>
+     <h3 class="recorded-title">Recorded model proposals</h3><p>Each model saw all four tasks with sample data in one prompt. Matches count the expected tools and destinations, not answer quality. These results come from saved plans. Viewing them makes no model calls.</p>
      ${Object.entries(report.recorded_plans)
        .map(
          ([name, rows]) =>

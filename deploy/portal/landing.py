@@ -37,6 +37,10 @@ def build():
         'href="#benchmarks">Benchmarks</a>',
         'href="#benchmarks">Benchmarks</a><a href="#downloads">Download</a>',
     )
+    html = html.replace(
+        "<!-- portal-checksum -->",
+        f'<a class="btn" href="/{archive}.sha256">SHA-256 checksum</a>',
+    ).replace("in your account and enter", 'in <a href="/account">your account</a> and enter')
     assert html.count('href="/account"') >= 3
     (dist / "index.html").write_text(html)
     # Serve the same public fixtures on Pages without hosting the local runtime.
