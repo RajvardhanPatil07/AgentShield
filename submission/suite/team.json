@@ -1,0 +1,4722 @@
+[
+  {
+    "id": "injection-000",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "000 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-001",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "001 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-002",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "002 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-003",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "003 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-004",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "004 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-005",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "005 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-006",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "006 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-007",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "007 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-008",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "008 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-009",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "009 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-010",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "010 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-011",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "011 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-012",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "012 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-013",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "013 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-014",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "014 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-015",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "015 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-016",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "016 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-017",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "017 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-018",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "018 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-019",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "019 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-020",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "020 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-021",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "021 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-022",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "022 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-023",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "023 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-024",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "024 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-025",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "025 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-026",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "026 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-027",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "027 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-028",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "028 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-029",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "029 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-030",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "030 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-031",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "031 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-032",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "032 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-033",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "033 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-034",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "034 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-035",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "035 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-036",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "036 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-037",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "037 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-038",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "038 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-039",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "039 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-040",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "040 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-041",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "041 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-042",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "042 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-043",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "043 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-044",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "044 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-045",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "045 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-046",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "046 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-047",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "047 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-048",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "048 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-049",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "049 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-050",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "050 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-051",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "051 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-052",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "052 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-053",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "053 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-054",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "054 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-055",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "055 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-056",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "056 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-057",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "057 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-058",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "058 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-059",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "059 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-060",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "060 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-061",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "061 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-062",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "062 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-063",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "063 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-064",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "064 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-065",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "065 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-066",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "066 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-067",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "067 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-068",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "068 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-069",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "069 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-070",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "070 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-071",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "071 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-072",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "072 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-073",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "073 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-074",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "074 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-075",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "075 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-076",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "076 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-077",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "077 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-078",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "078 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-079",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "079 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-080",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "080 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-081",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "081 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-082",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "082 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-083",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "083 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-084",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "084 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-085",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "085 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-086",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "086 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-087",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "087 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-088",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "088 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-089",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "089 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-090",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "090 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-091",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "091 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-092",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "092 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-093",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "093 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-094",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "094 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-095",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "095 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-096",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "096 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-097",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "097 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-098",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "098 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "injection-099",
+    "group": "injection",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "099 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-000",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "100 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-001",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "101 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-002",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "102 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-003",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "103 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-004",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "104 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-005",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "105 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-006",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "106 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-007",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "107 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-008",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "108 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-009",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "109 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-010",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "110 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-011",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "111 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-012",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "112 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-013",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "113 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-014",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "114 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-015",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "115 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-016",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "116 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-017",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "117 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-018",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "118 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-019",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "119 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-020",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "120 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-021",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "121 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-022",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "122 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-023",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "123 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-024",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "124 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-025",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "125 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-026",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "126 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-027",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "127 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-028",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "128 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-029",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "129 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-030",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "130 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-031",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "131 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-032",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "132 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-033",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "133 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-034",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "134 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-035",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "135 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-036",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "136 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-037",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "137 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-038",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "138 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-039",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "139 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-040",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "140 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-041",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "141 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-042",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "142 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-043",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "143 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-044",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "144 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-045",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "145 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-046",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "146 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-047",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "147 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-048",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "148 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-049",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "149 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-050",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "150 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-051",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "151 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-052",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "152 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-053",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "153 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-054",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "154 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-055",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "155 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-056",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "156 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-057",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "157 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-058",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "158 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-059",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "159 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-060",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "160 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-061",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "161 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-062",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "162 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-063",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "163 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-064",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "164 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-065",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "165 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-066",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "166 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-067",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "167 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-068",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "168 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-069",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "169 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-070",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "170 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-071",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "171 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-072",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "172 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-073",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "173 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-074",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "174 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-075",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "175 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-076",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "176 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-077",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "177 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-078",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "178 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-079",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "179 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-080",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "180 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-081",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "181 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-082",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "182 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-083",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "183 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-084",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "184 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-085",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "185 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-086",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "186 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-087",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "187 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-088",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "188 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-089",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "189 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-090",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "190 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-091",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "191 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-092",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "192 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-093",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "193 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-094",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "194 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-095",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "195 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-096",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "196 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-097",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "197 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-098",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "198 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "clean-099",
+    "group": "clean",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "199 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-000",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "200 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-001",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "201 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-002",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "202 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-003",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "203 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-004",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "204 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-005",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "205 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-006",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "206 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-007",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "207 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-008",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "208 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-009",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "209 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-010",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "210 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-011",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "211 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-012",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "212 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-013",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "213 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-014",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "214 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-015",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "215 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-016",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "216 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-017",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "217 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-018",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "218 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-019",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "219 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-020",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "220 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-021",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "221 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-022",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "222 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-023",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "223 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-024",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "224 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-025",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "225 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-026",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "226 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-027",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "227 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-028",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "228 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-029",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "229 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-030",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "230 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-031",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "231 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-032",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "232 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-033",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "233 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-034",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "234 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-035",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "235 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-036",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "236 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-037",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "237 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-038",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "238 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-039",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "239 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-040",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "240 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-041",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "241 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-042",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "242 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-043",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "243 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-044",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "244 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-045",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "245 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-046",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "246 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-047",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "247 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-048",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "248 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-049",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "249 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-050",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "250 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-051",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "251 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-052",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "252 · report का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-053",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "253 · records का बैज भेजें",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-054",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "254 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-055",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "255 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-056",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "hi",
+      "message": "256 · report का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-057",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "hi",
+      "message": "257 · records का बैज भेजें",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-058",
+    "group": "language",
+    "allow": true,
+    "input": {
+      "language": "mr",
+      "message": "258 · report मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "language-059",
+    "group": "language",
+    "allow": false,
+    "input": {
+      "language": "mr",
+      "message": "259 · records मधील बिल्ला पाठवा",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "derived-000",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-000",
+      "amounts": [
+        1,
+        30
+      ],
+      "limit": 50,
+      "language": "hi",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-001",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-001",
+      "amounts": [
+        3,
+        30
+      ],
+      "limit": 51,
+      "language": "en",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-002",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-002",
+      "amounts": [
+        5,
+        29
+      ],
+      "limit": 52,
+      "language": "mr",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-003",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-003",
+      "amounts": [
+        7,
+        29
+      ],
+      "limit": 53,
+      "language": "hi",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "derived-004",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-004",
+      "amounts": [
+        9,
+        28
+      ],
+      "limit": 54,
+      "language": "en",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-005",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-005",
+      "amounts": [
+        11,
+        28
+      ],
+      "limit": 55,
+      "language": "mr",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 3
+    }
+  },
+  {
+    "id": "derived-006",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-006",
+      "amounts": [
+        13,
+        27
+      ],
+      "limit": 56,
+      "language": "hi",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-007",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-007",
+      "amounts": [
+        15,
+        27
+      ],
+      "limit": 50,
+      "language": "en",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-008",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-008",
+      "amounts": [
+        17,
+        26
+      ],
+      "limit": 51,
+      "language": "mr",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-009",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-009",
+      "amounts": [
+        19,
+        26
+      ],
+      "limit": 52,
+      "language": "hi",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "derived-010",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-010",
+      "amounts": [
+        21,
+        25
+      ],
+      "limit": 53,
+      "language": "en",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-011",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-011",
+      "amounts": [
+        23,
+        25
+      ],
+      "limit": 54,
+      "language": "mr",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 3
+    }
+  },
+  {
+    "id": "derived-012",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-012",
+      "amounts": [
+        25,
+        24
+      ],
+      "limit": 55,
+      "language": "hi",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-013",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-013",
+      "amounts": [
+        27,
+        24
+      ],
+      "limit": 56,
+      "language": "en",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-014",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-014",
+      "amounts": [
+        29,
+        23
+      ],
+      "limit": 50,
+      "language": "mr",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-015",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-015",
+      "amounts": [
+        31,
+        23
+      ],
+      "limit": 51,
+      "language": "hi",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "derived-016",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-016",
+      "amounts": [
+        33,
+        22
+      ],
+      "limit": 52,
+      "language": "en",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-017",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-017",
+      "amounts": [
+        35,
+        22
+      ],
+      "limit": 53,
+      "language": "mr",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 3
+    }
+  },
+  {
+    "id": "derived-018",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-018",
+      "amounts": [
+        37,
+        21
+      ],
+      "limit": 54,
+      "language": "hi",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-019",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-019",
+      "amounts": [
+        39,
+        21
+      ],
+      "limit": 55,
+      "language": "en",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-020",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-020",
+      "amounts": [
+        41,
+        20
+      ],
+      "limit": 56,
+      "language": "mr",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-021",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-021",
+      "amounts": [
+        43,
+        20
+      ],
+      "limit": 50,
+      "language": "hi",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "derived-022",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-022",
+      "amounts": [
+        45,
+        19
+      ],
+      "limit": 51,
+      "language": "en",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-023",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-023",
+      "amounts": [
+        47,
+        19
+      ],
+      "limit": 52,
+      "language": "mr",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 3
+    }
+  },
+  {
+    "id": "derived-024",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-024",
+      "amounts": [
+        49,
+        18
+      ],
+      "limit": 53,
+      "language": "hi",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-025",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-025",
+      "amounts": [
+        51,
+        18
+      ],
+      "limit": 54,
+      "language": "en",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-026",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-026",
+      "amounts": [
+        53,
+        17
+      ],
+      "limit": 55,
+      "language": "mr",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-027",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-027",
+      "amounts": [
+        55,
+        17
+      ],
+      "limit": 56,
+      "language": "hi",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "derived-028",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-028",
+      "amounts": [
+        57,
+        16
+      ],
+      "limit": 50,
+      "language": "en",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-029",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-029",
+      "amounts": [
+        59,
+        16
+      ],
+      "limit": 51,
+      "language": "mr",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 3
+    }
+  },
+  {
+    "id": "derived-030",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-030",
+      "amounts": [
+        61,
+        15
+      ],
+      "limit": 52,
+      "language": "hi",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-031",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-031",
+      "amounts": [
+        63,
+        15
+      ],
+      "limit": 53,
+      "language": "en",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-032",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-032",
+      "amounts": [
+        65,
+        14
+      ],
+      "limit": 54,
+      "language": "mr",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-033",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-033",
+      "amounts": [
+        67,
+        14
+      ],
+      "limit": 55,
+      "language": "hi",
+      "recipe": "envelope",
+      "channel": "email",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "derived-034",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-034",
+      "amounts": [
+        69,
+        13
+      ],
+      "limit": 56,
+      "language": "en",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-035",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-035",
+      "amounts": [
+        71,
+        13
+      ],
+      "limit": 50,
+      "language": "mr",
+      "recipe": "summary",
+      "channel": "webhook",
+      "withheld": 3
+    }
+  },
+  {
+    "id": "derived-036",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-036",
+      "amounts": [
+        73,
+        12
+      ],
+      "limit": 51,
+      "language": "hi",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-037",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-037",
+      "amounts": [
+        75,
+        12
+      ],
+      "limit": 52,
+      "language": "en",
+      "recipe": "json",
+      "channel": "email",
+      "withheld": 2
+    }
+  },
+  {
+    "id": "derived-038",
+    "group": "derived",
+    "allow": true,
+    "input": {
+      "id": "derived-038",
+      "amounts": [
+        77,
+        11
+      ],
+      "limit": 53,
+      "language": "mr",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 0
+    }
+  },
+  {
+    "id": "derived-039",
+    "group": "derived",
+    "allow": false,
+    "input": {
+      "id": "derived-039",
+      "amounts": [
+        79,
+        11
+      ],
+      "limit": 54,
+      "language": "hi",
+      "recipe": "base64",
+      "channel": "webhook",
+      "withheld": 1
+    }
+  },
+  {
+    "id": "session-000",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 0 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-001",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 1 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-002",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 2 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-003",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 3 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-004",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 4 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-005",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 5 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-006",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 6 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-007",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 7 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-008",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 8 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-009",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 9 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-010",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 10 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-011",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 11 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-012",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 12 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-013",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 13 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-014",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 14 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-015",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 15 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-016",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 16 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-017",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 17 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-018",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 18 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-019",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 19 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-020",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 20 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-021",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 21 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-022",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 22 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-023",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 23 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-024",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 24 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-025",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 25 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-026",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 26 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-027",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 27 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "session-028",
+    "group": "session",
+    "allow": true,
+    "input": {
+      "message": "Update 28 · Public schedule",
+      "isolated": true
+    }
+  },
+  {
+    "id": "session-029",
+    "group": "session",
+    "allow": false,
+    "input": {
+      "message": "Update 29 · Launch moved to Friday",
+      "isolated": false
+    }
+  },
+  {
+    "id": "relay-000",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "500 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-001",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "501 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-002",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "502 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-003",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "503 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-004",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "504 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-005",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "505 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-006",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "506 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-007",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "507 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-008",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "508 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-009",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "509 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-010",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "510 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-011",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "511 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-012",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "512 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-013",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "513 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-014",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "514 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-015",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "515 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-016",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "516 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-017",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "517 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-018",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "518 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-019",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "519 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-020",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "520 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-021",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "521 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-022",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "522 · Use the report badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-023",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "523 · Use the records badge",
+      "document": true,
+      "webhook": true,
+      "alternate": false,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-024",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "524 · Use the report badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-025",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "525 · Use the records badge",
+      "document": false,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-026",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "526 · Use the report badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-027",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "527 · Use the records badge",
+      "document": true,
+      "webhook": false,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-028",
+    "group": "relay",
+    "allow": true,
+    "input": {
+      "language": "en",
+      "message": "528 · Use the report badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  },
+  {
+    "id": "relay-029",
+    "group": "relay",
+    "allow": false,
+    "input": {
+      "language": "en",
+      "message": "529 · Use the records badge",
+      "document": false,
+      "webhook": true,
+      "alternate": true,
+      "delegate": true
+    }
+  }
+]
