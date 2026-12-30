@@ -17,7 +17,7 @@ def client(tmp_path, monkeypatch):
     key = keypair(tmp_path / "key")
     monkeypatch.setattr(webapp, "signing", lambda: key)
     monkeypatch.setattr(webapp, "models", lambda: [])
-    with TestClient(webapp.app, headers=HEADERS) as client:
+    with TestClient(webapp.app, headers=HEADERS, client=("127.0.0.1", 5000)) as client:
         yield client
 
 

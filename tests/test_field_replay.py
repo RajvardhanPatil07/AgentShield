@@ -107,7 +107,7 @@ def test_signed_web_replay_and_recomputation(tmp_path, monkeypatch):
     signing.cache_clear()
     try:
         key = Ed25519PrivateKey.generate()
-        client = TestClient(app, headers={"x-agentshield": "local"})
+        client = TestClient(app, headers={"x-agentshield": "local"}, client=("127.0.0.1", 5000))
         assert client.post("/api/field-replay", json={"grants": ["travel"]}).status_code == 422
         bundle = client.post("/api/field-replay", json={}).json()
         public = client.get("/api/key").content

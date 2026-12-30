@@ -7,7 +7,7 @@ from agentshield import playground
 from agentshield.core import Call, Tool
 from agentshield.webapp import app
 
-client = TestClient(app)
+client = TestClient(app, client=("127.0.0.1", 5000))
 headers = {"X-AgentShield": "local"}
 
 

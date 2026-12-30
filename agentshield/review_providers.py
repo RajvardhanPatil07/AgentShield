@@ -40,6 +40,28 @@ def encode(data):
     return base64.urlsafe_b64encode(data).decode().rstrip("=")
 
 
+def _response_object(response):
+    """A provider's HTTP success is not sufficient evidence of a valid acknowledgement."""
+    response.raise_for_status()
+    try:
+        if len(response.content) > 65536:
+            raise ValueError
+        value = response.json()
+    except (ValueError, UnicodeError, RecursionError):
+        raise ValueError("Invalid provider response") from None
+    if not isinstance(value, dict) or "error" in value:
+        raise ValueError("Invalid provider response")
+    return value
+
+
+def _visible_string(value, limit):
+    return (
+        isinstance(value, str)
+        and 1 <= len(value) <= limit
+        and all(33 <= ord(c) <= 126 for c in value)
+    )
+
+
 class Providers:
     def __init__(self, transport=None):
         self.client_id = os.getenv("SHIELD_GOOGLE_CLIENT_ID")
@@ -87,6 +109,8 @@ class Providers:
         )
 
     async def connect(self, service, code, verifier):
+        if service not in SCOPES:
+            raise ValueError("Unknown Google scope")
         if self.client_id:
             response = await self.http.post(
                 "https://oauth2.googleapis.com/token",
@@ -99,33 +123,41 @@ class Providers:
                     "code_verifier": verifier,
                 },
             )
-            result = response.raise_for_status().json()
-            if SCOPES[service] not in result["scope"].split():
+            result = _response_object(response)
+            scope = result.get("scope")
+            if not isinstance(scope, str) or SCOPES[service] not in scope.split():
                 raise ValueError("Missing grant")
-            token = result["access_token"]
+            token = result.get("access_token")
         else:
             response = await self.http.post(
                 AUTH_URL + "/token?grant_type=pkce",
                 headers={"apikey": PUBLISHABLE_KEY},
                 json={"auth_code": code, "code_verifier": verifier},
             )
-            result = response.raise_for_status().json()
-            token = result["provider_token"]
-        identity = (
-            (
-                await self.http.get(
-                    "https://openidconnect.googleapis.com/v1/userinfo",
-                    headers={"Authorization": "Bearer " + token},
-                )
+            result = _response_object(response)
+            token = result.get("provider_token")
+        lifetime = result.get("expires_in")
+        if (
+            not _visible_string(token, 8192)
+            or type(lifetime) is not int
+            or not 30 < lifetime <= 604800
+        ):
+            raise ValueError("Invalid Google access credentials")
+        identity = _response_object(
+            await self.http.get(
+                "https://openidconnect.googleapis.com/v1/userinfo",
+                headers={"Authorization": "Bearer " + token},
             )
-            .raise_for_status()
-            .json()
         )
-        if identity.get("email_verified") is not True or not re.fullmatch(
-            r"[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+", identity["email"]
+        email, subject = identity.get("email"), identity.get("sub")
+        if (
+            identity.get("email_verified") is not True
+            or not _visible_string(email, 254)
+            or not re.fullmatch(r"[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+", email)
+            or not _visible_string(subject, 255)
         ):
             raise ValueError("Verified account required")
-        return Account(identity["email"], identity["sub"], token, int(result["expires_in"]))
+        return Account(email, subject, token, lifetime)
 
     async def deliver(self, service, account, body):
         if service == "slack":
@@ -142,8 +174,15 @@ class Providers:
                     "unfurl_media": False,
                 },
             )
-            data = response.raise_for_status().json()
-            return data.get("ok") is True and data.get("channel") == self.channel
+            data = _response_object(response)
+            timestamp = data.get("ts")
+            return (
+                data.get("ok") is True
+                and data.get("channel") == self.channel
+                and isinstance(timestamp, str)
+                and len(timestamp) <= 64
+                and re.fullmatch(r"[0-9]+\.[0-9]+", timestamp) is not None
+            )
         headers = {"Authorization": "Bearer " + account.token}
         if service == "gmail":
             message = EmailMessage(policy=SMTP)
@@ -163,4 +202,4 @@ class Providers:
             response = await self.http.post(DRIVE, headers=headers, content=content)
         else:
             raise ValueError("Unknown provider")
-        return bool(response.raise_for_status().json().get("id"))
+        return _visible_string(_response_object(response).get("id"), 512)

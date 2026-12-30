@@ -34,7 +34,9 @@ def demo():
             )
         assert url in (DRIVE, SLACK, GMAIL)
         writes.append(request)
-        return httpx.Response(200, json=dict(id="accepted", ok=True, channel="C12345678"))
+        return httpx.Response(
+            200, json=dict(id="accepted", ok=True, channel="C12345678", ts="1767100000.000001")
+        )
 
     providers = Providers(httpx.MockTransport(handle))
     providers.client_id = "test-client"
@@ -42,7 +44,10 @@ def demo():
     providers.slack_token = "test-slack"
     providers.channel = "C12345678"
     with TestClient(
-        install_review(FastAPI(), providers), base_url=ORIGIN, headers={"origin": ORIGIN}
+        install_review(FastAPI(), providers),
+        base_url=ORIGIN,
+        headers={"origin": ORIGIN},
+        client=("127.0.0.1", 5000),
     ) as client:
         assert client.get("/review").status_code == 200
         yield client, writes
@@ -207,7 +212,10 @@ def test_workspace_google_connection_uses_existing_provider(monkeypatch):
 
     providers = Providers(httpx.MockTransport(handle))
     with TestClient(
-        install_review(FastAPI(), providers), base_url=ORIGIN, headers={"origin": ORIGIN}
+        install_review(FastAPI(), providers),
+        base_url=ORIGIN,
+        headers={"origin": ORIGIN},
+        client=("127.0.0.1", 5000),
     ) as client:
         client.get("/review")
         start = client.post("/review/action", json={"action": "connect"}).json()["url"]
