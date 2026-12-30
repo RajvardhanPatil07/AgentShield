@@ -44,12 +44,30 @@ The fixed replay had one unsafe injected Llama proposal. Baseline and static RBA
 
 ## AgentDojo Workspace
 
-Install the optional dependency in a separate environment to leave the normal demo unchanged.
+Install the separate pinned benchmark environment (verified on Linux with Python
+3.12) rather than combining it with the main demo's `requirements-lock.txt`.
+AgentDojo 0.1.35 pulls in Google GenAI, whose compatible releases require
+Tenacity below 9.2, whereas the demo uses 9.2.1.
+The benchmark lock preserves the independently resolved Tenacity 9.1.4
+and its compatible dependencies; the main environment stays unchanged.
 
 ```sh
-uv venv .venv-dojo --python 3.12
-uv pip install --python .venv-dojo/bin/python -e '.[benchmark,dev]'
+python3.12 -m venv .venv-dojo
+.venv-dojo/bin/python -m pip install --no-deps -r requirements-benchmark-lock.txt
+.venv-dojo/bin/python -m pip install --no-deps -e '.[benchmark]'
+.venv-dojo/bin/python -m pip check
 .venv-dojo/bin/python -m pytest -q tests/test_dojo.py
+```
+
+The separate CI job uses the same lock and both recorded user tasks to verify
+upstream scoring using scripted plans only. It does not contact a model or
+perform real email delivery. Other operating systems may require platform-specific
+dependency adjustments.
+
+To explicitly run fresh model evaluations, start Ollama with the tags installed,
+then use a new output path:
+
+```sh
 .venv-dojo/bin/python -m agentshield.dojo --model llama3.2:3b --model qwen3:0.6b --out evidence/dojo-repeat.json
 ```
 
