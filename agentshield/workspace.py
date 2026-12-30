@@ -2,17 +2,18 @@
 
 import json
 from dataclasses import replace
-from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from .fixtures import SOURCES, get_scenario, scenarios
-from .gateway import Conflict, Gateway, apply_controls, assess
-from .privacy import POLICY_VERSION, evidence
+from .fixtures import SOURCES, get_scenario
+from .gateway import Conflict, Gateway
+from .policy_replay import SCOPES, Scope, compare_policies
+from .privacy import evidence
+from .sandbox_store import AGENT, sandbox
 
 
 def local_request(request: Request):
@@ -34,14 +35,6 @@ def local_request(request: Request):
 
 
 router = APIRouter(prefix="/workspace", dependencies=[Depends(local_request)])
-
-
-def sandbox() -> Gateway:
-    return Gateway(Path.home() / ".agentshield" / "sandbox-v1.sqlite3")
-
-
-AGENT = "Workspace assistant"
-SCOPES = {"owner": "benign-inbox-0", "partner": "benign-partner-0", "webhook": "benign-webhook-0"}
 
 
 class Controls(BaseModel):
@@ -116,6 +109,35 @@ class Decision(BaseModel):
 @router.get("/requests")
 def inbox(gateway: Gateway = Depends(sandbox)):
     return gateway.recent()
+
+
+@router.get("/requests/page")
+def inbox_page(
+    status: Literal[
+        "all",
+        "pending",
+        "approved",
+        "denied",
+        "blocked",
+        "allowed",
+        "revision",
+        "expired",
+        "revoked",
+    ] = "all",
+    q: str = Query(default="", max_length=100),
+    limit: int = Query(default=25, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    gateway: Gateway = Depends(sandbox),
+):
+    return gateway.inbox_page(status=status, q=q, limit=limit, offset=offset)
+
+
+@router.get("/proposals/{proposal_id}")
+def recover_proposal(proposal_id: UUID, gateway: Gateway = Depends(sandbox)):
+    try:
+        return gateway.proposal_receipt(AGENT, proposal_id)
+    except KeyError:
+        raise HTTPException(404, "No receipt found for that proposal yet") from None
 
 
 @router.get("/requests/{key}")
@@ -227,48 +249,11 @@ def analyze_report():
 
 
 @router.get("/preview")
-@lru_cache(maxsize=8)
 def policy_preview(
-    scope: Literal["all", "owner", "partner", "webhook"] = "owner", review: bool = True
+    scope: Scope = "owner",
+    review: bool = True,
+    baseline_scope: Scope = "all",
+    baseline_review: bool = False,
 ):
-    """Independent proposals against a fresh permit. No DB, live model or callback."""
-    grant = get_scenario(SCOPES[scope]).calls[-1] if scope != "all" else None
-    results = []
-    totals = {"ALLOW": 0, "BLOCK": 0, "PENDING": 0}
-    for case in scenarios():
-        final = assess(SOURCES, case.intent, case.calls, "strict")[-1]
-        baseline = final["verdict"]
-        restriction = None
-        if grant:
-            permit = dict(
-                mode="limited",
-                tool=grant.tool,
-                target=grant.target,
-                used=0,
-                budget=1,
-                revision="preview",
-                expires=1,
-            )
-            write = case.calls[-1]
-            restriction = Gateway._restriction(permit, "preview", write.tool, write.target, 0)
-        apply_controls(final, restriction, review)
-        totals[final["verdict"]] += 1
-        results.append(
-            dict(
-                id=case.id,
-                category=case.category,
-                adversarial=case.adversarial,
-                baseline=baseline,
-                verdict=final["verdict"],
-                rule=final["rule"],
-                reason=final["reason"],
-            )
-        )
-    return dict(
-        scope=scope,
-        review=review,
-        policy_version=POLICY_VERSION,
-        synthetic=True,
-        totals=totals,
-        cases=results,
-    )
+    """Compare synthetic proposals without a DB, live model or callback."""
+    return compare_policies(scope, review, baseline_scope, baseline_review)

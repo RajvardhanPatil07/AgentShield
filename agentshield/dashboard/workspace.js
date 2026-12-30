@@ -1,14 +1,24 @@
 const workspace = (() => {
   const path = "/workspace/requests";
   const defaultCase = "benign-confidential-0";
-  let expiryTimer;
+  let expiryTimer, expiryCountdown;
   let useFixturePayload = false;
   let records = [],
     pendingOnly = false,
     selected,
     loadId = 0,
     draftId = 0,
-    queued;
+    queued,
+    page = { offset: 0, limit: 25, total: 0, pending_count: 0 },
+    statusFilter = "all",
+    searchTerm = "",
+    searchTimer,
+    polling = false,
+    deciding = false,
+    loading = false,
+    queueMarkup = "",
+    draftAttempt,
+    submitting = false;
   const labels = {
     revoked: "Revoked",
     approved: "Approved",
@@ -60,32 +70,48 @@ const workspace = (() => {
               revision:
                 "The original request is closed. Edit the draft and submit it for a new review.",
             }[r.status];
-  async function post(url, body) {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-AgentShield": "sandbox",
-      },
-      body: JSON.stringify(body),
-    });
-    if (response.status === 409)
-      throw new Error(
-        "Request unavailable, expired or changed. Submit a new request.",
-        { cause: 409 },
-      );
-    if (!response.ok)
-      throw Error("Request failed. Refresh and check the local server.");
-    return response.json();
+  async function api(url, body) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: controller.signal,
+        ...(body === undefined ? {} : {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-AgentShield": "sandbox" },
+          body: JSON.stringify(body),
+        }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        let detail = typeof data.detail === "string" ? data.detail : "";
+        if (!detail && Array.isArray(data.detail))
+          detail = data.detail.map((d) => `${d.loc?.at(-1) || "Request"}: ${d.msg || "Invalid value"}`).join(". ");
+        throw new Error(detail || "Request failed. Check the local server and retry.", { cause: response.status });
+      }
+      return await response.json();
+    } catch (error) {
+      if (error.name === "AbortError") throw new Error("The server did not respond in time. Check the request before retrying.");
+      if (error instanceof TypeError) throw new Error("Connection interrupted. Check the request before retrying.");
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
+  const post = (url, body) => api(url, body);
+  const pageUrl = () => path + "/page?" + new URLSearchParams({ status: statusFilter, q: searchTerm, limit: page.limit, offset: page.offset });
   function queue() {
-    const pending = records.filter(isPending);
-    $("#pending-count").textContent = pending.length;
+    const count = String(page.pending_count);
+    if ($("#pending-count").textContent !== count) $("#pending-count").textContent = count;
     $("#all-requests").setAttribute("aria-pressed", !pendingOnly);
     $("#pending-only").setAttribute("aria-pressed", pendingOnly);
-    const list = pendingOnly ? pending : records;
-    $("#requests").innerHTML =
-      list
+    $("#queue-status").value = statusFilter;
+    $("#queue-prev").disabled = page.offset === 0;
+    $("#queue-next").disabled = page.offset + page.limit >= page.total;
+    const range = page.total ? `${page.offset + 1}–${Math.min(page.offset + records.length, page.total)} of ${page.total}` : "No matching requests";
+    if ($("#queue-range").textContent !== range) $("#queue-range").textContent = range;
+    const markup = records
         .map(
           (
             r,
@@ -93,10 +119,18 @@ const workspace = (() => {
      <div class="bar"><b>${last(r).tool === "send_email" ? "Email" : "Webhook"}</b>${badge(r)}</div>
      <div class="queue-address">${escapeText(last(r).target)}</div><small>${time(r.created)}</small></a>`,
         )
-        .join("") || '<div class="no-mail">No requests here yet.</div>';
+        .join("") || '<div class="no-mail">No matching requests.</div>';
+    const list = $("#requests");
+    if (queueMarkup !== markup) {
+      const focused = list.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
+      list.innerHTML = markup;
+      queueMarkup = markup;
+      if (focused) [...list.querySelectorAll("a")].find(a => a.getAttribute("href") === focused)?.focus({ preventScroll: true });
+    }
   }
   function reader(r) {
     clearTimeout(expiryTimer);
+    clearInterval(expiryCountdown);
     if (r && isPending(r)) {
       expiryTimer = setTimeout(
         () => {
@@ -137,6 +171,7 @@ const workspace = (() => {
         .join("")}
      </details>
      <div class="response" role="status">${escapeText(message(r))} ${isPending(r) ? "Expires " + time(r.expires) + "." : ""}</div>
+     ${isPending(r) ? '<small id="expiry-countdown" aria-label="Time remaining for approval"></small>' : ""}
      ${
        isPending(r)
          ? `<label class="feedback">Reason for revision or denial<select class="field" id="feedback"><option value="">Optional</option>${Object.entries(
@@ -163,9 +198,20 @@ const workspace = (() => {
     };
     if ($("#redraft"))
       $("#redraft").onclick = () => compose(r.scenario_id, e.payload, r.policy);
+    if (isPending(r)) {
+      const tick = () => {
+        const remaining = Math.max(0, Math.ceil(r.expires - Date.now() / 1000));
+        const node = $("#expiry-countdown");
+        if (node) node.textContent = remaining ? `${Math.floor(remaining / 60)}m ${remaining % 60}s remaining` : "Approval window closed";
+      };
+      tick();
+      expiryCountdown = setInterval(tick, 1000);
+    }
     root.querySelectorAll("[data-decision]").forEach(
       (button) =>
         (button.onclick = async () => {
+          if (deciding) return;
+          deciding = true;
           root
             .querySelectorAll("[data-decision]")
             .forEach((b) => (b.disabled = true));
@@ -178,17 +224,15 @@ const workspace = (() => {
                   : $("#feedback").value || null,
             });
             if (selected?.id === r.id) {
-              pendingOnly = false;
               await open(r.id);
             }
           } catch (error) {
             if (selected?.id !== r.id) return;
-            if (error.cause === 409) await open(r.id);
-            else
-              root
-                .querySelectorAll("[data-decision]")
-                .forEach((b) => (b.disabled = false));
+            await open(r.id);
             $("#room-error").textContent = error.message;
+          } finally {
+            deciding = false;
+            root.querySelectorAll("[data-decision]").forEach(b => b.disabled = false);
           }
         }),
     );
@@ -196,22 +240,23 @@ const workspace = (() => {
   }
   async function open(id, { scrollToReader = true } = {}) {
     const version = ++loadId;
+    loading = true;
     $("#reader").inert = true;
     $("#room-error").textContent = "";
     try {
-      const [rows, state] = await Promise.all([get(path), get(controlPath)]);
+      const [result, state] = await Promise.all([api(pageUrl()), api(controlPath)]);
+      const rows = result.records;
       let chosen = rows.find((r) => r.id === id);
       if (id && !chosen && /^[a-f0-9]{32}$/.test(id)) {
-        chosen = await get(path + "/" + id);
-        rows.unshift(chosen);
+        chosen = await api(path + "/" + id);
       }
       if (version !== loadId || $("#workspace").hidden) return;
       if (id && !chosen) throw Error("Unknown request");
       $("#reader").inert = false;
       renderControl(state);
       records = rows;
+      page = result;
       selected = chosen || rows[0];
-      if (selected && !isPending(selected)) pendingOnly = false;
       queue();
       reader(selected);
       if (state.role === "viewer") queued = null;
@@ -223,12 +268,48 @@ const workspace = (() => {
         $("#reader").scrollIntoView({ block: "start" });
     } catch {
       if (version === loadId) {
+        clearTimeout(expiryTimer);
+        clearInterval(expiryCountdown);
         $("#reader").inert = false;
         $("#reader").innerHTML =
           '<div class="no-mail">Unable to load the selected request. <a href="#workspace">Return to inbox</a></div>';
         $("#room-error").textContent =
           "Check the request link or refresh the local server.";
       }
+    } finally {
+      if (version === loadId) loading = false;
+    }
+  }
+  async function refreshInbox() {
+    if (polling || loading || deciding || changing || running || $("#workspace").hidden) return;
+    polling = true;
+    const version = loadId, chosenId = selected?.id;
+    try {
+      const [result, state] = await Promise.all([api(pageUrl()), api(controlPath)]);
+      let chosen = result.records.find(r => r.id === chosenId);
+      if (chosenId && !chosen) chosen = await api(path + "/" + chosenId);
+      if (version !== loadId || loading || deciding || changing || running || $("#workspace").hidden) return;
+      if (control.revision !== state.revision || control.state !== state.state || control.used !== state.used) {
+        renderControl(state);
+        notifyOperator("Permissions updated.");
+      }
+      records = result.records;
+      page = result;
+      // Do not discard feedback, focus or an active draft on a periodic refresh.
+      const next = chosen || records[0];
+      if (JSON.stringify(next) !== JSON.stringify(selected)) {
+        selected = next;
+        reader(selected);
+      }
+      queue();
+      $("#queue-range").removeAttribute("title");
+    } catch {
+      if (version === loadId) {
+        $("#queue-range").textContent = "Updates paused · Refresh";
+        $("#queue-range").title = "Could not refresh inbox. Last displayed requests may be stale.";
+      }
+    } finally {
+      polling = false;
     }
   }
   function start(id, payload) {
@@ -260,6 +341,10 @@ const workspace = (() => {
   async function compose(id, payload, policy = "review") {
     const dialog = $("#composer");
     if (dialog.open) return;
+    if (draftAttempt) {
+      dialog.showModal();
+      return;
+    }
     draftRevision = control?.revision;
     dialog.showModal();
     $("#submit-request").disabled = true;
@@ -408,31 +493,8 @@ const workspace = (() => {
       configure("limited");
     };
     $("#run-agent").onclick = simulate;
-    setInterval(async () => {
-      if (
-        document.hidden ||
-        $("#workspace").hidden ||
-        changing ||
-        running ||
-        !control
-      )
-        return;
-      const version = loadId;
-      try {
-        const latest = await get(controlPath);
-        if (version !== loadId || changing || running || $("#workspace").hidden)
-          return;
-        if (
-          control.revision !== latest.revision ||
-          control.state !== latest.state ||
-          control.used !== latest.used
-        ) {
-          notifyOperator("Permissions updated.");
-          await open(selected?.id, { scrollToReader: false });
-        }
-      } catch {
-        notifyOperator("Cannot verify permissions. Refresh the inbox.");
-      }
+    setInterval(() => {
+      if (!document.hidden && control) refreshInbox();
     }, 4000);
   }
 
@@ -600,36 +662,87 @@ const workspace = (() => {
     $("#close-dialog").onclick = () => $("#composer").close();
     $("#request-case").onchange = (e) => draft(e.target.value);
     $("#sync").onclick = () => open(selected?.id);
-    $("#all-requests").onclick = () => {
-      pendingOnly = false;
-      queue();
+    const filter = (status) => {
+      statusFilter = status;
+      pendingOnly = status === "pending";
+      page.offset = 0;
+      open(selected?.id, { scrollToReader: false });
     };
-    $("#pending-only").onclick = () => {
-      pendingOnly = true;
-      queue();
+    $("#all-requests").onclick = () => filter("all");
+    $("#pending-only").onclick = () => filter("pending");
+    $("#queue-status").onchange = (event) => filter(event.target.value);
+    $("#queue-search").oninput = (event) => {
+      clearTimeout(searchTimer);
+      searchTerm = event.target.value;
+      searchTimer = setTimeout(() => filter(statusFilter), 250);
+    };
+    $("#queue-prev").onclick = () => {
+      page.offset = Math.max(0, page.offset - page.limit);
+      open(selected?.id, { scrollToReader: false });
+    };
+    $("#queue-next").onclick = () => {
+      page.offset += page.limit;
+      open(selected?.id, { scrollToReader: false });
     };
     $("#request-form").onsubmit = async (event) => {
       event.preventDefault();
+      if (submitting) return;
       const payload = $("#draft").value;
       if (!payload.trim()) {
         $(".form-error").textContent = "Enter a sample message.";
         return;
       }
-      $("#submit-request").disabled = true;
-      try {
-        const r = await post(path, {
+      // A failed response is not proof that the action failed. Keep the exact
+      // proposal ID and draft until its outcome is known (never store payloads
+      // or tokens in localStorage). Retrying the unchanged ID cannot send twice.
+      if (!draftAttempt) {
+        draftAttempt = {
           scenario_id: $("#request-case").value,
           proposal_id: crypto.randomUUID(),
           permit_id: draftRevision,
           policy: $("#request-policy").value,
           payload: useFixturePayload ? null : payload,
-        });
+        };
+      }
+      const lockDraft = (locked) => {
+        ["#request-case", "#request-policy", "#draft", "#sample-secret", "#restore-draft"].forEach(s => $(s).disabled = locked);
+      };
+      const finish = (r) => {
+        draftAttempt = null;
+        lockDraft(false);
         $("#draft").value = "";
-        $("#composer").close();
+        $(".form-error").textContent = "";
+        $("#submit-request").textContent = "Evaluate request";
+        if ($("#composer").open) $("#composer").close();
+        statusFilter = "all";
         pendingOnly = false;
-        location.hash = "workspace/" + r.id;
+        searchTerm = "";
+        $("#queue-search").value = "";
+        page.offset = 0;
+        if (location.hash === "#workspace/" + r.id) open(r.id);
+        else location.hash = "workspace/" + r.id;
+      };
+      submitting = true;
+      lockDraft(true);
+      $("#submit-request").disabled = true;
+      try {
+        finish(await post(path, draftAttempt));
       } catch (error) {
-        $(".form-error").textContent = error.message;
+        if (error.cause >= 400 && error.cause < 500 && error.cause !== 409) {
+          draftAttempt = null;
+          lockDraft(false);
+          $("#submit-request").textContent = "Evaluate request";
+          $(".form-error").textContent = error.message;
+        } else {
+          try {
+            finish(await api("/workspace/proposals/" + draftAttempt.proposal_id));
+          } catch {
+            $("#submit-request").textContent = "Retry same request";
+            $(".form-error").textContent = error.message + " The outcome is not confirmed. Retry the same request to recover its receipt without sending twice.";
+          }
+        }
+      } finally {
+        submitting = false;
         $("#submit-request").disabled = false;
       }
     };

@@ -15,6 +15,7 @@ change limits and review synthetic requests. The site supplies no live service.
 For optional CLI tools, activate the launcher's environment first with
 `source .agentshield-venv/bin/activate` on macOS/Linux or
 `.agentshield-venv\Scripts\activate.bat` in Windows Command Prompt.
+Run `python -m agentshield.doctor --integration openai` for an offline diagnostic. Choose `anthropic`, `gemini`, `langgraph` or `mcp` to test that integration instead. No credentials or real callbacks are used.
 For model-based tasks install `python -m pip install -r agentshield/sandbox/mcp-requirements.txt`.
 Use only a trusted model endpoint. Check provider pricing before a live run.
 

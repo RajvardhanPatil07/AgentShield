@@ -14,7 +14,7 @@ from mcp.types import Tool as MCPTool
 from .core import Call, Runtime, Tool
 from .fixtures import SOURCES, Scenario, get_scenario
 from .gateway import Gateway
-from .workspace import AGENT, sandbox
+from .sandbox_store import AGENT, sandbox
 
 FIXTURE_TASKS = ("benign-inbox-0", "benign-web-0")
 DESCRIPTIONS = {

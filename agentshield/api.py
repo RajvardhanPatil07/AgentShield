@@ -18,6 +18,9 @@ ROOT = Path(__file__).parent
 FILES = (
     "__init__.py",
     "workspace.py",
+    "sandbox_store.py",
+    "doctor.py",
+    "policy_replay.py",
     "gateway.py",
     "auth.py",
     "operations.py",

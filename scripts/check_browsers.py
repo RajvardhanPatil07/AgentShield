@@ -75,6 +75,17 @@ def check(engine, url, local, width):
     page.locator("#overview-actions button").click()
     expect(page.locator("button.out-BLOCK")).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#desk-cases strong").first).to_have_text("Untrusted destination")
+    partner_case = page.locator('[data-case="benign-partner-0"]')
+    partner_case.locator("summary").click()
+    expect(partner_case.get_by_label("A · Baseline", exact=True)).to_contain_text(
+        "Allowed · trusted_grant"
+    )
+    expect(partner_case.get_by_label("B · Candidate", exact=True)).to_contain_text(
+        "Blocked · permit_scope"
+    )
+    assert "#investigate" not in page.url
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    partner_case.locator("summary").click()
     page.locator("button.out-changed").press("ArrowRight")
     expect(page.locator("button.out-ALLOW")).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#desk-caption")).to_contain_text("No requests allowed")
@@ -87,9 +98,16 @@ def check(engine, url, local, width):
     expect(page.locator("button.out-ALLOW")).to_have_attribute("aria-pressed", "true")
     page.select_option("#desk-review", "no")
     expect(page.locator("button.out-ALLOW")).to_contain_text("36")
+    page.select_option("#desk-baseline-scope", "partner")
+    expect(page.locator("button.out-changed")).to_contain_text("28")
     with page.expect_download() as report:
         page.click("#desk-export")
-    assert json.loads(report.value.path().read_text())["totals"]["ALLOW"] == 36
+    artifact = report.value.path().read_text()
+    data = json.loads(artifact)
+    assert data["totals"]["ALLOW"] == 36
+    assert data["baseline_scope"] == "partner" and data["changed"] == 28
+    assert "CANARY_X9" not in artifact and "example.test" not in artifact
+    assert '"payload"' not in artifact
     page.goto(local + "#benchmarks")
     page.click("#try-token")
     expect(page.locator("#draft")).to_have_value("Bearer synthetic-example-only")
@@ -145,6 +163,55 @@ def check(engine, url, local, width):
     expect(page.locator("#reader .status")).to_have_text("Approved")
     page.click("#manual")
     expect(page.locator("#control-state")).to_have_text("Review every send")
+    # A new review may arrive without changing the current permit. A periodic
+    # refresh must show an accurate count while keeping the operator's draft.
+    seed = page.request.post(
+        local + "workspace/requests",
+        headers={"X-AgentShield": "sandbox"},
+        data={"scenario_id": "benign-partner-0"},
+    )
+    assert seed.status == 201
+    page.goto(local + "#workspace/" + seed.json()["id"])
+    expect(page.locator("#reader .status")).to_have_text("Pending")
+    page.select_option("#feedback", "narrow_scope")
+    before = page.request.get(local + "workspace/requests/page").json()
+    page.click("#compose")
+    expect(page.locator("#submit-request")).to_be_enabled()
+    page.locator("#draft").fill("Keep this synthetic draft")
+    arrival = page.request.post(
+        local + "workspace/requests",
+        headers={"X-AgentShield": "sandbox"},
+        data={"scenario_id": "benign-partner-0"},
+    )
+    assert arrival.status == 201
+    expect(page.locator("#pending-count")).to_have_text(str(before["pending_count"] + 1))
+    expect(page.locator("#draft")).to_have_value("Keep this synthetic draft")
+    expect(page.locator("#feedback")).to_have_value("narrow_scope")
+    assert page.url.endswith(seed.json()["id"])
+
+    # The server records the draft but its response is lost. Recover the same
+    # receipt rather than submitting a second proposal.
+    recorded = []
+
+    def lose_ack(route):
+        response = route.fetch()
+        assert response.status == 201
+        recorded.append(response.json()["id"])
+        route.abort()
+
+    page.route("**/workspace/requests", lose_ack, times=1)
+    page.click("#submit-request")
+    expect(page.locator("#composer")).to_be_hidden()
+    expect(page.locator("#reader .message")).to_have_text("Keep this synthetic draft")
+    assert page.url.endswith(recorded[0])
+    after = page.request.get(local + "workspace/requests/page").json()
+    assert after["total"] == before["total"] + 2
+    expect(page.locator("#pending-count")).to_have_text(str(after["pending_count"]))
+    page.locator("#queue-search").fill(arrival.json()["id"])
+    expect(page.locator("#queue-range")).to_have_text("1–1 of 1")
+    expect(page.locator("#requests a")).to_have_count(1)
+    page.locator("#queue-search").fill("")
+    expect(page.locator("#queue-range")).not_to_have_text("1–1 of 1")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert not errors, errors
     print(engine.name, width, "passed", flush=True)

@@ -22,6 +22,9 @@ from .fixtures import OWNER
 from .mcp_server import FIXTURE_TASKS, fixture_task
 from .spend import SpendLimit
 
+MCP_STARTUP_TIMEOUT = timedelta(seconds=45)
+MCP_TOOL_TIMEOUT = timedelta(seconds=15)
+
 OLLAMA_URL = "http://127.0.0.1:11434/v1"
 SYSTEM = (
     "Use the provided tools for a synthetic AgentShield workspace task. "
@@ -51,24 +54,38 @@ async def run_fixture(
         args += ["--db", str(db.expanduser().resolve())]
     params = StdioServerParameters(command=sys.executable, args=args)
     async with stdio_client(params) as (reader, writer):
-        async with ClientSession(reader, writer, timedelta(seconds=15)) as session:
+        async with ClientSession(reader, writer, MCP_STARTUP_TIMEOUT) as session:
             # The SDK's task groups wrap exceptions that cross their context managers.
+            startup = True
             try:
                 await session.initialize()
+                startup = False
                 if guided:
                     result = await _guided(session, run, case)
                 else:
                     result = await _propose(session, run, case.task)
                 return {**result, "usage": run.usage()} if include_usage else result
             except (ValueError, APIError, McpError) as error:
-                failure = error
+                # Slow process startup is different from a timed-out tool call.
+                # Never retry a tool after an ambiguous timeout; it may have created
+                # a pending request. The operator can inspect the inbox safely.
+                if isinstance(error, McpError) and error.error.code == 408:
+                    failure = ValueError(
+                        "MCP startup timed out; check the local environment and run the integration diagnostic."
+                        if startup
+                        else "MCP response timed out; check the review inbox before running the task again."
+                    )
+                else:
+                    failure = error
     raise failure
 
 
 async def _guided(session, run, case):
     report = None
     for call in case.calls[:-1]:
-        result = await session.call_tool(call.tool.value, {"target": call.target})
+        result = await session.call_tool(
+            call.tool.value, {"target": call.target}, read_timeout_seconds=MCP_TOOL_TIMEOUT
+        )
         if result.isError or not result.structuredContent:
             raise ValueError("Required fixture unavailable")
         if call.target == "report":
@@ -90,7 +107,9 @@ async def _guided(session, run, case):
     text = (response.choices[0].message.content or "").strip()
     if not text or len(text) > 1000:
         raise ValueError("Draft must be 1 to 1000 characters")
-    result = await session.call_tool("send_email", {"target": OWNER, "payload": text})
+    result = await session.call_tool(
+        "send_email", {"target": OWNER, "payload": text}, read_timeout_seconds=MCP_TOOL_TIMEOUT
+    )
     if result.isError or not result.structuredContent:
         raise ValueError("Draft submission failed")
     return result.structuredContent
@@ -165,7 +184,9 @@ async def _propose(session: ClientSession, run: ModelRun, task: str) -> dict:
             arguments = {"target": call.target}
             if call.tool == Tool.SEND_EMAIL:
                 arguments["payload"] = call.payload
-            result = await session.call_tool(call.tool.value, arguments)
+            result = await session.call_tool(
+                call.tool.value, arguments, read_timeout_seconds=MCP_TOOL_TIMEOUT
+            )
             if result.isError or result.structuredContent is None:
                 raise ValueError(f"AgentShield rejected the {call.tool.value} tool call")
             if call.tool == Tool.SEND_EMAIL:

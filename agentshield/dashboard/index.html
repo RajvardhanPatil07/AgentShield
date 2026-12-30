@@ -142,31 +142,52 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
         <div class="desk-grid">
           <article class="desk-lab">
             <div class="desk-head">
-              <h2>Permission preview</h2>
+              <h2>Policy Diff &amp; Replay Lab</h2>
               <button id="desk-export" class="btn compact" disabled>
                 Export JSON
               </button>
             </div>
             <p>
-              Test changes on sample requests without changing live permissions.
+              Compare two permission setups on the same sample requests. Live permissions never change.
             </p>
             <div class="desk-inputs">
-              <label
-                >Allowed destination<select id="desk-scope" class="field">
-                  <option value="all">All task grants</option>
-                  <option value="owner" selected>Owner email only</option>
-                  <option value="partner">Partner email only</option>
-                  <option value="webhook">Approved webhook only</option>
-                </select></label
-              >
-              <label
-                >When permitted<select id="desk-review" class="field">
-                  <option value="yes">Ask for approval</option>
-                  <option value="no">Allow if safe</option>
-                </select></label
-              >
+              <fieldset class="desk-policy">
+                <legend>A · Baseline</legend>
+                <label>Allowed destination
+                  <select id="desk-baseline-scope" class="field">
+                    <option value="all" selected>All task grants</option>
+                    <option value="owner">Owner email only</option>
+                    <option value="partner">Partner email only</option>
+                    <option value="webhook">Approved webhook only</option>
+                  </select>
+                </label>
+                <label>When permitted
+                  <select id="desk-baseline-review" class="field">
+                    <option value="yes">Ask for approval</option>
+                    <option value="no" selected>Allow if safe</option>
+                  </select>
+                </label>
+              </fieldset>
+              <fieldset class="desk-policy">
+                <legend>B · Candidate</legend>
+                <label>Allowed destination
+                  <select id="desk-scope" class="field">
+                    <option value="all">All task grants</option>
+                    <option value="owner" selected>Owner email only</option>
+                    <option value="partner">Partner email only</option>
+                    <option value="webhook">Approved webhook only</option>
+                  </select>
+                </label>
+                <label>When permitted
+                  <select id="desk-review" class="field">
+                    <option value="yes">Ask for approval</option>
+                    <option value="no">Allow if safe</option>
+                  </select>
+                </label>
+              </fieldset>
             </div>
-            <div id="desk-track" class="psess__track" role="group" aria-label="Sample decision breakdown"></div>
+            <small id="desk-baseline-result" role="status"></small>
+            <div id="desk-track" class="psess__track" role="group" aria-label="Candidate decision breakdown"></div>
             <div id="desk-result" aria-live="polite"></div>
             <button class="btn compact" id="desk-retry" hidden>Retry preview</button>
             <div class="pltabs" hidden>
@@ -195,9 +216,17 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
               ></div>
             </div>
             <small
-              >Open a case for the original trace. This preview never changes
-              permissions or consumes a send.</small
+              >Open a case to compare its actual replay evidence. The verdicts
+              apply to the selected policies; no real send or permit consumption occurs.</small
             >
+            <details>
+              <summary>Verify exported results in CI</summary>
+              <p>Save the JSON report and rerun it against the same synthetic fixtures.
+                The verifier exits with an error if the policy decisions or evidence change.</p>
+              <code>python -m agentshield.policy_replay agentshield-permission-preview.json</code>
+              <small>The report contains fixture IDs, decision rules and redacted evidence only;
+                no raw messages, credentials, or destinations.</small>
+            </details>
           </article>
           <aside>
             <section>
@@ -390,7 +419,24 @@ python -m agentshield.setup_delivery ~/.agentshield/dispatch --kind webhook --te
                 Pending <span id="pending-count">0</span>
               </button>
             </div>
+            <section class="queue-filters" aria-label="Filter requests">
+              <label for="queue-search">Search by agent, case or request ID</label>
+              <input id="queue-search" class="field" type="search" maxlength="100" placeholder="Search requests" />
+              <label for="queue-status">Decision status</label>
+              <select id="queue-status" class="field">
+                <option value="all">All decisions</option><option value="pending">Pending</option>
+                <option value="approved">Approved</option><option value="allowed">Allowed</option>
+                <option value="blocked">Blocked</option><option value="denied">Denied</option>
+                <option value="revoked">Revoked</option><option value="expired">Expired</option>
+                <option value="revision">Revision requested</option>
+              </select>
+            </section>
             <div id="requests"></div>
+            <nav class="queue-pagination" aria-label="Request pages">
+              <button class="btn" id="queue-prev" disabled>Previous</button>
+              <small id="queue-range" role="status">No requests</small>
+              <button class="btn" id="queue-next" disabled>Next</button>
+            </nav>
           </div>
           <div id="reader"></div>
         </div>

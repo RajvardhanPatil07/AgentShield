@@ -83,6 +83,31 @@ main > section#workspace {
 #pending-count {
   color: #b2caff;
 }
+.queue-filters {
+  display: grid;
+  gap: var(--spacing-2, .45rem);
+  margin-bottom: var(--spacing-4, 1rem);
+}
+.queue-filters label {
+  font-size: .8rem;
+  color: var(--color-text-secondary, currentColor);
+}
+.queue-filters .field {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.queue-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2, .45rem);
+  margin-top: var(--spacing-4, 1rem);
+}
+.queue-pagination .btn {
+  padding: .45em .65em;
+}
 #requests {
   max-height: 760px;
   overflow: auto;
