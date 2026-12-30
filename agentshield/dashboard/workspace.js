@@ -687,9 +687,11 @@ const workspace = (() => {
     $("#queue-status").onchange = (event) => filter(event.target.value);
     $("#queue-search").oninput = (event) => {
       clearTimeout(searchTimer);
-      searchTerm = event.target.value;
-      pageCursor = null;
-      searchTimer = setTimeout(() => filter(statusFilter), 250);
+      const nextSearch = event.target.value;
+      searchTimer = setTimeout(() => {
+        searchTerm = nextSearch;
+        filter(statusFilter);
+      }, 250);
     };
     $("#queue-prev").onclick = () => {
       if (!page.previous_cursor || loading) return;
@@ -709,6 +711,7 @@ const workspace = (() => {
       ["#request-case", "#request-policy", "#draft", "#sample-secret", "#restore-draft"].forEach(s => $(s).disabled = locked);
     };
     const clearDraft = () => {
+      clearTimeout(searchTimer);
       draftAttempt = null;
       legacyRecovery = null;
       lockDraft(false);
