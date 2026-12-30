@@ -243,7 +243,7 @@ def resources(dist, archive):
         "metrics.js",
     ):
         copyfile(Path("deploy/portal/public") / file, dist / file)
-    for name, width in (("atlas", 1200), ("twilight", 1920), ("objects", 1200), ("sky", 1600)):
+    for name, width in (("atlas", 1200), ("twilight", 1920), ("objects", 1200)):
         original = dist / (name + ".png")
         subprocess.run(
             [
