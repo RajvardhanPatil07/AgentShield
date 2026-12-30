@@ -97,9 +97,17 @@ def diagnose(integration):
                     import contextlib
                     import io
 
+                    from langsmith import tracing_context
+
                     from .example import main as example
 
-                    with contextlib.redirect_stdout(io.StringIO()):
+                    # The host may have an enabled LangSmith environment or an
+                    # enclosing trace. Do not inherit either in this offline check.
+                    # The context manager restores the caller's configuration.
+                    with (
+                        tracing_context(enabled=False, parent=False),
+                        contextlib.redirect_stdout(io.StringIO()),
+                    ):
                         example()
                     _sdk_probe("anthropic", path)
                     detail = "LangGraph simulation, review and unauthorized target denial verified."
