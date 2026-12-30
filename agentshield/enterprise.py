@@ -20,6 +20,12 @@ from .audit_sink import AuditSink, AuditSinkError
 from .identity import Identity
 
 ROOT = Path(__file__).parent
+AUDIT_APPROVAL_SECONDS = 20
+AUDIT_APPROVAL_BATCHES = 8
+READ_QUERIES = {
+    "/outbox/requests/page": {"limit", "status", "q", "cursor"},
+    "/outbox/audit/page": {"limit", "before", "anchor"},
+}
 
 
 def private(path, directory=False):
@@ -43,31 +49,42 @@ class EnterpriseOutbox(outbox.Outbox):
         self.sink = AuditSink(self, config["audit_url"], audit_token)
         self.forward = threading.Lock()
         with self.dispatch_lock(), self.transaction() as db:
-            db.execute("CREATE INDEX IF NOT EXISTS by_state ON deliveries(status)")
-            db.execute("CREATE INDEX IF NOT EXISTS by_creation ON deliveries(created)")
             db.execute("CREATE INDEX IF NOT EXISTS by_event ON journal(state,at)")
             db.execute("CREATE INDEX IF NOT EXISTS by_request ON journal(id,seq)")
             self.maintain(db)
-            for row in db.execute("SELECT * FROM deliveries WHERE status='pending'"):
-                self.message(row)
             self.audit(db, None, "system", "started")
 
+    def _prepare_dispatch(self, ident, sequence):
+        # Require acknowledgement of the exact committed sending event, not just a
+        # single batch. Concurrent submissions can append later events; they must not
+        # indefinitely move this approval's target. Bound both lock wait and drain.
+        deadline = time.monotonic() + AUDIT_APPROVAL_SECONDS
+        if not self.forward.acquire(timeout=AUDIT_APPROVAL_SECONDS):
+            return False
+        try:
+            for attempt in range(AUDIT_APPROVAL_BATCHES + 1):
+                if time.monotonic() >= deadline:
+                    return False
+                with self.transaction() as db:
+                    if self.maintain(db) or not self.storage_available(db):
+                        return False
+                    cursor = db.execute("SELECT cursor FROM audit_sink").fetchone()[0]
+                if time.monotonic() >= deadline:
+                    return False
+                if cursor >= sequence:
+                    return True
+                if attempt == AUDIT_APPROVAL_BATCHES:
+                    return False
+                if not self.sink.flush(deadline=deadline):
+                    return False
+                self.last_ack = time.monotonic()
+        except AuditSinkError:
+            return False
+        finally:
+            self.forward.release()
+        return False
+
     def _deliver(self, ident, text):
-        # Require acknowledgment through this reservation, even during concurrent submissions.
-        with self.forward:
-            with self.transaction() as db:
-                seq = db.execute("SELECT max(seq) FROM journal WHERE id=?", (ident,)).fetchone()[0]
-            try:
-                if self.sink.flush():
-                    self.last_ack = time.monotonic()
-            except AuditSinkError:
-                return "audit_held"
-            with self.transaction() as db:
-                if (
-                    self.maintain(db)
-                    or db.execute("SELECT cursor FROM audit_sink").fetchone()[0] < seq
-                ):
-                    return "audit_held"
         return super()._deliver(f"{self.tenant}:{ident}", text)
 
     def sweep(self):
@@ -92,12 +109,14 @@ class EnterpriseOutbox(outbox.Outbox):
             paused = self.maintain(db)
             counts = dict(db.execute("SELECT status,count(*) FROM deliveries GROUP BY status"))
             used = self.used(db)
+            storage_available = self.storage_available(db)
         return dict(
             paused=paused,
             counts=counts,
             used=used,
             limit=self.limit,
             audit_pending=self.sink.pending(),
+            storage_available=storage_available,
         )
 
 
@@ -152,12 +171,13 @@ def load():
         or (set(dest) == {"kind", "recipient", "sender"} and dest["kind"] == "email")
     ):
         raise ValueError("Invalid enterprise destination")
-    key, provider, audit = (read(n) for n in ("storage.key", "provider.token", "audit.token"))
-    if len({key, provider, audit}) != 3 or min(len(provider), len(audit)) < 16:
+    key = outbox.read_storage_key(secrets / "storage.key", service_owned=True)
+    provider, audit = (read(n) for n in ("provider.token", "audit.token"))
+    if len({key, provider.encode(), audit.encode()}) != 3 or min(len(provider), len(audit)) < 16:
         raise ValueError("Use separate service credentials")
     dest["token"] = provider
     config["accounts"] = {}
-    return EnterpriseOutbox(state, config, key.encode(), audit), identity, origin
+    return EnterpriseOutbox(state, config, key, audit), identity, origin
 
 
 def failure(code):
@@ -199,11 +219,24 @@ def create_app():
     @app.middleware("http")
     async def protect(request: Request, call_next):
         h = request.headers
+        allowed_query_keys = (
+            READ_QUERIES.get(request.url.path, set()) if request.method == "GET" else set()
+        )
+        raw_query = request.scope["query_string"]
+        if raw_query:
+            if not allowed_query_keys or len(raw_query) > 2048:
+                return failure(403)
+            query_keys = [key for key, _ in request.query_params.multi_items()]
+            if (
+                not query_keys
+                or len(query_keys) != len(set(query_keys))
+                or not set(query_keys) <= allowed_query_keys
+            ):
+                return failure(403)
         if (
             request.scope["scheme"] != "https"
             or h.getlist("host") != [origin[8:]]
             or h.getlist("origin") not in ([], [origin])
-            or request.url.query
         ):
             return failure(403)
         if request.method == "POST":
@@ -249,23 +282,30 @@ def create_app():
     def health():
         return {"alive": True}
 
-    @app.get("/readyz")
-    def ready():
+    def audit_ready(metrics=None):
         try:
-            if (
+            metrics = service.metrics() if metrics is None else metrics
+            return bool(
                 app.state.ok
                 and service.last_ack is not None
                 and time.monotonic() - service.last_ack < 60
-                and service.sink.pending() < 100
-            ):
-                return {"ready": True}
-        except AuditSinkError:
-            pass
-        return failure(503)
+                and metrics["audit_pending"] < 100
+                and metrics["storage_available"]
+            )
+        except (AuditSinkError, sqlite3.Error, outbox.HTTPException):
+            return False
+
+    @app.get("/readyz")
+    def ready():
+        return {"ready": True} if audit_ready() else failure(503)
 
     @app.get("/outbox/ops")
     def ops(operator=Depends(outbox.operator)):
-        return {**service.metrics(), "last_sweep_ok": app.state.ok}
+        try:
+            metrics = service.metrics()
+        except (AuditSinkError, sqlite3.Error, outbox.HTTPException):
+            return failure(503)
+        return {**metrics, "last_sweep_ok": app.state.ok, "audit_ready": audit_ready(metrics)}
 
     @app.get("/")
     def console():

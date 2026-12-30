@@ -103,15 +103,19 @@ def restore(archive, tenant, key_path, folder):
                 raise ValueError("Invalid backup database")
             db.execute("INSERT OR REPLACE INTO settings(name,value) VALUES('paused','1')")
             for ident, status in db.execute(
-                "SELECT id,status FROM deliveries WHERE status IN ('pending','sending')"
+                "SELECT id,status FROM deliveries WHERE status IN ('pending','unreadable','sending')"
             ).fetchall():
-                state = "expired" if status == "pending" else "unknown"
+                state = "unknown" if status == "sending" else "expired"
                 db.execute("UPDATE deliveries SET status=? WHERE id=?", (state, ident))
                 db.execute(
                     "INSERT INTO journal(at,id,actor,state) VALUES(strftime('%s','now'),?,'system',?)",
                     (ident, state),
                 )
             db.execute("UPDATE deliveries SET payload=NULL")
+            # An explicitly restored, paused queue contains no encrypted requests.
+            # Bind the operator-provisioned storage key on startup, even if the old
+            # key is unavailable. Normal startup never resets this fingerprint.
+            db.execute("DELETE FROM settings WHERE name='storage_fingerprint'")
             db.execute("DROP TABLE IF EXISTS audit_sink")
             db.execute("PRAGMA secure_delete=ON")
         with closing(sqlite3.connect(target)) as db:

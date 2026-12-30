@@ -124,7 +124,7 @@ def test_send(deployment, monkeypatch, ack):
     assert client.post(action, headers=op).json()["status"] == ("accepted" if ack else "audit_held")
     assert client.post(action, headers=op).status_code == 409
     assert sends == (["team:" + ident] if ack else [])
-    assert client.get("/outbox/ops", headers=op).json()["used"] == 1
+    assert client.get("/outbox/ops", headers=op).json()["used"] == (1 if ack else 0)
     assert client.post("/outbox/control/pause", headers=op).json()["paused"]
     assert create_app().state.outbox.overview()["paused"]
 
