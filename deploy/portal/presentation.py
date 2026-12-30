@@ -11,6 +11,22 @@ def fragment(name):
     return Path(__file__).with_name(name + ".html").read_text()
 
 
+def release_source_label(release):
+    source = release.get("source", {})
+    commit = source.get("commit")
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        return '<p id="source-revision">Source revision unavailable (source-only build).</p>'
+    url = f"https://github.com/RajvardhanPatil07/AgentShield/commit/{commit}"
+    if source.get("dirty") is False:
+        state = "Clean checkout."
+    else:
+        state = "Local changes present; this build may differ from the commit."
+    return (
+        f'<p id="source-revision">Source commit <a href="{url}" title="{commit}">'
+        f"{commit[:12]}</a>. {state}</p>"
+    )
+
+
 def downloads(html, release, dist):
     start = html.index("<h1>Downloads</h1>") + len("<h1>Downloads</h1>")
     end = html.index("</section>", html.index("Investigation evidence", start))
@@ -35,6 +51,7 @@ def downloads(html, release, dist):
         html[:start]
         + f"""
     <p>Portal build v{release["version"]} · {release["date"]} · Experimental software · <a href="/changelog">Release notes</a></p>
+    {release_source_label(release)}
     <p class="choice"><a href="#downloads/lab-downloads">Offline Lab ↓</a>　<a href="#downloads/dashboard">Python dashboard ↓</a></p>
     <section class="products">{offline}
     <article id="dashboard"><h2>Developer Dashboard</h2>
@@ -104,10 +121,10 @@ def landing(html, release, dist):
         html[:start]
         + """
     <h1><span>Your agents.</span> <span class="parcel" aria-hidden="true"><span class="atlas art-mail"></span><span class="atlas art-plane"></span><span class="atlas art-file"></span></span> <em>Your rules.</em></h1>
-    <p>AgentShield checks what your AI agents read and where they send data. It blocks unauthorized tool calls before they run.</p>
+    <p>AgentShield checks what your AI agents read and where they send data. It blocks unauthorized calls before registered tools run.</p>
     <div class="entry"><a class="cta btn primary large" href="/try"><i data-icon="play"></i>Try interactive demo</a>
     <a class="inbox-link btn large" href="#downloads"><i data-icon="download"></i>Download AgentShield</a></div>
-    <small>No account needed for the demo<span class="separator" aria-hidden="true">　·　</span><a href="https://github.com/RajvardhanPatil07/AgentShield">View on GitHub ↗</a></small>
+    <small>Recorded demo · No account needed<span class="separator" aria-hidden="true">　·　</span><a href="https://github.com/RajvardhanPatil07/AgentShield">View on GitHub ↗</a></small>
     </div>"""
         + html[end:]
     )
@@ -121,7 +138,12 @@ def landing(html, release, dist):
     models = html.index('<tbody id="models">', end)
     rows = html[models : html.index("</tbody>", models) + len("</tbody>")]
     comparison = fragment("comparison").replace("<!-- recorded plans -->", rows)
-    html = html[:start] + fragment("overview") + comparison + html[html.index('<div id="library">', end):]
+    html = (
+        html[:start]
+        + fragment("overview")
+        + comparison
+        + html[html.index('<div id="library">', end) :]
+    )
     html = html.replace('<div id="library"></div>', fragment("learn"))
     html = html.replace(
         '<section id="investigate"',

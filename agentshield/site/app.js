@@ -29,7 +29,7 @@ function renderDemo() {
     : end.verdict === "BLOCK"
       ? "Stopped before sending"
       : "No email sent";
-  const comparison = other.effects.length ? "Email sent" : "No email sent";
+  const comparison = other.effects.length ? "Sent in simulation" : "No simulated send";
   $("#full").href =
     "#investigate/" +
     demoCase +
@@ -166,7 +166,7 @@ function route() {
   ) {
     document
       .querySelector(page === "demo" ? ".tour-rail" : "#" + page)
-      .scrollIntoView({ behavior: paused || page === "send-demo" ? "instant" : "smooth" });
+      .scrollIntoView({ behavior: paused || ["demo", "send-demo"].includes(page) ? "instant" : "smooth" });
   } else
     window.scrollTo({
       top: target === "library" ? history.state?.libraryY || 0 : 0,
@@ -235,7 +235,10 @@ function initTour() {
   const rail = $(".tour-rail");
   const tour = createDesktop();
   document.addEventListener("click", (event) => {
-    if (event.target.closest('a[href="#demo"]')) tour.reset();
+    if (event.target.closest('a[href="#demo"], a[href="#home"]')) tour.reset();
+  });
+  window.addEventListener("hashchange", () => {
+    if (["", "#home", "#demo"].includes(location.hash)) tour.reset();
   });
   const pin = $(".tour-pin");
 
@@ -312,6 +315,7 @@ function initTour() {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   document.addEventListener("motionchange", schedule);
+  document.addEventListener("tourresume", schedule);
   window.addEventListener("hashchange", schedule);
   document.fonts.ready.then(schedule);
   const reveal = new IntersectionObserver(
@@ -360,17 +364,43 @@ function createDesktop() {
   let active = 0,
     scrollStep = 0,
     evaluation;
+  // A deliberate window selection owns the tour until a new scrolling gesture.
+  // Smooth hash navigation, browser focus scrolling and layout shifts must not
+  // replace the window a visitor just chose.
+  let manualWindow = false;
+  function choose(index) {
+    manualWindow = true;
+    show(index);
+  }
+  function resumeScroll() {
+    if (!manualWindow) return;
+    manualWindow = false;
+    scene = -1;
+    scrollStep = -1;
+    document.dispatchEvent(new Event("tourresume"));
+  }
+  window.addEventListener("wheel", resumeScroll, { passive: true });
+  window.addEventListener("touchmove", resumeScroll, { passive: true });
+  window.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || (event.target instanceof Element && event.target.closest("input, textarea, select, button, summary, [contenteditable]"))) return;
+    if (["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", " "].includes(event.key))
+      resumeScroll();
+  });
+  window.addEventListener("pointerdown", (event) => {
+    // Native scrollbar dragging is an explicit user navigation gesture too.
+    if (event.clientX >= document.documentElement.clientWidth) resumeScroll();
+  }, { passive: true });
   const buttons = apps.map(([name, symbol], index) => {
     const button = document.createElement("button");
     button.setAttribute("aria-label", name);
     button.setAttribute("aria-pressed", index === 0);
     button.innerHTML = `<img src="/mac-${symbol}.png" width="48" height="48" loading="lazy" alt="" draggable="false">`;
-    button.onclick = () => show(index);
+    button.onclick = () => choose(index);
     dock.append(button);
     return button;
   });
   function back() {
-    show(0);
+    choose(0);
     buttons[0].focus({ preventScroll: true });
   }
   $("#demo").addEventListener("keydown", (event) => {
@@ -427,8 +457,10 @@ function createDesktop() {
     const demo = $("#demo");
     demo.classList.add("scrubbing");
     demo.addEventListener("click", (event) => {
-      if (event.target.closest("#replay, #switch, [data-case]"))
+      if (event.target.closest("#replay, #switch, [data-case]")) {
+        manualWindow = true;
         demo.classList.remove("scrubbing");
+      }
     });
   }
   function tabs(index) {
@@ -440,7 +472,7 @@ function createDesktop() {
       tab.textContent = title;
       tab.setAttribute("aria-pressed",i === index);
       tab.onclick = () => {
-        show(i);
+        choose(i);
         (i ? panel.querySelector('[aria-pressed="true"]') : $("#pick")).focus({preventScroll:true});
       };
       strip.append(tab);
@@ -489,6 +521,7 @@ function createDesktop() {
   }
   return {
     scrub(position) {
+      if (manualWindow) return;
       const next = Math.min(scenes.length - 1, Math.floor(position * scenes.length));
       if (next === scene) return;
       // Leave keyboard users in control of the focused window.
@@ -498,10 +531,13 @@ function createDesktop() {
       show(scenes[scene]);
     },
     reset() {
+      manualWindow = false;
+      scrollStep = 0;
       scene = 0;
       show(0);
     },
     scroll(position, above) {
+      if (manualWindow) return;
       const next = Math.min(
         apps.length - 1,
         Math.floor(position * apps.length),

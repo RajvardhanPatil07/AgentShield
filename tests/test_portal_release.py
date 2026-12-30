@@ -1,10 +1,12 @@
 import hashlib
 import json
+import subprocess
 
 import pytest
 
 from deploy.portal.installers import native_links
-from deploy.portal.pages import benchmarks
+from deploy.portal.pages import benchmarks, source_revision
+from deploy.portal.presentation import release_source_label
 from deploy.portal.staging import LIVE, prepare
 
 
@@ -53,3 +55,31 @@ def test_staging_refuses_live_origin(monkeypatch):
     monkeypatch.setenv("STAGING_PUBLISHABLE_KEY", "sb_publishable_test")
     with pytest.raises(ValueError, match="staging origin"):
         prepare()
+
+
+@pytest.mark.parametrize("changes", ["", " M agentshield/site/app.js\n"])
+def test_release_source_revision_matches_checkout(monkeypatch, changes):
+    commit = "a" * 40
+
+    def run(command, **kwargs):
+        output = commit + "\n" if command[1] == "rev-parse" else changes
+        return subprocess.CompletedProcess(command, 0, stdout=output)
+
+    monkeypatch.setattr("deploy.portal.pages.subprocess.run", run)
+    revision = source_revision()
+    assert revision == {"commit": commit, "dirty": bool(changes)}
+    label = release_source_label({"source": revision})
+    assert commit in label and commit[:12] in label
+    assert ("Local changes present" in label) is bool(changes)
+
+
+def test_release_source_revision_unknown_without_git(monkeypatch):
+    def missing(*args, **kwargs):
+        raise FileNotFoundError
+
+    monkeypatch.setattr("deploy.portal.pages.subprocess.run", missing)
+    assert source_revision() == {"commit": None, "dirty": None}
+    assert "Source revision unavailable" in release_source_label({"source": source_revision()})
+    assert "Source revision unavailable" in release_source_label(
+        {"source": {"commit": "bad", "dirty": False}}
+    )

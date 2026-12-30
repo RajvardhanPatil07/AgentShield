@@ -14,6 +14,8 @@
     return response.json();
   }
   const pages = {
+    "Interactive demo": "/try",
+    "Homepage demo tour": "/#demo",
     Documentation: "/docs",
     "Install and pair": "/getting-started",
     "Device dashboard": "/account",
@@ -77,7 +79,7 @@
       hits.append(item);
     }
     if (!hits.childElementCount)
-      hits.append(make("p", "No results. Try a device name or case ID."));
+      hits.append(make("p", "No results. Try a page name, device name or case ID."));
   }
   function open() {
     if (document.querySelector("dialog[open]")) return;

@@ -87,7 +87,7 @@ def download_panel(downloads):
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="{logo}"/></svg>
               {system}
             </h3>
-            <a class="lab-file" href="{href}" download aria-label="Download {data['architecture']} · ZIP · {data['bytes'] / 1_000_000:.1f} MB for {system}" aria-describedby="build-{system}">
+            <a class="lab-file" href="{href}" download aria-label="Download {data["architecture"]} · ZIP · {data["bytes"] / 1_000_000:.1f} MB for {system}" aria-describedby="build-{system}">
               <strong>Download</strong>
               <span id="build-{system}">{data["architecture"]} · ZIP · {data["bytes"] / 1_000_000:.1f} MB</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -101,6 +101,6 @@ def download_panel(downloads):
         <article id="lab-downloads">
           <h2>Offline Lab</h2>
           <p>Run simulations and export signed traces. No Python, account or model key required.</p>
-          <p class="warning">Unsigned previews · Check your processor before downloading.</p><section class="lab-options" aria-label="Choose your computer">{"".join(options)}</section>
-          <p>Keep the terminal open while you use the lab in your browser. Local simulations only.</p>
+          <p class="warning">Unsigned previews, not production installers · Check your processor before downloading.</p><section class="lab-options" aria-label="Choose your computer">{"".join(options)}</section>
+          <p>Keep the terminal open while you use the lab in your browser. Local simulations only. If your OS blocks the unsigned preview, keep its protections enabled and <a href="/try">use the browser demo</a>.</p>
         </article>"""

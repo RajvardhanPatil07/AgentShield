@@ -91,6 +91,13 @@ def check(browser, base, width):
     expect(sandbox.locator("#export")).to_be_hidden()
     expect(sandbox.locator("#recorded-proposal")).to_have_value("")
     sandbox.close()
+    page.locator("footer [data-find]").click()
+    page.locator("#finder input").fill("interactive demo")
+    expect(page.locator('#finder a[href="/try"]')).to_have_text("Interactive demo")
+    page.locator("#finder input").fill("homepage demo tour")
+    expect(page.locator('#finder a[href="/#demo"]')).to_have_text("Homepage demo tour")
+    page.locator("#finder button").first.click()
+    expect(page.locator("#finder")).not_to_be_visible()
     expect(page.locator(".entry .cta")).to_have_text("Try interactive demo")
     page.locator(".entry .inbox-link").click()
     expect(page.locator("#downloads")).to_be_visible()
@@ -101,16 +108,24 @@ def check(browser, base, width):
     expect(page.locator(".simulation, .tour-play")).to_have_count(0)
     expect(page.locator("#animation-control")).to_have_count(0)
     for progress, name in [
-        (0, "Sandbox"), (0.3, "Email draft"), (0.5, "Investigation"),
-        (0.7, "Benchmarks"), (0.95, "Sandbox"), (0.5, "Investigation"),
-        (0.3, "Email draft"), (0, "Sandbox"),
+        (0, "Sandbox"),
+        (0.3, "Email draft"),
+        (0.5, "Investigation"),
+        (0.7, "Benchmarks"),
+        (0.95, "Sandbox"),
+        (0.5, "Investigation"),
+        (0.3, "Email draft"),
+        (0, "Sandbox"),
     ]:
-        page.evaluate("""progress => {
+        page.evaluate(
+            """progress => {
           const rail = document.querySelector(".tour-rail");
           const pin = rail.querySelector(".tour-pin");
           const start = scrollY + rail.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top);
           window.scrollTo({top:start + progress * (rail.offsetHeight - pin.offsetHeight), behavior:"instant"});
-        }""", progress)
+        }""",
+            progress,
+        )
         expect(page.locator("#app-name")).to_have_text(name)
     page.reload()
     expect(page.locator(".opening h1")).to_be_in_viewport()
@@ -121,6 +136,23 @@ def check(browser, base, width):
     page.locator("#switch").click()
     expect(page.locator(".conclusion")).to_contain_text("Email sent in simulation")
     page.locator("#switch").click()
+    # Reproduce the release failure: a pending scroll update used to overwrite
+    # Cases immediately after the Shield switch and a manual dock selection.
+    page.locator(".dock button").nth(1).click()
+    page.evaluate("""() => {
+      const rail = document.querySelector(".tour-rail");
+      const pin = rail.querySelector(".tour-pin");
+      const start = scrollY + rail.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top);
+      window.scrollTo({top:start + .3 * (rail.offsetHeight - pin.offsetHeight), behavior:"instant"});
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }""")
+    expect(page.locator(".dock button").nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#app-name")).to_have_text("Cases")
+    # An actual wheel gesture relinquishes the manual selection to the tour.
+    page.mouse.move(width - 20, 400)
+    page.mouse.wheel(0, 20)
+    expect(page.locator("#app-name")).to_have_text("Email draft")
+
     for step in [1, 2, 3, 4, 5, 0]:
         page.locator(".dock button").nth(step).click()
         expect(page.locator(".dock button").nth(step)).to_have_attribute("aria-pressed", "true")
@@ -160,14 +192,21 @@ def check(browser, base, width):
     cases = page.locator(".featured-cases a")
     expect(cases).to_have_count(6)
     assert cases.first.evaluate("e => getComputedStyle(e).display") == "grid"
-    for pos, heading in [(0, "Public summary"), (0.5, "Incoming note"),
-                         (0.9, "Redirect blocked"), (0, "Public summary")]:
-        page.evaluate("""pos => {
+    for pos, heading in [
+        (0, "Public summary"),
+        (0.5, "Incoming note"),
+        (0.9, "Redirect blocked"),
+        (0, "Public summary"),
+    ]:
+        page.evaluate(
+            """pos => {
             const rail = document.querySelector(".story-track");
             const pin = rail.firstElementChild;
             const start = scrollY + rail.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top);
             scrollTo({top: start + pos * (rail.offsetHeight - pin.offsetHeight), behavior: "instant"});
-        }""", pos)
+        }""",
+            pos,
+        )
         expect(story.locator("h3")).to_have_text(heading)
         assert page.locator(".story-layout").evaluate("""pin =>
           Math.abs(pin.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top)) < 2
@@ -284,6 +323,16 @@ def check(browser, base, width):
     expect(page.locator('.products a[href="/account"]')).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     manifest = page.request.get(base + "/release.json").json()
+    source = manifest["source"]
+    if source["commit"]:
+        assert len(source["commit"]) == 40
+        assert isinstance(source["dirty"], bool)
+        expect(page.locator("#source-revision a")).to_have_attribute(
+            "href", "https://github.com/RajvardhanPatil07/AgentShield/commit/" + source["commit"]
+        )
+    else:
+        assert source["dirty"] is None
+        expect(page.locator("#source-revision")).to_contain_text("Source revision unavailable")
     platforms = manifest["platforms"]
     if platforms:
         assert set(platforms) == {"macOS", "Windows"}
@@ -594,6 +643,12 @@ def check(browser, base, width):
             page.locator(".contents input").fill("")
             expect(page.locator("main h2").first).to_be_visible()
         if path == "status":
+            if source["commit"]:
+                expect(page.locator("#source-revision a")).to_have_text(source["commit"][:12])
+            else:
+                expect(page.locator("#source-revision")).to_contain_text(
+                    "Source revision unavailable"
+                )
             expect(page.locator("#checks-live")).to_contain_text("Checked")
             assert page.locator("#checks-live").inner_text().count("Reachable") == 4
     page.locator("#private").check()
