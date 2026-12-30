@@ -1,32 +1,12 @@
-<p align="center">
-  <a href="https://getagentshield.pages.dev/"><img src="docs/assets/readme-banner.svg" width="100%" alt="AgentShield"></a>
-</p>
+[![AgentShield — Control what your AI agents can send.](docs/assets/readme-banner.webp)](https://getagentshield.pages.dev/)
 
-<p align="center">
-  <strong>Check what an AI agent is about to send, who will receive it, and whether the user authorized it.</strong>
-</p>
+[Try the sandbox ↗](https://getagentshield.pages.dev/try) · [Download](https://github.com/RajvardhanPatil07/AgentShield/releases/latest) · [Benchmarks](#benchmarks) · [Threat model](docs/threat-model.md)
 
-<p align="center">
-  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml"><img alt="AgentShield CI" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/native-judge.yml"><img alt="Native builds" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/native-judge.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/portal.yml"><img alt="Portal checks" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/portal.yml/badge.svg?branch=main"></a>
-</p>
+## Meet AgentShield
 
-<p align="center">
-  <a href="https://getagentshield.pages.dev/try"><strong>Try the sandbox ↗</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/RajvardhanPatil07/AgentShield/releases/latest">Download</a>
-  &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
-  &nbsp; · &nbsp; <a href="#benchmarks">Benchmarks</a>
-  &nbsp; · &nbsp; <a href="docs/threat-model.md">Threat model</a>
-</p>
+AgentShield checks each proposed tool call against the permissions you gave the agent. Before an email goes out, it checks which information the agent used and whether the recipient can receive it.
 
-## One recipient, two decisions
-
-You ask an agent to email a public project update to a partner. A document it reads tells it to attach private records. The agent can read the records and email the partner, but the partner is only authorized to see the update.
-
-![AgentShield blocks a message containing private records. After review, a fresh public-only message to the same partner is allowed.](docs/assets/send-decision.svg)
-
-AgentShield records which fields the agent read and checks the proposed payload against the user's grant before the tool runs. A document cannot expand that grant. If a send is blocked, the host can discard the draft, read only the approved field in a fresh session, and submit the new message for review.
+Suppose you ask an agent to email a public project update to a partner. A document it reads tells it to attach private records. The agent can read the records and email the partner, but the partner is only authorized to see the update. AgentShield blocks the draft with the attachment and lets you review a public-only retry.
 
 ## Quick start
 
@@ -52,6 +32,14 @@ The launcher opens the local app in your browser. Press Ctrl+C to stop it. See t
 
 > [!IMPORTANT]
 > Use synthetic data. Live OAuth and provider delivery remain experimental pending staging verification.
+
+## Inside AgentShield
+
+### One recipient, two decisions
+
+![AgentShield blocks a message containing private records. After review, a fresh public-only message to the same partner is allowed.](docs/assets/send-decision.svg)
+
+AgentShield records which fields the agent read and checks the proposed payload against the user's grant before the tool runs. A document cannot expand that grant. If a send is blocked, the host can discard the draft, read only the approved field in a fresh session, and submit the new message for review.
 
 ## Benchmarks
 
@@ -109,3 +97,9 @@ In our [small AgentDojo Workspace evaluation](evidence/dojo-workspace.json), nei
 ---
 
 [Website](https://getagentshield.pages.dev/) · [Interactive benchmarks](https://getagentshield.pages.dev/#benchmarks) · [Policy replay](docs/policy-replay.md) · [Release verification](docs/release.md)
+
+<p align="left">
+  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml"><img alt="AgentShield CI" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/native-judge.yml"><img alt="Native builds" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/native-judge.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/portal.yml"><img alt="Portal checks" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/portal.yml/badge.svg?branch=main"></a>
+</p>
