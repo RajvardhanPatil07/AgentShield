@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -228,6 +229,7 @@ def sbom_document(archive, wheels, environment):
         "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
+        "serialNumber": uuid.uuid4().urn,
         "version": 1,
         "metadata": {
             "component": {
@@ -266,6 +268,7 @@ def verify_sbom(archive, path, system):
     if (
         document.get("bomFormat") != "CycloneDX"
         or document.get("specVersion") != "1.6"
+        or not document.get("serialNumber")
         or document.get("version") != 1
     ):
         raise RuntimeError(f"Unexpected SBOM format in {path.name}")

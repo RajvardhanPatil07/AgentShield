@@ -83,3 +83,22 @@ def test_pip_inspection_forces_utf8_even_when_isolated(monkeypatch):
 
     monkeypatch.setattr(integrity.subprocess, "run", inspect)
     integrity.pip("python", "inspect", "--local", capture_output=True, encoding="utf-8")
+
+
+def test_attestation_requires_a_unique_cyclonedx_serial(tmp_path):
+    from uuid import UUID
+
+    archive = tmp_path / "AgentShield.zip"
+    archive.write_bytes(b"release")
+    path = tmp_path / "inventory.cdx.json"
+    serials = set()
+    for _ in range(2):
+        write_sbom(archive, path, {WHEEL.name: WHEEL}, SYSTEM)
+        document = json.loads(path.read_text())
+        serial = document.pop("serialNumber")
+        assert UUID(serial).urn == serial
+        serials.add(serial)
+    assert len(serials) == 2
+    path.write_text(json.dumps(document))
+    with pytest.raises(RuntimeError, match="Unexpected SBOM format"):
+        verify_sbom(archive, path, "Linux")
