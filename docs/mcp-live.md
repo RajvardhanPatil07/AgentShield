@@ -99,6 +99,9 @@ Run `python -m agentshield.doctor --integration mcp` from the installed Python
 environment to validate the local stdio handshake, fixture reads and a pending
 review in a disposable database. It never calls a model or a delivery provider.
 The same command supports `openai`, `anthropic`, `gemini`, and `langgraph`.
+The LangGraph diagnostic disables inherited LangSmith tracing for its synthetic
+run, even if tracing is enabled in the caller. The caller’s configuration is
+restored afterward; normal live integrations are unaffected.
 
 The live client permits 45 seconds for the initial MCP handshake (including
 cold imports) and 15 seconds for each individual tool request. If a tool

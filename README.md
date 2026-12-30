@@ -25,9 +25,12 @@ For live inference, install the package with `python -m pip install -e .`, start
 ## Developer dashboard: review and policy rehearsal
 
 The Python dashboard's **Samples** inbox shows the full pending count and
-supports status/agent search, pagination and receipt recovery when a submission
-response is lost. Local decisions remain authoritative if optional Hybrid
-monitoring is disconnected.
+supports status/agent search, stable newest-first cursor pagination and receipt
+recovery when a submission response is lost. Older pages stay anchored while
+new requests arrive; choose **Latest** to include new arrivals. Pending totals
+remain live. Legacy proposal reservations without a receipt mapping return an
+explicit recovery response: inspect the inbox rather than resubmitting. Local
+decisions remain authoritative if optional Hybrid monitoring is disconnected.
 
 Use **Overview → Policy Diff & Replay Lab** to compare two sets of scoped
 permissions against the same 68 synthetic workflows. Inspect both actual

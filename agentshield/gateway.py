@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing, contextmanager
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -20,6 +21,10 @@ Handler = Callable[[Call], object]
 
 class Conflict(Exception):
     """Decision was already consumed or is no longer eligible."""
+
+
+class UnmappedProposal(Conflict):
+    """A legacy proposal reservation exists, but no receipt was linked to it."""
 
 
 def assess(
@@ -260,13 +265,28 @@ class Gateway:
             )
             return [self._record(row) for row in rows]
 
-    def inbox_page(self, *, limit: int = 25, offset: int = 0, status: str = "all", q: str = ""):
+    def inbox_page(
+        self,
+        *,
+        limit: int = 25,
+        offset: int = 0,
+        status: str = "all",
+        q: str = "",
+        pagination: str = "offset",
+        cursor: str | None = None,
+    ):
         """Return a consistent filtered page and a queue-wide pending count.
 
         Search only metadata, never message text or raw source content.
         """
         if type(limit) is not int or not 1 <= limit <= 100 or type(offset) is not int or offset < 0:
             raise ValueError("Invalid inbox page")
+        if pagination not in {"offset", "cursor"} or (
+            cursor is not None and pagination != "cursor"
+        ):
+            raise ValueError("Invalid pagination mode")
+        if pagination == "cursor" and offset:
+            raise ValueError("Use the next or previous cursor instead of an offset")
         if status not in {
             "all",
             "pending",
@@ -306,6 +326,8 @@ class Gateway:
             pending = db.execute("SELECT count(*) FROM requests WHERE status='pending'").fetchone()[
                 0
             ]
+            if pagination == "cursor":
+                return self._cursor_page(db, clauses, args, pending, limit, status, q, cursor)
             total = db.execute("SELECT count(*) FROM requests" + where, args).fetchone()[0]
             offset = min(offset, ((total - 1) // limit) * limit) if total else 0
             rows = db.execute(
@@ -322,6 +344,95 @@ class Gateway:
                 "offset": offset,
             }
 
+    def _cursor_page(self, db, clauses, args, pending, limit, status, q, cursor):
+        """An anchored, immutable insertion order for safe navigation during arrivals.
+
+        The high-water row ID excludes arrivals from an older page until the
+        operator refreshes the latest page. Status filters remain live; they
+        can remove a row without moving any other row ahead of the boundary.
+        """
+        newest = db.execute("SELECT coalesce(max(rowid),0) FROM requests").fetchone()[0]
+        anchor = newest
+        direction, boundary = "at", newest
+        fingerprint = sha256(json.dumps([status, q.strip().lower(), limit]).encode()).hexdigest()[
+            :12
+        ]
+        if cursor is not None:
+            try:
+                version, raw_anchor, direction, raw_boundary, supplied = cursor.split(".")
+                anchor, boundary = int(raw_anchor), int(raw_boundary)
+                if (
+                    version != "1"
+                    or supplied != fingerprint
+                    or direction not in ("at", "older", "newer")
+                    or not 0 <= boundary <= anchor <= newest
+                    or anchor > 2**63 - 1
+                ):
+                    raise ValueError
+            except (ValueError, OverflowError):
+                raise ValueError("Invalid inbox cursor. Return to latest requests.") from None
+
+        def token(kind, key):
+            return f"1.{anchor}.{kind}.{key}.{fingerprint}"
+
+        def condition(extra):
+            return " WHERE " + " AND ".join([*clauses, extra])
+
+        pinned = condition("rowid<=?")
+        pinned_args = (*args, anchor)
+        total = db.execute("SELECT count(*) FROM requests" + pinned, pinned_args).fetchone()[0]
+        new_count = db.execute(
+            "SELECT count(*) FROM requests" + condition("rowid>?"), (*args, anchor)
+        ).fetchone()[0]
+        comparison = {"at": "<=", "older": "<", "newer": ">"}[direction]
+        ascending = direction == "newer"
+
+        def fetch(extra, values, asc=False):
+            rows = list(
+                db.execute(
+                    "SELECT requests.*,rowid AS queue_rowid FROM requests"
+                    + pinned
+                    + extra
+                    + " ORDER BY rowid "
+                    + ("ASC" if asc else "DESC")
+                    + " LIMIT ?",
+                    (*pinned_args, *values, limit),
+                )
+            )
+            return list(reversed(rows)) if asc else rows
+
+        rows = fetch(f" AND rowid{comparison}?", (boundary,), ascending)
+        # A filtered page may disappear when all its rows change status.
+        # Return the nearest end of the pinned set, never an unusable page.
+        if not rows and total:
+            rows = fetch("", (), asc=not ascending)
+        if rows:
+            first, last = rows[0]["queue_rowid"], rows[-1]["queue_rowid"]
+            offset = db.execute(
+                "SELECT count(*) FROM requests" + pinned + " AND rowid>?",
+                (*pinned_args, first),
+            ).fetchone()[0]
+            previous = token("newer", first) if offset else None
+            following = token("older", last) if offset + len(rows) < total else None
+        else:
+            first, offset, previous, following = anchor, 0, None, None
+        records = []
+        for row in rows:
+            record = dict(row)
+            del record["queue_rowid"]
+            records.append(self._record(record))
+        return {
+            "records": records,
+            "pending_count": pending,
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "cursor": token("at", first),
+            "previous_cursor": previous,
+            "next_cursor": following,
+            "new_count": new_count,
+        }
+
     def proposal_receipt(self, agent: str, proposal_id: UUID) -> dict:
         """Look up the original reservation without resubmission or execution."""
         with self._db() as db:
@@ -331,6 +442,14 @@ class Gateway:
                 (agent, proposal_id.hex),
             ).fetchone()
             if not row:
+                if db.execute(
+                    "SELECT 1 FROM proposal_ids WHERE agent=? AND proposal=?",
+                    (agent, proposal_id.hex),
+                ).fetchone():
+                    raise UnmappedProposal(
+                        "This proposal was reserved before receipt recovery was available. "
+                        "Check the inbox for its outcome; do not resubmit this action."
+                    )
                 raise KeyError(proposal_id)
             return self._record(row)
 

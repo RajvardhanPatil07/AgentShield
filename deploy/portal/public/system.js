@@ -296,16 +296,16 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let lastStep = 0;
   let frame = 0;
+  let manualStory = false;
   function syncStory() {
     frame = 0;
-    if (reduced.matches || !track.offsetHeight) return;
+    if (manualStory || reduced.matches || !track.offsetHeight) return;
     const bounds = track.getBoundingClientRect();
     const travel = track.offsetHeight - layout.offsetHeight;
     if (travel <= 0) return;
     const top = parseFloat(getComputedStyle(layout).top);
     const progress = Math.max(0, Math.min(1, (top - bounds.top) / travel));
     const step = Math.min(steps.length - 1, Math.floor(progress * steps.length));
-    // Keep a manual selection until the next scroll boundary.
     if (lastStep !== step) {
       lastStep = step;
       if (current !== step) select(step);
@@ -317,9 +317,28 @@
   window.addEventListener("scroll", scheduleStory, { passive: true });
   window.addEventListener("resize", scheduleStory);
   new ResizeObserver(scheduleStory).observe(track);
+  // A click or keyboard activation can change the mobile panel height and
+  // cause focus scrolling. Neither should replace the visitor's choice.
+  function chooseStory(index) {
+    manualStory = true;
+    select(index);
+  }
+  function resumeStory() {
+    if (!manualStory) return;
+    manualStory = false;
+    lastStep = -1;
+    scheduleStory();
+  }
+  window.addEventListener("wheel", resumeStory, { passive: true });
+  window.addEventListener("touchmove", resumeStory, { passive: true });
+  window.addEventListener("hashchange", resumeStory);
+  window.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || (event.target instanceof Element && event.target.closest("input, textarea, select, button, summary, [contenteditable]"))) return;
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) resumeStory();
+  });
   select(0);
-  steps.forEach((step, i) => step.addEventListener("click", () => select(i)));
-  next.addEventListener("click", () => select((current + 1) % steps.length));
+  steps.forEach((step, i) => step.addEventListener("click", () => chooseStory(i)));
+  next.addEventListener("click", () => chooseStory((current + 1) % steps.length));
 })();
 
 // Animate groups as they enter the viewport. Never hide content while waiting for scroll.
