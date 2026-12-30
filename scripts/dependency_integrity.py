@@ -154,7 +154,7 @@ def prepare(root, requirements):
     if {path.name: digest(path) for path in wheelhouse.iterdir()} != expected_files:
         raise RuntimeError("Downloaded wheelhouse differs from the PyPI SHA-256 inventory")
 
-    lock = root / "constraints.txt"
+    lock = root / "verified-requirements.txt"
     lock.write_text(
         "".join(
             f"{wheel.name}=={wheel.version} --hash=sha256:{wheel.sha256}\n"
@@ -168,7 +168,8 @@ def prepare(root, requirements):
         "PIP_NO_CACHE_DIR": "1",
         "PIP_ONLY_BINARY": ":all:",
         "PIP_FIND_LINKS": wheelhouse.as_uri(),
-        "PIP_CONSTRAINT": lock.as_uri(),
+        # Older pip versions ignore hashes supplied only through constraints.
+        "PIP_REQUIREMENT": lock.as_uri(),
         "PIP_REQUIRE_HASHES": "1",
         "PIP_REPORT": str(root / "installed.json"),
     }

@@ -51,3 +51,24 @@ def test_rejects_sbom_for_wrong_platform_or_archive(tmp_path):
     archive.write_bytes(b"a different archive")
     with pytest.raises(RuntimeError, match="subject or platform mismatch"):
         verify_sbom(archive, sbom, "Linux")
+
+
+def test_launcher_receives_hashed_requirements_for_offline_install(tmp_path, monkeypatch):
+    from scripts import dependency_integrity as integrity
+
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("sample==1.0\n", encoding="utf-8")
+
+    def fake_pip(python, command, *args):
+        if command == "download":
+            (tmp_path / "wheels" / WHEEL.filename).touch()
+
+    monkeypatch.setattr(integrity, "pip", fake_pip)
+    monkeypatch.setattr(integrity, "read_wheels", lambda path: {WHEEL.name: WHEEL})
+    monkeypatch.setattr(integrity, "digest", lambda path: WHEEL.sha256)
+    _, env = integrity.prepare(tmp_path, requirements)
+    lock = tmp_path / "verified-requirements.txt"
+    assert env["PIP_REQUIREMENT"] == lock.as_uri()
+    assert lock.read_text() == f"sample==1.0 --hash=sha256:{WHEEL.sha256}\n"
+    assert env["PIP_NO_INDEX"] == env["PIP_REQUIRE_HASHES"] == "1"
+    assert requirements.read_text() == "sample==1.0\n"
