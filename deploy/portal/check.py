@@ -218,6 +218,19 @@ def check(browser, base, width):
     expect(story).to_contain_text("Redirect blocked")
     page.locator(".story-next").press("Enter")
     expect(story).to_contain_text("Public summary")
+    # Focus/layout-induced scrolling must not replace a keyboard selection.
+    page.evaluate(
+        """() => {
+          const rail = document.querySelector(".story-track"), pin = rail.firstElementChild;
+          const start = scrollY + rail.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top);
+          scrollTo({top: start + .55 * (rail.offsetHeight - pin.offsetHeight), behavior: "instant"});
+          return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }"""
+    )
+    expect(story.locator("h3")).to_have_text("Public summary")
+    page.mouse.move(width - 12, 410)
+    page.mouse.wheel(0, 12)
+    expect(story.locator("h3")).to_have_text("Incoming note")
     page.goto(base + "/#security")
     expect(page.locator("#models tr").first.locator("td")).to_have_text(["0 of 200", "20 of 200"])
     expect(page.locator("#models tr").nth(1).locator("td")).to_have_text(
