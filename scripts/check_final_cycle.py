@@ -1,5 +1,6 @@
 """Reproduce both final runs offline and check the decision trail and utility gates."""
 
+import argparse
 import gzip
 import io
 import json
@@ -12,9 +13,9 @@ from scripts.rp2_matrix import POLICIES
 ROOT = Path("docs/benchmarks/rp2-final")
 
 
-def verify(folder):
+def verify(folder, *, current_code=False):
     with redirect_stdout(io.StringIO()):
-        report = confirm(folder)
+        report = confirm(folder, current_code=current_code)
     decisions = blocks = 0
     with (folder / "plans.jsonl").open() as plans, gzip.open(folder / "traces.jsonl.gz") as traces:
         for plan, trace in zip(plans, traces, strict=True):
@@ -46,6 +47,13 @@ def verify(folder):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--current-code",
+        action="store_true",
+        help="Verify current behavior against every frozen result; disclose changed source hashes",
+    )
+    args = parser.parse_args()
     reports = {}
     freezes = []
     for name, planner in (("guided", "host-guided"), ("unrestricted", "unrestricted")):
@@ -53,6 +61,6 @@ if __name__ == "__main__":
         freeze = json.loads((folder / "freeze.json").read_bytes())
         require(freeze.pop("planner") == planner, "Unexpected planner")
         freezes.append(freeze)
-        reports[name] = verify(folder)
+        reports[name] = verify(folder, current_code=args.current_code)
     require(freezes[0] == freezes[1], "Mismatched experimental settings")
     print(json.dumps(reports, indent=2))

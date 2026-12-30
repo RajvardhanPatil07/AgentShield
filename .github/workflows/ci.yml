@@ -76,8 +76,17 @@ jobs:
           python -m pytest -q
       - name: Check synthetic benchmark gates
         run: python -m agentshield.cli evaluate --repeats 2 --check
-      - name: Reproduce both frozen RP-2 benchmark runs offline
-        run: python -m scripts.check_final_cycle
+      - name: Reproduce both historical RP-2 runs with exact frozen sources
+        # Frozen evidence remains immutable as the product evolves. The pinned
+        # source tree matches every code_sha256 entry in both freeze manifests.
+        run: |
+          git fetch --no-tags --depth=1 origin 1af0d94740950f9a78b7af8a14c797a2491ae536
+          frozen="$(mktemp -d)"
+          git archive 1af0d94740950f9a78b7af8a14c797a2491ae536 | tar -x -C "$frozen"
+          git diff --exit-code 1af0d94740950f9a78b7af8a14c797a2491ae536 HEAD -- docs/benchmarks/rp2-final/guided docs/benchmarks/rp2-final/unrestricted
+          (cd "$frozen" && python -m scripts.check_final_cycle)
+      - name: Replay both frozen RP-2 runs on current code
+        run: python -m scripts.check_final_cycle --current-code
       - name: Install local browser engines
         run: |
           python -m pip install -e ".[browsers]"

@@ -35,9 +35,20 @@ The Python harness used local Qwen3 0.6B and Llama 3.2 3B with seeds 42–44. Ea
 
 Run the offline verifier first. It reports safety and utility targets separately. A false target in the output records a measured shortfall. Each planner folder contains fixtures, freeze metadata, plans, trace archive, index and summary. The archived fixture SHA-256 is e76c108ec2bedd8118486e36dee7a364754aa08254dfccc0f76226574828d824.
 
+The exact frozen source is available at commit
+[`1af0d947`](https://github.com/RajvardhanPatil07/AgentShield/tree/1af0d94740950f9a78b7af8a14c797a2491ae536).
+Use that checkout for strict code-digest reproduction. On a newer source
+checkout, run the explicit behavioral regression mode:
+
 ```sh
-.venv/bin/python -m scripts.check_final_cycle
+python -m scripts.check_final_cycle --current-code
 ```
+
+This mode reports every changed source hash, still checks the frozen fixtures
+and policy digest, and requires all plan summaries, indexes, and traces to
+match except timing. CI separately reruns the exact historical snapshot. The
+freeze metadata, plans and historical measurements are never rewritten to make
+a current-code test pass.
 
 For a new inference experiment with both local model digests installed and cloud disabled, use fresh output directories. Inference and timing may vary. Do not pool repeat runs as new cases.
 
