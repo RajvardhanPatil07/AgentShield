@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title">
   <title id="title">AgentShield</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #signal { animation: travel 7s linear infinite }
+      @keyframes travel { to { stroke-dashoffset: -1500 } }
+    }
+  </style>
   <defs>
     <radialGradient id="sky" cx=".5" cy=".25" r=".73">
       <stop stop-color="#133d76"/>
@@ -43,6 +49,7 @@
     <use href="#band" transform="translate(-48 80)" opacity=".32"/>
     <use href="#band" transform="translate(-72 120)" opacity=".19"/>
     <path d="M0 115 48 150 105 102 187 169 235 156 328 255 366 282 475 313 M773 303 860 248 891 224 949 164 982 183 1118 81 1200 150" fill="none" stroke="url(#ridge)" stroke-width="1.5" opacity=".62"/>
+    <use id="signal" href="#contour" fill="none" stroke="#b4faff" stroke-width="3" stroke-linecap="round" stroke-dasharray="45 1455"/>
     <g fill="#a4edff">
       <circle cx="105" cy="102" r="3"/><circle cx="235" cy="156" r="3"/>
       <circle cx="949" cy="164" r="3"/><circle cx="1118" cy="81" r="3"/>

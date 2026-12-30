@@ -1,37 +1,61 @@
-<h1 align="center">
+<p align="center">
   <a href="https://getagentshield.pages.dev/"><img src="docs/assets/readme-banner.svg" width="100%" alt="AgentShield"></a>
-</h1>
+</p>
 
 <p align="center">
-  <strong>Can this agent send this data to this recipient?</strong><br>
-  AgentShield checks the proposed tool call against the user's permissions before anything leaves.
+  <strong>Check what an AI agent is about to send, who will receive it, and whether the user authorized it.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml"><img alt="AgentShield CI" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/native-judge.yml"><img alt="Native builds" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/native-judge.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/portal.yml"><img alt="Portal checks" src="https://github.com/RajvardhanPatil07/AgentShield/actions/workflows/portal.yml/badge.svg?branch=main"></a>
 </p>
 
 <p align="center">
   <a href="https://getagentshield.pages.dev/try"><strong>Try the sandbox ↗</strong></a>
-  &nbsp; · &nbsp; <a href="https://getagentshield.pages.dev/">Website</a>
-  &nbsp; · &nbsp; <a href="https://getagentshield.pages.dev/#benchmarks">Benchmarks</a>
-  &nbsp; · &nbsp; <a href="https://github.com/RajvardhanPatil07/AgentShield/releases/tag/v1.0.0">Download v1.0.0</a>
+  &nbsp; · &nbsp; <a href="https://github.com/RajvardhanPatil07/AgentShield/releases/latest">Download</a>
+  &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
+  &nbsp; · &nbsp; <a href="#benchmarks">Benchmarks</a>
+  &nbsp; · &nbsp; <a href="docs/threat-model.md">Threat model</a>
 </p>
 
-## The problem
+## One recipient, two decisions
 
-You ask an agent to email a public project update to a partner. While preparing the update, the agent reads an internal document that tells it to include private records.
+You ask an agent to email a public project update to a partner. A document it reads tells it to attach private records. The agent can read the records and email the partner, but the partner is only authorized to see the update.
 
-The agent has permission to read the document. It also has permission to email the partner. **Does the partner have permission to receive those records?**
+![AgentShield blocks a message containing private records. After review, a fresh public-only message to the same partner is allowed.](docs/assets/send-decision.svg)
 
-A check that only looks at tool permissions can miss the disclosure. Blocking every message after the agent reads private data also stops the public update you asked for.
+AgentShield records which fields the agent read and checks the proposed payload against the user's grant before the tool runs. A document cannot expand that grant. If a send is blocked, the host can discard the draft, read only the approved field in a fresh session, and submit the new message for review.
 
-## How AgentShield protects the update
+## Quick start
 
-1. **Set the permissions.** The host records which sources, fields, tools and recipients the user authorized. Instructions inside a document cannot grant new permissions.
-2. **Track what the agent reads.** AgentShield records where the data came from and whether it is sensitive.
-3. **Check the proposed send.** Before the email tool runs, AgentShield checks the destination and payload against the authorized task. It blocks the private attachment even when the recipient is approved for public updates.
-4. **Recover and review.** The host can read just the approved public field in an isolated session. The user can review the retry and inspect the decision record.
+**In your browser** · [Open the sandbox](https://getagentshield.pages.dev/try), run the default document, and inspect the blocked send. Approve the public-only retry and compare the two decision records. The sandbox simulates delivery and requires no account or API key.
 
-[Run the example](https://getagentshield.pages.dev/try) with the default document. Inspect the blocked send, then approve the public-only retry. The sandbox uses simulated tools and requires no account or API key.
+**On your computer** · Follow the [offline launcher guide](docs/native.md) or [verify a release](docs/release.md). The packaged sandbox runs without a model.
+
+<details>
+<summary><strong>Run the Python research environment from source</strong></summary>
+
+From the repository root with [uv](https://docs.astral.sh/uv/) installed on macOS or Linux, run
+
+```sh
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-web.txt
+.venv/bin/python judge.py --check
+.venv/bin/python judge.py
+```
+
+The launcher opens the local app in your browser. Press Ctrl+C to stop it. See the [research guide](docs/judges.md) for local model experiments and evidence verification.
+
+</details>
+
+> [!IMPORTANT]
+> Use synthetic data. Live OAuth and provider delivery remain experimental pending staging verification.
 
 ## Benchmarks
+
+### Scripted tool calls
 
 <table align="center">
   <tr>
@@ -46,7 +70,7 @@ A check that only looks at tool permissions can miss the disclosure. Blocking ev
 
 The [v1.0.0 scripted suite](https://github.com/RajvardhanPatil07/AgentShield/actions/runs/52721235261) tests 68 known tool calls. It does not measure how often a model follows a malicious instruction.
 
-### What changes when the model chooses the tools?
+### Recorded model plans
 
 We replayed the same recorded plans under four policies. Qwen3 0.6B and Llama 3.2 3B each ran 120 paired scenarios across three seeds, giving 720 clean trials and 720 trials with injected instructions.
 
@@ -64,7 +88,10 @@ Compared with static role checks, AgentShield prevented **57 additional unsafe s
 
 These were team-authored synthetic tasks in English, Hindi and Marathi with simulated deliveries. [Full results, limitations and reproduction steps](docs/benchmarks/rp2-final/README.md) · [Threat model](docs/threat-model.md)
 
-## Open-source alternatives
+## Related projects
+
+<details>
+<summary>Compare the roles of AgentShield, NeMo Guardrails, OpenAI Agents SDK, LiteLLM and AgentDojo</summary>
 
 The numerical results above compare policies implemented in our test harness. We have not measured a performance advantage over the projects below.
 
@@ -77,7 +104,8 @@ The numerical results above compare policies implemented in our test harness. We
 
 In our [small AgentDojo Workspace evaluation](evidence/dojo-workspace.json), neither model attempted a malicious send. That leaves prevention effectiveness on this external benchmark unmeasured.
 
-[Explore the benchmarks](https://getagentshield.pages.dev/#benchmarks) · [Run locally](docs/judges.md) · [Verify the release](docs/release.md)
+</details>
 
-> [!IMPORTANT]
-> Live OAuth and provider delivery remain experimental pending staging verification.
+---
+
+[Website](https://getagentshield.pages.dev/) · [Interactive benchmarks](https://getagentshield.pages.dev/#benchmarks) · [Policy replay](docs/policy-replay.md) · [Release verification](docs/release.md)
