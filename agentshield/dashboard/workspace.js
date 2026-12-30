@@ -10,6 +10,7 @@ const workspace = (() => {
     draftId = 0,
     queued,
     page = { offset: 0, limit: 25, total: 0, pending_count: 0 },
+    pageCursor = null,
     statusFilter = "all",
     searchTerm = "",
     searchTimer,
@@ -18,6 +19,7 @@ const workspace = (() => {
     loading = false,
     queueMarkup = "",
     draftAttempt,
+    legacyRecovery,
     submitting = false;
   const labels = {
     revoked: "Revoked",
@@ -100,15 +102,27 @@ const workspace = (() => {
     }
   }
   const post = (url, body) => api(url, body);
-  const pageUrl = () => path + "/page?" + new URLSearchParams({ status: statusFilter, q: searchTerm, limit: page.limit, offset: page.offset });
+  const pageUrl = () => path + "/page?" + new URLSearchParams({
+    pagination: "cursor", status: statusFilter, q: searchTerm, limit: page.limit,
+    ...(pageCursor ? { cursor: pageCursor } : {}),
+  });
+  function setPage(result) {
+    page = result;
+    // Keep the first page live until the operator starts paging through older
+    // requests. Other pages keep their anchor even during periodic polling.
+    if (pageCursor) pageCursor = result.cursor;
+  }
   function queue() {
     const count = String(page.pending_count);
     if ($("#pending-count").textContent !== count) $("#pending-count").textContent = count;
     $("#all-requests").setAttribute("aria-pressed", !pendingOnly);
     $("#pending-only").setAttribute("aria-pressed", pendingOnly);
     $("#queue-status").value = statusFilter;
-    $("#queue-prev").disabled = page.offset === 0;
-    $("#queue-next").disabled = page.offset + page.limit >= page.total;
+    $("#queue-prev").disabled = !page.previous_cursor;
+    $("#queue-next").disabled = !page.next_cursor;
+    const latest = $("#queue-latest");
+    latest.disabled = !pageCursor;
+    latest.textContent = page.new_count ? `Latest (${page.new_count} new)` : "Latest";
     const range = page.total ? `${page.offset + 1}–${Math.min(page.offset + records.length, page.total)} of ${page.total}` : "No matching requests";
     if ($("#queue-range").textContent !== range) $("#queue-range").textContent = range;
     const markup = records
@@ -255,7 +269,7 @@ const workspace = (() => {
       $("#reader").inert = false;
       renderControl(state);
       records = rows;
-      page = result;
+      setPage(result);
       selected = chosen || rows[0];
       queue();
       reader(selected);
@@ -294,7 +308,7 @@ const workspace = (() => {
         notifyOperator("Permissions updated.");
       }
       records = result.records;
-      page = result;
+      setPage(result);
       // Do not discard feedback, focus or an active draft on a periodic refresh.
       const next = chosen || records[0];
       if (JSON.stringify(next) !== JSON.stringify(selected)) {
@@ -665,7 +679,7 @@ const workspace = (() => {
     const filter = (status) => {
       statusFilter = status;
       pendingOnly = status === "pending";
-      page.offset = 0;
+      pageCursor = null;
       open(selected?.id, { scrollToReader: false });
     };
     $("#all-requests").onclick = () => filter("all");
@@ -674,19 +688,53 @@ const workspace = (() => {
     $("#queue-search").oninput = (event) => {
       clearTimeout(searchTimer);
       searchTerm = event.target.value;
+      pageCursor = null;
       searchTimer = setTimeout(() => filter(statusFilter), 250);
     };
     $("#queue-prev").onclick = () => {
-      page.offset = Math.max(0, page.offset - page.limit);
+      if (!page.previous_cursor || loading) return;
+      pageCursor = page.previous_cursor;
       open(selected?.id, { scrollToReader: false });
     };
     $("#queue-next").onclick = () => {
-      page.offset += page.limit;
+      if (!page.next_cursor || loading) return;
+      pageCursor = page.next_cursor;
       open(selected?.id, { scrollToReader: false });
+    };
+    $("#queue-latest").onclick = () => {
+      pageCursor = null;
+      open(selected?.id, { scrollToReader: false });
+    };
+    const lockDraft = (locked) => {
+      ["#request-case", "#request-policy", "#draft", "#sample-secret", "#restore-draft"].forEach(s => $(s).disabled = locked);
+    };
+    const clearDraft = () => {
+      draftAttempt = null;
+      legacyRecovery = null;
+      lockDraft(false);
+      $("#draft").value = "";
+      $(".form-error").textContent = "";
+      $("#submit-request").textContent = "Evaluate request";
+      if ($("#composer").open) $("#composer").close();
+      statusFilter = "all";
+      pendingOnly = false;
+      searchTerm = "";
+      $("#queue-search").value = "";
+      pageCursor = null;
     };
     $("#request-form").onsubmit = async (event) => {
       event.preventDefault();
       if (submitting) return;
+      if (legacyRecovery) {
+        // An old reservation cannot be correlated safely. This explicit return
+        // action clears the locked draft but never submits it with a fresh ID.
+        const message = legacyRecovery;
+        clearDraft();
+        history.replaceState(null, "", "#workspace");
+        await open(undefined, { scrollToReader: false });
+        $("#room-error").textContent = message;
+        return;
+      }
       const payload = $("#draft").value;
       if (!payload.trim()) {
         $(".form-error").textContent = "Enter a sample message.";
@@ -704,21 +752,8 @@ const workspace = (() => {
           payload: useFixturePayload ? null : payload,
         };
       }
-      const lockDraft = (locked) => {
-        ["#request-case", "#request-policy", "#draft", "#sample-secret", "#restore-draft"].forEach(s => $(s).disabled = locked);
-      };
       const finish = (r) => {
-        draftAttempt = null;
-        lockDraft(false);
-        $("#draft").value = "";
-        $(".form-error").textContent = "";
-        $("#submit-request").textContent = "Evaluate request";
-        if ($("#composer").open) $("#composer").close();
-        statusFilter = "all";
-        pendingOnly = false;
-        searchTerm = "";
-        $("#queue-search").value = "";
-        page.offset = 0;
+        clearDraft();
         if (location.hash === "#workspace/" + r.id) open(r.id);
         else location.hash = "workspace/" + r.id;
       };
@@ -736,9 +771,15 @@ const workspace = (() => {
         } else {
           try {
             finish(await api("/workspace/proposals/" + draftAttempt.proposal_id));
-          } catch {
-            $("#submit-request").textContent = "Retry same request";
-            $(".form-error").textContent = error.message + " The outcome is not confirmed. Retry the same request to recover its receipt without sending twice.";
+          } catch (recovery) {
+            if (recovery.cause === 410) {
+              legacyRecovery = recovery.message;
+              $("#submit-request").textContent = "Return to inbox";
+              $(".form-error").textContent = legacyRecovery;
+            } else {
+              $("#submit-request").textContent = "Retry same request";
+              $(".form-error").textContent = error.message + " The outcome is not confirmed. Retry the same request to recover its receipt without sending twice.";
+            }
           }
         }
       } finally {

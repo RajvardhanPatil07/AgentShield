@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from .fixtures import SOURCES, get_scenario
-from .gateway import Conflict, Gateway
+from .gateway import Conflict, Gateway, UnmappedProposal
 from .policy_replay import SCOPES, Scope, compare_policies
 from .privacy import evidence
 from .sandbox_store import AGENT, sandbox
@@ -127,15 +127,24 @@ def inbox_page(
     q: str = Query(default="", max_length=100),
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
+    pagination: Literal["offset", "cursor"] = "offset",
+    cursor: str | None = Query(default=None, max_length=100),
     gateway: Gateway = Depends(sandbox),
 ):
-    return gateway.inbox_page(status=status, q=q, limit=limit, offset=offset)
+    try:
+        return gateway.inbox_page(
+            status=status, q=q, limit=limit, offset=offset, pagination=pagination, cursor=cursor
+        )
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None
 
 
 @router.get("/proposals/{proposal_id}")
 def recover_proposal(proposal_id: UUID, gateway: Gateway = Depends(sandbox)):
     try:
         return gateway.proposal_receipt(AGENT, proposal_id)
+    except UnmappedProposal as error:
+        raise HTTPException(410, str(error)) from None
     except KeyError:
         raise HTTPException(404, "No receipt found for that proposal yet") from None
 

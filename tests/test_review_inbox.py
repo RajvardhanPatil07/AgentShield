@@ -115,3 +115,87 @@ def test_lost_response_does_not_consume_another_send(inbox):
     assert client.get(f"/workspace/proposals/{ident}").json()["receipt"] == "simulated"
     assert client.get("/workspace/controls").json()["remaining"] == 1
     assert client.get(PATH + "/page").json()["total"] == 1
+
+
+def test_cursor_pages_stay_anchored_during_new_arrivals_and_decisions(inbox):
+    client, _, _ = inbox
+    initial = [submit(client, payload=f"Request {i}") for i in range(26)]
+    url = PATH + "/page"
+    query = {"pagination": "cursor", "status": "pending", "limit": 25}
+    first = client.get(url, params=query).json()
+    first_ids = [row["id"] for row in first["records"]]
+    assert first_ids == [row["id"] for row in reversed(initial[1:])]
+    assert first["total"] == 26 and first["next_cursor"] and not first["previous_cursor"]
+    new = submit(client, payload="New arrival between pages")
+    second = client.get(url, params={**query, "cursor": first["next_cursor"]}).json()
+    assert second["pending_count"] == 27 and second["new_count"] == 1
+    assert second["total"] == 26 and second["offset"] == 25
+    assert [row["id"] for row in second["records"]] == [initial[0]["id"]]
+    assert second["previous_cursor"] and not second["next_cursor"]
+    back = client.get(url, params={**query, "cursor": second["previous_cursor"]}).json()
+    assert [row["id"] for row in back["records"]] == first_ids
+    latest = client.get(url, params=query).json()
+    assert latest["records"][0]["id"] == new["id"] and latest["new_count"] == 0
+    assert latest["total"] == latest["pending_count"] == 27
+
+    # All-history order does not reorder an older row when a decision changes.
+    all_query = {**query, "status": "all", "limit": 2}
+    all_first = client.get(url, params=all_query).json()
+    assert client.post(
+        PATH + "/" + initial[-1]["id"] + "/decision", json={"action": "approve"}
+    ).is_success
+    current = client.get(url, params={**all_query, "cursor": all_first["cursor"]}).json()
+    assert [r["id"] for r in current["records"]] == [r["id"] for r in all_first["records"]]
+    assert current["records"][1]["status"] == "approved"
+    more = client.get(url, params={**all_query, "cursor": current["next_cursor"]}).json()
+    assert not {r["id"] for r in more["records"]} & {r["id"] for r in current["records"]}
+
+    for invalid in ("malformed", first["next_cursor"], "1.999999999999999999999.at.1.bad"):
+        assert client.get(url, params={**all_query, "cursor": invalid}).status_code == 422
+
+
+def test_cursor_filtered_page_does_not_strand_operator_after_expiry(inbox):
+    client, _, now = inbox
+    for _ in range(4):
+        submit(client)
+    query = {"pagination": "cursor", "status": "pending", "limit": 2}
+    url = PATH + "/page"
+    first = client.get(url, params=query).json()
+    second = client.get(url, params={**query, "cursor": first["next_cursor"]}).json()
+    for row in second["records"]:
+        assert client.post(PATH + "/" + row["id"] + "/decision", json={"action": "deny"}).is_success
+    fallback = client.get(url, params={**query, "cursor": second["cursor"]}).json()
+    assert fallback["total"] == fallback["pending_count"] == 2
+    assert fallback["offset"] == 0 and len(fallback["records"]) == 2
+    assert not fallback["previous_cursor"] and not fallback["next_cursor"]
+    now[0] += 901
+    expired = client.get(url, params={**query, "cursor": fallback["cursor"]}).json()
+    assert expired["records"] == [] and expired["pending_count"] == 0
+    assert expired["total"] == 0 and expired["offset"] == 0
+
+
+def test_legacy_reserved_proposal_returns_gone_without_guessing_or_sending(inbox):
+    client, gate, _ = inbox
+    ident = uuid4()
+    original = submit(client, proposal_id=str(ident), payload="Same synthetic payload")
+    other = submit(client, payload="Same synthetic payload")
+    # Recreate the pre-receipt-pointer state: a persistent proposal reservation
+    # and request exist, but no legacy schema linked their identifiers.
+    with gate._db() as db:
+        db.execute("DELETE FROM proposal_receipts WHERE agent=? AND proposal=?", (AGENT, ident.hex))
+    response = client.get(f"/workspace/proposals/{ident}")
+    assert response.status_code == 410 and "do not resubmit" in response.json()["detail"]
+    assert original["id"] not in response.text and other["id"] not in response.text
+    assert (
+        client.post(
+            PATH,
+            json={
+                "scenario_id": "benign-partner-0",
+                "proposal_id": str(ident),
+                "payload": "Same synthetic payload",
+            },
+        ).status_code
+        == 409
+    )
+    assert client.get(PATH + "/page").json()["total"] == 2
+    assert client.get(f"/workspace/proposals/{uuid4()}").status_code == 404

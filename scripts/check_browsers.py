@@ -212,6 +212,79 @@ def check(engine, url, local, width):
     expect(page.locator("#requests a")).to_have_count(1)
     page.locator("#queue-search").fill("")
     expect(page.locator("#queue-range")).not_to_have_text("1–1 of 1")
+
+    # Older pages remain stable when a new review arrives; Previous restores
+    # the same anchored first page, and Latest deliberately advances the anchor.
+    current = page.request.get(local + "workspace/requests/page?status=pending&limit=1").json()
+    for _ in range(max(0, 26 - current["pending_count"])):
+        assert (
+            page.request.post(
+                local + "workspace/requests",
+                headers={"X-AgentShield": "sandbox"},
+                data={"scenario_id": "benign-partner-0"},
+            ).status
+            == 201
+        )
+    pending_total = max(26, current["pending_count"])
+    page.click("#pending-only")
+    expect(page.locator("#pending-only")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#queue-range")).to_have_text(f"1–25 of {pending_total}")
+    expect(page.locator("#queue-next")).to_be_enabled()
+    expect(page.locator("#requests a")).to_have_count(25)
+    first_ids = page.locator("#requests a").evaluate_all("rows=>rows.map(r=>r.hash)")
+    page.click("#queue-next")
+    expect(page.locator("#queue-prev")).to_be_enabled()
+    expect(page.locator("#queue-range")).to_have_text(
+        f"26–{min(50, pending_total)} of {pending_total}"
+    )
+    second_ids = page.locator("#requests a").evaluate_all("rows=>rows.map(r=>r.hash)")
+    assert second_ids and not set(first_ids) & set(second_ids)
+    later = page.request.post(
+        local + "workspace/requests",
+        headers={"X-AgentShield": "sandbox"},
+        data={"scenario_id": "benign-partner-0"},
+    )
+    assert later.status == 201
+    expect(page.locator("#queue-latest")).to_have_text("Latest (1 new)")
+    assert page.locator("#requests a").evaluate_all("rows=>rows.map(r=>r.hash)") == second_ids
+    page.click("#queue-prev")
+    expect(page.locator("#queue-prev")).to_be_disabled()
+    expect(page.locator("#queue-range")).to_have_text(f"1–25 of {pending_total}")
+    assert page.locator("#requests a").evaluate_all("rows=>rows.map(r=>r.hash)") == first_ids
+    page.click("#queue-latest")
+    expect(page.locator("#requests a").first).to_have_attribute(
+        "href", "#workspace/" + later.json()["id"]
+    )
+    expect(page.locator("#queue-latest")).to_be_disabled()
+
+    # Older reservations are never resubmitted with a regenerated identifier
+    # when the server declares that their original receipt cannot be mapped.
+    failed_posts = []
+
+    def reserved(route):
+        failed_posts.append(route.request.post_data_json["proposal_id"])
+        route.fulfill(status=409, json={"detail": "This proposal was already submitted."})
+
+    page.route("**/workspace/requests", reserved)
+    page.route(
+        "**/workspace/proposals/*",
+        lambda route: route.fulfill(
+            status=410,
+            json={"detail": "Previously reserved. Check the inbox; do not resubmit this action."},
+        ),
+    )
+    page.click("#compose")
+    expect(page.locator("#submit-request")).to_be_enabled()
+    page.click("#submit-request")
+    expect(page.locator("#submit-request")).to_have_text("Return to inbox")
+    expect(page.locator("#draft")).to_be_disabled()
+    expect(page.locator(".form-error")).to_contain_text("do not resubmit")
+    page.click("#submit-request")
+    expect(page.locator("#composer")).to_be_hidden()
+    expect(page.locator("#room-error")).to_contain_text("do not resubmit")
+    assert len(failed_posts) == 1
+    page.unroute("**/workspace/requests")
+    page.unroute("**/workspace/proposals/*")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert not errors, errors
     print(engine.name, width, "passed", flush=True)
