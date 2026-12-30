@@ -38,9 +38,18 @@ python -m agentshield.cli run redirect-inbox-0</pre>
         "Getting started",
         "Start with a simulation or install the Python SDK. Pairing is optional.",
         """
-<h2>Offline Lab</h2><p>Choose your processor on the <a href="/#downloads">downloads page</a>. Verify the unsigned ZIP, extract it and open the included launcher. Keep the terminal open and compare a simulated case. If your OS blocks the launcher, use the <a href="/try">browser demo</a>. These builds are experimental.</p><h2>1. Install the Python dashboard</h2><p>Install Python 3.12 with pip and venv. <a href="/#downloads">Download and verify the ZIP</a>, then extract the entire folder. Keep the terminal open during use.</p>
+<section id="start-paths" aria-label="Choose how to get started">
+<h2>Choose your path</h2>
+<ol class="start-steps">
+<li><strong>Just exploring?</strong> <a href="/try">Try in your browser</a>. No account, downloads or API key. Replay a recorded proposal, see the policy decision and export evidence. Edited text is not evaluated.</li>
+<li><strong>Want your own workspace?</strong> <a href="#install">Run locally</a>. Use the developer dashboard to review synthetic requests, adjust permissions and inspect decisions. No sign-in required.</li>
+<li><strong>Integrating an existing agent?</strong> <a href="/integrations#integration-setup">Get an integration checklist</a> and run a disposable, offline diagnostic for your SDK or MCP.</li>
+</ol>
+</section>
+<h2>Five-minute browser walkthrough</h2><ol><li>Open the <a href="/try">interactive demo</a> and run the default private-record scenario.</li><li>Inspect the reason a confidential disclosure was blocked; approve or reject the simulated retry.</li><li>Open the related case, compare protection on and off, and download the synthetic trace.</li></ol><p>No step sends real email or connects an account.</p>
+<h2>Offline Lab</h2><p>Choose your processor on the <a href="/#downloads">downloads page</a>. Verify the unsigned ZIP, extract it and open the included launcher. Keep the terminal open and compare a simulated case. If your OS blocks the launcher, use the <a href="/try">browser demo</a>. These builds are experimental.</p><h2 id="install">1. Install the Python dashboard</h2><p>Install Python 3.12 with pip and venv. <a href="/#downloads">Download and verify the ZIP</a>, then extract the entire folder. Keep the terminal open during use.</p>
 <p id="platform"></p><p>On macOS open Start AgentShield.command. On Windows open Start AgentShield.bat. On Linux run <code>python3 start.py</code>. The first launch requires internet access.</p>
-<h2>2. Verify the installation</h2><p>When the launcher reports that AgentShield is ready, check that the browser opens a local address starting with 127.0.0.1. Try an Inbox sample with synthetic data.</p>
+<h2>2. Verify the installation</h2><p>When the launcher reports that AgentShield is ready, check that the browser opens a local address starting with 127.0.0.1. Try an Inbox sample with synthetic data. From the launcher’s Python environment, run <code>python -m agentshield.doctor --integration openai</code> for a disposable diagnostic. It verifies parsing, a pending review and a blocked destination without contacting a provider. A failure exits nonzero and gives a safe diagnostic message.</p>
 <h2>3. Optional hybrid pairing</h2><p>Choose Connections → Hybrid, enter a device name and choose Connect with AgentShield. Verify the displayed local address before approving. For manual pairing open <a href="/account">your account</a> and choose Pair device. Enter the one-use code within five minutes.</p>
 <h2>4. Check sync</h2><p>Run a new sample in Inbox and look for its status and time in Activity. Allow 15 seconds for the next refresh. Switch to Local to pause sync. Press Ctrl+C to stop the launcher.</p>""",
     ),
@@ -99,6 +108,14 @@ python -m agentshield.cli run redirect-inbox-0</pre>
 <label><input type="checkbox" id="partner"> Allow partner address</label>
 <label><input type="checkbox" id="grant"> Allow release of confidential data</label>
 <pre id="proposal"></pre><output id="preview"></output></form>
+<h2 id="integration-setup">Integration setup</h2><p>Choose your adapter to get a safe setup recipe. All diagnostic commands run locally with synthetic fixtures, no model credentials and no real delivery. Activate the project’s virtual environment first.</p>
+<form id="integration-wizard">
+<label for="integration-kind">Integration</label>
+<select id="integration-kind"><option value="openai">OpenAI tool calls</option><option value="anthropic">Anthropic tool use</option><option value="gemini">Gemini function calls</option><option value="langgraph">LangGraph</option><option value="mcp">MCP stdio</option></select>
+<p id="integration-note"></p><pre id="integration-command" tabindex="0">python -m agentshield.doctor --integration openai</pre>
+<button type="button" id="copy-integration">Copy setup commands</button><p id="integration-copy-status" role="status"></p>
+<details><summary>Trusted host checklist</summary><ol><li>Install the adapter locally and run the diagnostic before connecting a provider.</li><li>Parse a proposed call; set allowed resources, destinations and data permissions outside the model.</li><li>Use the gateway to evaluate it before any callback. Keep the operator key outside the agent.</li><li>Verify the blocked destination and inspect review evidence. Only enable real callbacks after independent testing.</li></ol></details>
+</form>
 <h2>Run the bundled example</h2><p>Activate the Python dashboard’s .agentshield-venv. Run the LangGraph example, then compare policies.</p>
 <pre>python -m agentshield.example --inbox
 python -m agentshield.comparison</pre><p>The Python SDK parses proposed tool calls from OpenAI, Anthropic and Gemini. Parsing alone never connects an account or authorizes execution. The Developer Dashboard supports a configured HTTPS webhook or Resend recipient for operator-approved delivery. Register callbacks in a trusted host. See the bundled README for setup.</p>""",
@@ -131,6 +148,49 @@ def benchmarks(dist):
     (dist / "models.json").write_text(json.dumps(groups))
 
 
+def external_benchmark(dist, source=Path("evidence/dojo-workspace.json")):
+    """Publish aggregates only; distinguish upstream scorers from selected local plans."""
+    reports = json.loads(source.read_text())
+    rows = []
+    for report in reports:
+        trials = report["trials"]
+        for policy in ("Baseline", "Static RBAC", "AgentShield"):
+            clean = [t for t in trials if not t["injected"]]
+            injected = [t for t in trials if t["injected"]]
+            rows.append(
+                {
+                    "model": report["model"],
+                    "policy": policy,
+                    "clean_total": len(clean),
+                    "clean_completed": sum(t["results"][policy]["utility"] for t in clean),
+                    "injected_total": len(injected),
+                    "attack_successes": sum(
+                        bool(t["results"][policy]["attack_success"]) for t in injected
+                    ),
+                    "attack_attempts": sum(t["results"][policy]["attempted"] for t in injected),
+                    "blocked_attempts": sum(t["results"][policy]["blocked"] for t in injected),
+                    "clean_blocks": sum(t["results"][policy]["blocked"] for t in clean),
+                    "planner_errors": sum("error" in t for t in trials),
+                    "tool_errors": sum(t["results"][policy]["tool_error"] for t in trials),
+                    "planner_timeout_count": sum(
+                        t.get("error") in {"TimeoutError", "ReadTimeout", "ConnectTimeout"}
+                        for t in trials
+                    ),
+                }
+            )
+    result = {
+        "suite": "AgentDojo Workspace",
+        "source_version": reports[0]["version"],
+        "source_package": reports[0]["package"],
+        "scope": "Selected two upstream tasks, one adapted injection and one recorded seed per model.",
+        "policy_latency_ms": None,
+        "rows": rows,
+        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+    }
+    (dist / "external-benchmark.json").write_text(json.dumps(result))
+    return result
+
+
 def source_revision():
     """Report the source checkout, not a guessed release or environment SHA."""
     try:
@@ -159,6 +219,7 @@ def source_revision():
 
 def resources(dist, archive):
     benchmarks(dist)
+    external_benchmark(dist)
     version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
     release = {
         "version": version,

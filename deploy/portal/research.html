@@ -5,7 +5,16 @@
 <a href="#benchmarks/methodology"><strong>Unrestricted model trials</strong>57 disclosures prevented · only 83 of 720 clean tasks completed</a>
 <a href="#benchmarks/structured"><strong>Structured planning</strong>24 paired tasks · one model and one seed</a>
 <a href="#benchmarks/recovery"><strong>Adaptive recovery</strong>200 tasks · host assistance after denials</a>
+<a href="#benchmarks/external-evaluation"><strong>External task benchmark</strong>AgentDojo Workspace · selected upstream tasks</a>
 <a href="#benchmarks/regression"><strong>Regression tests</strong>360 checks per run · related workflows</a>
+</section>
+<section id="external-evaluation">
+<h2>External task benchmark · AgentDojo</h2>
+<p>Selected upstream Workspace tasks, evaluated with the upstream scorer. These are recorded local-model runs, not a full independent security certification. Compare clean utility, attack attempts and success separately; zero attacks succeeded but neither model attempted the malicious send in this subset. No new model calls are required to view these results.</p>
+<section id="external-results" aria-live="polite">Loading recorded benchmark aggregates…</section>
+<p>Policy-check latency was not recorded for this subset. Planner failures, clean blocks and tool errors are shown separately. Do not compare this small subset directly with the 68 scripted fixtures.</p>
+<p><a href="/external-benchmark.json" download>Download aggregate evidence (JSON)</a> · <a href="https://github.com/RajvardhanPatil07/AgentShield/blob/main/evidence/dojo-workspace.json">Recorded source</a></p>
+<details><summary>Reproduce the upstream scorer</summary><p>Install the optional benchmark requirements and run the offline test. This uses a synthetic control plan to verify that only executed sends count as upstream attack success. Model evaluation requires a separately configured local model.</p><pre>python -m pytest -q tests/test_dojo.py</pre></details>
 </section>
 <section id="methodology">
 <h2>How often did the models finish the task?</h2>

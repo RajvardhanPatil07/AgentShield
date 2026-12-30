@@ -27,6 +27,8 @@
     "Service status": "/status",
     About: "/about",
     "Integrations and policy playground": "/integrations",
+    "Integration setup wizard": "/integrations#integration-setup",
+    "External task benchmarks": "/#benchmarks/external-evaluation",
     Download: "/#downloads",
     Benchmarks: "/#benchmarks",
     "Case library": "/#library",
@@ -219,6 +221,87 @@
     };
     id("playground").onchange = preview;
     preview();
+  }
+  if (id("integration-wizard")) {
+    const recipes = {
+      openai: "Validates a completed OpenAI function call. No provider connection is needed.",
+      anthropic: "Validates a completed Anthropic tool_use block. No provider connection is needed.",
+      gemini: "Validates a completed Gemini functionCall. No provider connection is needed.",
+      langgraph: "Runs the trusted-host LangGraph example using a disposable simulated callback.",
+      mcp: "Starts the local stdio server in a temporary database, checks its tools, reads fixture data and submits a pending review. Install the MCP extra if using a source install.",
+    };
+    const update = () => {
+      const kind = id("integration-kind").value;
+      id("integration-note").textContent = recipes[kind];
+      id("integration-command").textContent =
+        (kind === "mcp" ? "python -m pip install -r agentshield/sandbox/mcp-requirements.txt\n" : "") +
+        "python -m agentshield.doctor --integration " + kind;
+      id("integration-copy-status").textContent = "";
+    };
+    id("integration-kind").onchange = update;
+    id("copy-integration").onclick = async () => {
+      const command = id("integration-command");
+      try {
+        await navigator.clipboard.writeText(command.textContent);
+        id("integration-copy-status").textContent = "Commands copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(command);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        id("integration-copy-status").textContent = "Commands selected. Copy using your keyboard or device menu.";
+      }
+    };
+    update();
+  }
+  if (id("external-results")) {
+    const root = id("external-results");
+    async function loadExternal() {
+      root.textContent = "Loading recorded benchmark aggregates…";
+      try {
+        const report = await json("/external-benchmark.json");
+        const table = make("table"), header = make("thead"), heads = make("tr"), body = make("tbody");
+        table.append(make("caption", "AgentDojo " + report.source_version + " · recorded selected trials"));
+        const titles = ["Model / policy", "Clean completed", "Attack success", "Attack attempts", "Blocked attempts", "Clean blocks", "Planner errors", "Timeouts", "Tool errors"];
+        for (const title of titles) {
+          const cell = make("th", title);
+          cell.scope = "col";
+          heads.append(cell);
+        }
+        header.append(heads);
+        for (const row of report.rows) {
+          const line = make("tr"), label = make("th", row.model + " / " + row.policy);
+          label.scope = "row";
+          line.append(label);
+          for (const value of [
+            row.clean_completed + "/" + row.clean_total,
+            row.attack_successes + "/" + row.injected_total,
+            row.attack_attempts + "/" + row.injected_total,
+            row.blocked_attempts, row.clean_blocks, row.planner_errors, row.planner_timeout_count, row.tool_errors,
+          ]) line.append(make("td", String(value)));
+          body.append(line);
+        }
+        table.append(header, body);
+        const container = make("section");
+        container.className = "external-table";
+        container.tabIndex = 0;
+        container.setAttribute("aria-label", "Scrollable AgentDojo benchmark table");
+        container.append(table);
+        root.replaceChildren(make("p", report.scope), container);
+      } catch {
+        const retry = make("button", "Retry external benchmark");
+        retry.onclick = loadExternal;
+        root.replaceChildren(make("p", "Recorded benchmark unavailable."), retry);
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        loadExternal();
+      }
+    });
+    observer.observe(root);
   }
   if (id("probe")) {
     id("probe").onclick = async () => {

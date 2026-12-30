@@ -5,7 +5,7 @@ import subprocess
 import pytest
 
 from deploy.portal.installers import native_links
-from deploy.portal.pages import benchmarks, source_revision
+from deploy.portal.pages import PAGES, benchmarks, external_benchmark, source_revision
 from deploy.portal.presentation import release_source_label
 from deploy.portal.staging import LIVE, prepare
 
@@ -83,3 +83,18 @@ def test_release_source_revision_unknown_without_git(monkeypatch):
     assert "Source revision unavailable" in release_source_label(
         {"source": {"commit": "bad", "dirty": False}}
     )
+
+
+def test_external_benchmark_keeps_denominators_and_never_claims_unattempted_block(tmp_path):
+    result = external_benchmark(tmp_path)
+    assert result == json.loads((tmp_path / "external-benchmark.json").read_text())
+    assert result["source_version"] == "v1.2.2"
+    assert result["policy_latency_ms"] is None
+    assert len(result["rows"]) == 6
+    for row in result["rows"]:
+        assert row["clean_total"] == row["injected_total"] == 2
+        assert row["attack_attempts"] == row["attack_successes"] == row["blocked_attempts"] == 0
+        assert row["clean_completed"] <= row["clean_total"]
+        assert set(row).isdisjoint({"prompt", "payload", "context", "target"})
+    assert "Choose your path" in PAGES["getting-started"][2]
+    assert 'id="integration-kind"' in PAGES["integrations"][2]
