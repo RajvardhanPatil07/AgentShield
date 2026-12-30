@@ -450,3 +450,99 @@ body.desktop-app {
   display: block;
   margin-top: 12px;
 }
+
+/* Policy replay evidence stays in the comparison context instead of navigating
+   to the original fixture verdict. Use current theme tokens for both palettes. */
+#console .desk-policy {
+  min-inline-size: 0;
+  padding: var(--spacing-3, .75rem);
+  border: thin solid var(--color-border, currentColor);
+  border-radius: var(--control-radius, .7rem);
+  display: grid;
+  gap: var(--spacing-3, .75rem);
+}
+#console .desk-policy legend {
+  color: var(--color-text-primary, currentColor);
+  font-weight: 600;
+}
+#desk-baseline-result {
+  margin-block: var(--spacing-3, .75rem);
+}
+#desk-cases .desk-case {
+  border-bottom: thin solid var(--color-border, currentColor);
+  overflow-wrap: anywhere;
+}
+#console #desk-cases .desk-case > summary {
+  margin: 0;
+  padding: var(--spacing-3, .75rem);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-1, .25rem) var(--spacing-2, .5rem);
+  align-items: baseline;
+  font-size: .85rem;
+}
+#desk-cases .desk-case > summary:hover {
+  background: var(--color-background-muted, transparent);
+}
+#desk-cases .desk-case > summary > small:first-of-type {
+  grid-column: 1 / -1;
+}
+#console .desk-case .desk-compare-label {
+  color: var(--color-text-accent, currentColor);
+  text-decoration: underline;
+  justify-self: end;
+}
+#desk-cases .desk-case:not([open]) .when-open,
+#desk-cases .desk-case[open] .when-closed {
+  display: none;
+}
+#desk-cases .desk-case[open] > summary {
+  background: var(--color-background-muted, transparent);
+}
+#desk-cases .desk-evidence-pair {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--spacing-2, .5rem);
+  padding: var(--spacing-2, .5rem);
+}
+#desk-cases .desk-evidence {
+  min-inline-size: 0;
+  border: thin solid var(--color-border, currentColor);
+  border-radius: var(--control-radius, .7rem);
+  padding: var(--spacing-2, .5rem);
+}
+#desk-cases .desk-evidence h3 {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 600;
+}
+#console #desk-cases .desk-evidence p {
+  margin-block: var(--spacing-2, .5rem);
+  font-weight: 600;
+}
+#console #desk-cases .desk-evidence p.out-ALLOW {
+  color: var(--color-text-success, currentColor);
+}
+#console #desk-cases .desk-evidence p.out-BLOCK {
+  color: var(--color-text-error, currentColor);
+}
+#console #desk-cases .desk-evidence p.out-PENDING {
+  color: var(--color-text-warning, currentColor);
+}
+#desk-cases .desk-evidence li {
+  border-top: thin solid var(--color-border, currentColor);
+  padding-block: var(--spacing-2, .5rem);
+  font-size: .8rem;
+}
+#desk-cases .desk-evidence li > span + span {
+  margin-inline-start: var(--spacing-1, .25rem);
+}
+@media (max-width: 560px) {
+  #desk-cases .desk-evidence-pair,
+  #console #desk-cases .desk-case > summary {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #console .desk-case .desk-compare-label {
+    justify-self: start;
+  }
+}

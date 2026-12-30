@@ -316,6 +316,10 @@ def check(browser, base, width):
     page.locator("#explorer select").first.select_option("llama")
     page.locator("#explorer select").nth(1).select_option("hi")
     expect(page.locator("#explorer progress").first).to_have_attribute("max", "30")
+    page.locator("#external-results").scroll_into_view_if_needed()
+    expect(page.locator("#external-results tbody tr")).to_have_count(6)
+    expect(page.locator("#external-results")).to_contain_text("llama3.2:3b / AgentShield")
+    expect(page.locator("#external-results")).to_contain_text("0/2")
     for detail in page.locator("#model-results summary").all():
         detail.click()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -642,6 +646,18 @@ def check(browser, base, width):
             expect(page.locator("main h2:visible")).to_have_count(0)
             page.locator(".contents input").fill("")
             expect(page.locator("main h2").first).to_be_visible()
+        if path == "getting-started":
+            expect(page.locator("#start-paths li")).to_have_count(3)
+            expect(page.locator('#start-paths a[href="/try"]')).to_be_visible()
+        if path == "integrations":
+            page.locator("#integration-kind").select_option("mcp")
+            expect(page.locator("#integration-command")).to_contain_text(
+                "agentshield.doctor --integration mcp"
+            )
+            page.locator("#integration-kind").select_option("gemini")
+            expect(page.locator("#integration-command")).to_have_text(
+                "python -m agentshield.doctor --integration gemini"
+            )
         if path == "status":
             if source["commit"]:
                 expect(page.locator("#source-revision a")).to_have_text(source["commit"][:12])

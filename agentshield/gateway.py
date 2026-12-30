@@ -87,6 +87,11 @@ class Gateway:
 
             db.execute("""CREATE TABLE IF NOT EXISTS proposal_ids(
                 agent TEXT NOT NULL, proposal TEXT NOT NULL, PRIMARY KEY(agent,proposal))""")
+            # Keep a receipt pointer separate from the legacy uniqueness table. Old
+            # databases retain their reservation IDs and can still reject duplicates.
+            db.execute("""CREATE TABLE IF NOT EXISTS proposal_receipts(
+                agent TEXT NOT NULL, proposal TEXT NOT NULL, request_id TEXT NOT NULL,
+                PRIMARY KEY(agent,proposal))""")
             db.execute("""CREATE TABLE IF NOT EXISTS delegates(
                 id TEXT PRIMARY KEY,digest TEXT UNIQUE,agent TEXT,revision TEXT,label TEXT,
                 expires REAL,budget INTEGER,used INTEGER,revoked INTEGER)""")
@@ -255,6 +260,80 @@ class Gateway:
             )
             return [self._record(row) for row in rows]
 
+    def inbox_page(self, *, limit: int = 25, offset: int = 0, status: str = "all", q: str = ""):
+        """Return a consistent filtered page and a queue-wide pending count.
+
+        Search only metadata, never message text or raw source content.
+        """
+        if type(limit) is not int or not 1 <= limit <= 100 or type(offset) is not int or offset < 0:
+            raise ValueError("Invalid inbox page")
+        if status not in {
+            "all",
+            "pending",
+            "approved",
+            "denied",
+            "blocked",
+            "allowed",
+            "revision",
+            "expired",
+            "revoked",
+        }:
+            raise ValueError("Unknown inbox status")
+        clauses = []
+        args = []
+        if status != "all":
+            clauses.append("status=?")
+            args.append(status)
+        if query := q.strip().lower():
+            clauses.append(
+                "("
+                + " OR ".join(
+                    f"instr(lower(coalesce({field},'')),?)>0"
+                    for field in (
+                        "id",
+                        "status",
+                        "json_extract(snapshot,'$.agent')",
+                        "json_extract(snapshot,'$.delegate')",
+                        "json_extract(snapshot,'$.scenario_id')",
+                    )
+                )
+                + ")"
+            )
+            args.extend([query] * 5)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._db() as db:
+            self._expire(db, self.clock())
+            pending = db.execute("SELECT count(*) FROM requests WHERE status='pending'").fetchone()[
+                0
+            ]
+            total = db.execute("SELECT count(*) FROM requests" + where, args).fetchone()[0]
+            offset = min(offset, ((total - 1) // limit) * limit) if total else 0
+            rows = db.execute(
+                "SELECT * FROM requests"
+                + where
+                + " ORDER BY (status='pending') DESC,rowid DESC LIMIT ? OFFSET ?",
+                (*args, limit, offset),
+            )
+            return {
+                "records": [self._record(row) for row in rows],
+                "pending_count": pending,
+                "total": total,
+                "limit": limit,
+                "offset": offset,
+            }
+
+    def proposal_receipt(self, agent: str, proposal_id: UUID) -> dict:
+        """Look up the original reservation without resubmission or execution."""
+        with self._db() as db:
+            self._expire(db, self.clock())
+            row = db.execute(
+                "SELECT requests.* FROM proposal_receipts JOIN requests ON requests.id=proposal_receipts.request_id WHERE proposal_receipts.agent=? AND proposal_receipts.proposal=?",
+                (agent, proposal_id.hex),
+            ).fetchone()
+            if not row:
+                raise KeyError(proposal_id)
+            return self._record(row)
+
     def delegate(self, agent, revision, label, limit, ttl):
         """Issue a narrower, review-only child identity. Give its key to the host, never the planner."""
         if (
@@ -407,6 +486,10 @@ class Gateway:
                 "INSERT INTO requests VALUES(?,?,?,?,?,?)",
                 (key, status, expires, None if status == "pending" else now, receipt, snapshot),
             )
+            if proposal_id is not None:
+                db.execute(
+                    "INSERT INTO proposal_receipts VALUES(?,?,?)", (agent, proposal_id.hex, key)
+                )
         if status == "allowed" and execute is not None:
             self._dispatch(key, calls[-1], execute)
         return self.get(key)

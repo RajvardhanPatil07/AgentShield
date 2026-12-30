@@ -55,6 +55,9 @@ def test_download():
             "dashboard/workspace.js",
             "site/reports.js",
             "local.py",
+            "doctor.py",
+            "policy_replay.py",
+            "sandbox_store.py",
             "budget.py",
             "samples.py",
         ):

@@ -5,22 +5,43 @@ import base64
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 
+def _read_key(path):
+    raw = path.read_bytes()
+    if len(raw) != 32:
+        raise ValueError("Invalid signing key; restore the original key from a trusted backup")
+    return Ed25519PrivateKey.from_private_bytes(raw)
+
+
 def keypair(path):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
-        return Ed25519PrivateKey.from_private_bytes(path.read_bytes())
+        return _read_key(path)
+    except FileNotFoundError:
+        pass
     key = Ed25519PrivateKey.generate()
-    with os.fdopen(fd, "wb") as f:
-        f.write(key.private_bytes_raw())
-    return key
+    # Write the complete private key into a private sibling before publishing its name.
+    # A hard link provides an exclusive atomic publication: concurrent first starts
+    # always load the winning key and never overwrite an existing signing identity.
+    fd, temporary = tempfile.mkstemp(prefix=".signing-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(key.private_bytes_raw())
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            return _read_key(path)
+        return key
+    finally:
+        os.unlink(temporary)
 
 
 def canonical(value):

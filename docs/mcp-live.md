@@ -91,3 +91,16 @@ Add `--usage` to include attempted calls, cumulative input bytes, and token
 counts supplied by the provider in the successful result. Token totals cover
 only the responses counted by `calls_with_token_usage`. Billing depends on
 your provider and model.
+
+
+## Offline integration diagnostics
+
+Run `python -m agentshield.doctor --integration mcp` from the installed Python
+environment to validate the local stdio handshake, fixture reads and a pending
+review in a disposable database. It never calls a model or a delivery provider.
+The same command supports `openai`, `anthropic`, `gemini`, and `langgraph`.
+
+The live client permits 45 seconds for the initial MCP handshake (including
+cold imports) and 15 seconds for each individual tool request. If a tool
+response times out, inspect the existing review inbox before running again;
+the client does not automatically retry an ambiguous proposal.

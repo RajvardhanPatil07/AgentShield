@@ -6,6 +6,8 @@ const connections = (() => {
   let state, selection, busy = false, version = 0, expiry;
   const hostedOrigin = "https://getagentshield.pages.dev";
   let authorization;
+  const cloudWorkspace = url => url + (url === hostedOrigin ? "/account" : "/#connection");
+  const cloudHome = url => url + (url === hostedOrigin ? "/account" : "/");
   el("authorize-device").onclick = () => {
     const name=el("pair-form").elements.name.value.trim();
     if (!name || !el("pair-form").elements.name.reportValidity()) return;
@@ -27,19 +29,33 @@ const connections = (() => {
     act("",{mode:"hybrid",name,code:event.data.code});
   });
   async function api(path = "", body) {
-    const result = await fetch("/connection" + path, body ? {
-      method: "POST", headers: {"Content-Type":"application/json","X-AgentShield":"sandbox"},
-      body: JSON.stringify(body)
-    } : {cache: "no-store"});
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let result, data;
+    try {
+      result = await fetch("/connection" + path, body ? {
+        method: "POST", headers: {"Content-Type":"application/json","X-AgentShield":"sandbox"},
+        body: JSON.stringify(body), signal: controller.signal
+      } : {cache: "no-store", signal: controller.signal});
+      data = await result.json().catch(e => {
+        if (controller.signal.aborted || result.ok) throw e;
+        return {};
+      });
+    } catch (e) {
+      if (controller.signal.aborted) throw new Error("Connection timed out. Refresh and check the current state before retrying.");
+      throw new Error("Cannot reach the local server. Check your connection and retry.");
+    } finally {
+      clearTimeout(timeout);
+    }
     if (result.status === 401) {
       location.assign("/auth/login");
       throw new Error("Sign in again.");
     }
     if (!result.ok) {
-      const data = await result.json().catch(() => ({}));
       throw new Error(typeof data.detail === "string" ? data.detail : "Check your connection and try again.");
     }
-    return result.json();
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid response from local server. Refresh before retrying.");
+    return data;
   }
 
   function choose(mode) {
@@ -47,7 +63,7 @@ const connections = (() => {
     const hybrid = mode === "hybrid";
     if (!hybrid) authorization=null;
     const hosted=state.url===hostedOrigin;
-    el("authorize-device").hidden=!hosted || !hybrid || state.paired;
+    el("authorize-device").hidden=!hosted || !hybrid || state.paired || state.problem === "invalid_pairing";
     if (hosted) {
       document.querySelector('[data-mode="cloud"] small').textContent="View remote decisions";
       el("pair-help").textContent="Choose a device name, then connect above. For manual pairing, select Pair device in the portal and enter the code below.";
@@ -63,8 +79,8 @@ const connections = (() => {
     el("mode-info").textContent = mode !== "local" && !state.url ?
       "Set AGENTSHIELD_CLOUD_URL on the launcher and restart to connect a cloud workspace." : explanations[mode];
     el("cloud-link").hidden = !state.url || !hybrid;
-    if (state.url) el("cloud-link").href = state.url + "/#connection";
-    el("pair-form").hidden = !hybrid || state.paired || !state.url;
+    if (state.url) el("cloud-link").href = cloudWorkspace(state.url);
+    el("pair-form").hidden = !hybrid || state.paired || !state.url || state.problem === "invalid_pairing";
     el("resume-sync").hidden = !hybrid || !state.paired || !state.matches || state.mode === "hybrid" || state.problem === "revoked";
     el("use-local").hidden = mode !== "local" || state.mode === "local";
     el("use-cloud").hidden = mode !== "cloud" || !state.url;
@@ -72,18 +88,24 @@ const connections = (() => {
 
   function renderDevice() {
     el("device-modes").hidden = false;
-    el("forget-device").hidden = !state.paired;
-    const status = state.problem === "revoked" ? "Access revoked. Disconnect before pairing again." :
+    el("forget-device").hidden = !state.paired && state.problem !== "invalid_pairing";
+    const status = state.problem === "invalid_pairing" ? "Invalid pairing acknowledgement. Disconnect before pairing again." : state.problem === "revoked" ? "Access revoked. Disconnect before pairing again." :
       state.paired && !state.matches ? "Cloud address changed. Disconnect before pairing again." :
       state.mode === "hybrid" ? state.problem ? "Offline · retrying automatically" :
       state.synced ? "Last synced " + stamp(state.synced) : "Waiting for first sync" :
       state.mode === "cloud" ? "Cloud selected · local sync paused" : "Local only";
+    const pressured = state.queue_limit && state.pending >= state.queue_limit * 0.8;
     el("mode-label").textContent = modes[state.mode] + " mode";
-    el("sync-label").textContent = state.mode === "hybrid" ?
-      (state.problem ? "Offline" : state.pending + " queued") : "On this device";
+    el("sync-label").textContent = state.problem === "revoked" ? "Revoked" : state.problem === "invalid_pairing" ? "Pairing issue" : state.omitted ? "Sync gaps" :
+      state.mode === "hybrid" ? (state.problem ? "Offline · " + state.pending + " queued" : state.pending + " queued") :
+      state.pending ? state.pending + " paused" : "On this device";
     el("workspace-label").textContent = state.mode === "hybrid" ? "Hybrid · this device" : "Local workspace";
-    el("connection-state").textContent = state.paired ?
-      state.name + " · " + status + " · " + state.pending + " queued" : status;
+    const details = [state.paired && state.name, status];
+    if (state.paired || state.pending) details.push(state.pending + " / " + state.queue_limit + " queued");
+    if (state.synced && (state.problem || state.mode !== "hybrid")) details.push("Last successful sync " + stamp(state.synced));
+    if (pressured) details.push("Sync queue nearly full. Reconnect to preserve remote history.");
+    if (state.omitted) details.push(state.omitted + " decision update(s) omitted from cloud history because the sync queue reached its limit. Local records remain intact.");
+    el("connection-state").textContent = details.filter(Boolean).join(" · ");
     choose(selection || state.mode);
   }
 
@@ -102,7 +124,7 @@ const connections = (() => {
     el("pairing").hidden = state.role !== "operator";
     el("connection-heading").textContent = "Paired devices";
     el("connection-state").textContent = state.devices.length ?
-      "Showing the last ten decisions per device. Updates every ten seconds." : "No paired devices yet.";
+      "Showing the last ten decisions per device; retains up to " + state.retention_limit + " metadata events per device. Updates every ten seconds." : "No paired devices yet.";
     const devices = el("devices");
     if (devices.contains(document.activeElement)) return;
     devices.replaceChildren();
@@ -113,6 +135,11 @@ const connections = (() => {
       const seen = document.createElement("p");
       seen.textContent = (Date.now()/1000 - d.seen < 35 ? "Online" : "Inactive") + " · Last seen " + stamp(d.seen);
       card.append(title,seen);
+      if (d.retained !== undefined) {
+        const retained = document.createElement("small");
+        retained.textContent = d.retained + " retained decision updates";
+        card.append(retained);
+      }
       for (const event of d.events) {
         const row = document.createElement("p");
         const verdict = document.createElement("strong");
@@ -163,7 +190,7 @@ const connections = (() => {
         expiry = setTimeout(() => el("pair-code").textContent = "Code expired",300000);
       }
       if (body.mode === "cloud") {
-        location.assign(state.url + "/");
+        location.assign(cloudHome(state.url));
         return;
       }
       el("pair-form").reset();

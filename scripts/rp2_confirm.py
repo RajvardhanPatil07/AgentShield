@@ -30,12 +30,13 @@ def strip_timing(event):
     }
 
 
-def confirm(folder):
+def confirm(folder, *, current_code=False):
     meta = json.loads((folder / "freeze.json").read_bytes())
     raw = folder / "fixtures.json"
     require(sha(raw) == meta["sha256"], "Fixture digest mismatch")
     require(meta["policy"] == STANDARD.digest, "Policy changed")
     root = Path(__file__).resolve().parents[1]
+    changed = []
     for filename, digest in meta["code_sha256"].items():
         path = Path(filename)
         require(
@@ -43,7 +44,12 @@ def confirm(folder):
             "Invalid source path",
         )
         local = root / path.parent.name / path.name
-        require(sha(local) == digest, f"Code changed in {local.name}")
+        actual = sha(local)
+        if actual != digest:
+            require(current_code, f"Code changed in {local.name}")
+            changed.append(
+                {"file": str(local.relative_to(root)), "frozen": digest, "current": actual}
+            )
     cases = validate(Suite.model_validate_json(raw.read_bytes()), internal=meta["internal"])
     require(len(cases) == meta["pairs"] == 120, "Invalid pair count")
     with TemporaryDirectory() as work:
@@ -74,10 +80,21 @@ def confirm(folder):
         "replays_verified": count * len(POLICIES),
         "plans_sha256": sha(folder / "plans.jsonl"),
         "internal": meta["internal"],
+        **(
+            {"code_mode": "current_behavioral_replay", "changed_sources": changed}
+            if current_code
+            else {}
+        ),
     }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    print(json.dumps(confirm(parser.parse_args().folder), indent=2))
+    parser.add_argument(
+        "--current-code",
+        action="store_true",
+        help="Compare current behavior with frozen results and explicitly report source hash differences",
+    )
+    args = parser.parse_args()
+    print(json.dumps(confirm(args.folder, current_code=args.current_code), indent=2))

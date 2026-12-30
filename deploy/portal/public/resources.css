@@ -443,3 +443,11 @@
   #lab-downloads .lab-file { padding: .9rem 1rem; }
   .lab-file span { font-size: .875rem; }
 }
+
+.start-steps li { margin-block: var(--spacing-3, 0.75rem); }
+#integration-wizard select { display: block; min-height: 44px; max-width: 100%; font: inherit; color: inherit; background: var(--color-surface, Canvas); }
+#integration-wizard pre { user-select: all; }
+.external-table { overflow-x: auto; max-width: 100%; }
+.external-table table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.external-table :is(th, td) { text-align: left; padding: var(--spacing-2, 0.5rem); border-bottom: 1px solid currentColor; white-space: nowrap; }
+.external-table caption { text-align: left; margin-block: var(--spacing-2, 0.5rem); }

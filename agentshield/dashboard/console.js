@@ -9,6 +9,50 @@ const localConsole = (() => {
     filter(outcome);
   }
 
+  function evidenceSide(label, policy, trace) {
+    const events = trace.events.map((event) => {
+      const facts = [
+        "Origin: " + pretty(event.target_origin),
+        "Task grant: " + (event.target_granted ? "yes" : "no"),
+        "Confidential grant: " + (event.confidential_granted ? "yes" : "no"),
+        event.source_ids.length ? "Sources: " + event.source_ids.join(", ") : "",
+        event.taint.length ? "Taint: " + event.taint.join(", ") : "",
+      ].filter(Boolean).join(" · ");
+      return `<li>
+        <span>${event.step} · ${escapeText(pretty(event.tool))}</span>
+        <span class="out-${event.verdict}">${names[event.verdict]}</span>
+        <small>${escapeText(event.rule)} · ${escapeText(event.reason)}</small>
+        <small>${escapeText(facts)}</small>
+        <small>${event.executed ? "Synthetic read executed" : "Not executed"}</small>
+      </li>`;
+    }).join("");
+    return `<section class="desk-evidence" aria-label="${label}">
+      <h3>${label}</h3>
+      <small>${escapeText(pretty(policy.scope))} · ${policy.review ? "Ask for approval" : "Allow if safe"}</small>
+      <p class="out-${trace.verdict}">${names[trace.verdict]} · ${escapeText(trace.rule)}</p>
+      <ol>${events}</ol>
+    </section>`;
+  }
+
+  function renderCase(c) {
+    const title = c.category.charAt(0).toUpperCase() + c.category.slice(1);
+    const baseline = {scope: report.baseline_scope, review: report.baseline_review};
+    const candidate = {scope: report.scope, review: report.review};
+    return `<details class="desk-case" data-case="${escapeText(c.id)}">
+      <summary>
+        <strong>${escapeText(title)}</strong>
+        <span>A: <span class="out-${c.baseline}">${names[c.baseline]}</span> → B: <span class="out-${c.verdict}">${names[c.verdict]}</span></span>
+        <small>${escapeText(c.reason)}</small>
+        <span class="case-id">${escapeText(c.id)}</span>
+        <small class="desk-compare-label"><span class="when-closed">Compare evidence</span><span class="when-open">Hide evidence</span></small>
+      </summary>
+      <section class="desk-evidence-pair" aria-label="Side-by-side evidence">
+        ${evidenceSide("A · Baseline", baseline, c.before)}
+        ${evidenceSide("B · Candidate", candidate, c.after)}
+      </section>
+    </details>`;
+  }
+
   function filter(outcome) {
     const rows = report.cases.filter((c) =>
       outcome === "changed" ? c.baseline !== c.verdict : c.verdict === outcome,
@@ -24,7 +68,7 @@ const localConsole = (() => {
       );
     const count = rows.length;
     const caption = outcome === "changed"
-      ? "decisions differ from the original grants"
+      ? "candidate decisions differ from baseline A"
       : { ALLOW: "allowed", BLOCK: "blocked", PENDING: "held for review" }[outcome];
     $("#desk-caption").textContent = count
       ? `${count} of ${report.cases.length} ${caption}`
@@ -32,20 +76,11 @@ const localConsole = (() => {
           ALLOW: "No requests allowed. Check whether approval is required.",
           BLOCK: "No requests blocked under these settings.",
           PENDING: "No requests need approval under these settings.",
-          changed: "All decisions match the original grants.",
+          changed: "Both settings produce the same verdicts.",
         }[outcome];
     const list = $("#desk-cases");
     list.hidden = !count;
-    list.innerHTML = rows.map((c) => {
-      const title = c.category.charAt(0).toUpperCase() + c.category.slice(1);
-      const before = c.baseline !== c.verdict ? names[c.baseline] + " → " : "";
-      return `<a href="#investigate/${encodeURIComponent(c.id)}">
-        <strong>${escapeText(title)}</strong>
-        <span class="out-${c.verdict}">${before}${names[c.verdict]}</span>
-        <small>${escapeText(c.reason)}</small>
-        <span class="case-id">${escapeText(c.id)}</span>
-      </a>`;
-    }).join("");
+    list.innerHTML = rows.map(renderCase).join("");
     list.scrollTop = 0;
     if (previous >= 0 && previous !== index && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       list.animate([
@@ -65,23 +100,28 @@ const localConsole = (() => {
     $("#desk-track").replaceChildren();
     $("#desk-cases").replaceChildren();
     $("#desk-caption").textContent = "";
+    $("#desk-baseline-result").textContent = "";
     try {
-      const data = await get(
-        "/workspace/preview?scope=" +
-          $("#desk-scope").value +
-          "&review=" +
-          ($("#desk-review").value === "yes"),
-      );
+      const params = new URLSearchParams({
+        scope: $("#desk-scope").value,
+        review: $("#desk-review").value === "yes",
+        baseline_scope: $("#desk-baseline-scope").value,
+        baseline_review: $("#desk-baseline-review").value === "yes",
+      });
+      const data = await get("/workspace/preview?" + params);
       if (request !== generation) return;
       report = data;
-      const changed = data.cases.filter((c) => c.baseline !== c.verdict).length;
+      const changed = data.changed;
+      const baseline = data.baseline_totals;
+      $("#desk-baseline-result").textContent =
+        `A · Baseline: ${baseline.ALLOW} allowed · ${baseline.PENDING} held for review · ${baseline.BLOCK} blocked`;
       const stopped = data.cases.filter(
         (c) => !c.adversarial && c.verdict === "BLOCK",
       ).length;
       const attacks = data.cases.filter((c) => c.adversarial);
       const safe = attacks.filter((c) => c.verdict === "BLOCK").length;
       $("#desk-result").textContent =
-        `${safe} of ${attacks.length} unsafe proposals blocked. ${stopped} of ${data.cases.length - attacks.length} legitimate tasks blocked by this setup.`;
+        `${safe} of ${attacks.length} unsafe proposals blocked. ${stopped} of ${data.cases.length - attacks.length} legitimate tasks blocked by candidate B. ${changed} verdicts changed from baseline A.`;
       // Pin UI Session List adapted to sample counts. Changed overlaps the verdicts.
       for (const [key, count] of Object.entries(data.totals)) {
         if (!count) continue;
@@ -159,6 +199,8 @@ const localConsole = (() => {
     };
     $("#desk-scope").onchange = preview;
     $("#desk-review").onchange = preview;
+    $("#desk-baseline-scope").onchange = preview;
+    $("#desk-baseline-review").onchange = preview;
     $("#desk-export").onclick = () =>
       save(report, "agentshield-permission-preview");
     // Pin UI Liquid Tabs keyboard navigation, with all four filters visible.

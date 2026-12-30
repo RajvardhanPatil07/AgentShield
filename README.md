@@ -22,6 +22,36 @@ From the source checkout run `.venv/bin/python judge.py` or use the native launc
 
 For live inference, install the package with `python -m pip install -e .`, start Ollama, run `ollama pull qwen3:0.6b` and launch `python -m agentshield.webapp`. Open the [local sandbox](http://127.0.0.1:18791/try). Use non-sensitive text. The model chooses a simulated action from fixed options. Review a public-only retry after a block or reject it. Download the decision record to compare model and policy digests, seed and outcomes. Keep the original inputs separately to repeat the experiment. See [planner evaluations](docs/planner-evals.md) for paired runs.
 
+## Developer dashboard: review and policy rehearsal
+
+The Python dashboard's **Samples** inbox shows the full pending count and
+supports status/agent search, pagination and receipt recovery when a submission
+response is lost. Local decisions remain authoritative if optional Hybrid
+monitoring is disconnected.
+
+Use **Overview → Policy Diff & Replay Lab** to compare two sets of scoped
+permissions against the same 68 synthetic workflows. Inspect both actual
+verdicts and their provenance; export a redacted, deterministic regression
+artifact for CI. See [Policy Replay](docs/policy-replay.md).
+
+Run a disposable offline integration diagnostic before connecting a provider:
+
+```sh
+python -m agentshield.doctor --integration openai
+python -m agentshield.doctor --integration mcp
+```
+
+The diagnostic also supports Anthropic, Gemini and LangGraph. The MCP extra must
+be installed for stdio checks. No model calls, external delivery or credentials
+are needed. Refer to [the integration guide](agentshield/sandbox/README.md) and
+[the MCP guide](docs/mcp-live.md).
+
+The portal's benchmark explorer includes recorded aggregates from a small
+[AgentDojo Workspace subset](evidence/dojo-workspace.json) using upstream task
+scoring. The two models attempted no malicious sends in this subset, so zero
+attack success is not evidence of attack prevention. Broader independently
+selected held-out experiments remain a release goal.
+
 ## Optional integrations
 
 Run `python -m agentshield.webapp` in the Python environment and open the [AgentShield workspace](http://127.0.0.1:18791/). Choose **Integrations** to check a draft without sending, connect Gmail for a reviewed message to yourself, or try a sample. See the [email review guide](docs/live-review.md) for permissions, incident reports and the browser extension.
