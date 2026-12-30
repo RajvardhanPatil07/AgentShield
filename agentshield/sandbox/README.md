@@ -1,4 +1,4 @@
-# Start the AgentShield dashboard
+# Start the AgentShield 1.0.0 dashboard
 
 Extract the whole ZIP. Install Python 3.12 with pip and venv. Double-click
 `Start AgentShield.command` on macOS or `Start AgentShield.bat` on Windows.
