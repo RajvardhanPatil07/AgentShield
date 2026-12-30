@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import install_auth
 from .gateway import Gateway
-from .hybrid import database
+from .hybrid import DEFAULT_CLOUD_EVENT_LIMIT, database, retention_limit
 from .samples import invalid_request, response_policy, samples
 from .workspace import router, sandbox
 
@@ -56,6 +56,7 @@ def create_app():
     data.mkdir(parents=True, exist_ok=True, mode=0o700)
     path = data / "devices.sqlite3"
     path.touch(mode=0o600, exist_ok=True)
+    event_limit = retention_limit("AGENTSHIELD_CLOUD_EVENT_LIMIT", DEFAULT_CLOUD_EVENT_LIMIT, 100)
     with database(path) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY,expires INTEGER);
@@ -64,6 +65,14 @@ def create_app():
             PRIMARY KEY(device,event));
         CREATE INDEX IF NOT EXISTS recent_events ON events(device,occurred DESC);
         """)
+        # Migrate old databases to the documented per-device metadata retention limit.
+        db.execute(
+            """DELETE FROM events WHERE rowid IN (
+            SELECT event_row FROM (SELECT rowid AS event_row,
+            row_number() OVER (PARTITION BY device ORDER BY rowid DESC) AS position FROM events)
+            WHERE position>?)""",
+            (event_limit,),
+        )
 
     options = dict(docs_url=None, redoc_url=None, openapi_url=None)
     app = FastAPI(**options)
@@ -133,13 +142,21 @@ def create_app():
                 "INSERT OR IGNORE INTO events VALUES(?,?,?,?)",
                 [(device[0], e.event, e.status, e.occurred) for e in body.events],
             )
+            db.execute(
+                """DELETE FROM events WHERE device=? AND rowid <= (
+                SELECT rowid FROM events WHERE device=? ORDER BY rowid DESC LIMIT 1 OFFSET ?)""",
+                (device[0], device[0], event_limit),
+            )
         return {"accepted": len(body.events)}
 
     @web.get("/connection")
     def list_devices(request: Request):
         with database(path) as db:
             devices = [
-                dict(d) for d in db.execute("SELECT id,name,seen FROM devices ORDER BY seen DESC")
+                dict(d)
+                for d in db.execute("""SELECT id,name,seen,
+                    (SELECT count(*) FROM events WHERE device=devices.id) AS retained
+                    FROM devices ORDER BY seen DESC""")
             ]
             for d in devices:
                 d["events"] = [
@@ -155,6 +172,7 @@ def create_app():
             "role": request.state.role,
             "devices": devices,
             "preview": preview,
+            "retention_limit": event_limit,
         }
 
     @web.post("/connection/revoke/{ident}")
