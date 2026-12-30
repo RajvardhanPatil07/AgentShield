@@ -93,6 +93,85 @@ with (
                 p.get_by_text("Approve & send", exact=True).click()
                 expect(p.locator("#delivery-list")).not_to_contain_text(message)
                 assert sent[-1] == {"request_id": ident, "message": message}
+                expect(p.locator("#delivery-outcome")).to_contain_text(ident)
+                expect(p.locator("#delivery-outcome")).to_contain_text("not proof of delivery")
+                if name == "chromium":
+                    # Keep all fault injection on synthetic loopback proposals. A
+                    # hanging header or body must not leave approval enabled, but
+                    # emergency pause must still work even when the queue is stale.
+                    pending = str(uuid.uuid4())
+                    agent_headers = {"Authorization": "Bearer " + (root / "agent.key").read_text()}
+                    op_headers = {"Authorization": "Bearer " + (root / "operator.key").read_text()}
+                    assert (
+                        p.request.post(
+                            url + "/outbox/requests",
+                            headers=agent_headers,
+                            data={"id": pending, "message": "Synthetic timeout test"},
+                        ).status
+                        == 201
+                    )
+                    p.click("#delivery-refresh")
+                    expect(p.get_by_text("Approve & send", exact=True)).to_be_enabled()
+
+                    def stall(mode):
+                        p.evaluate(
+                            """mode=>{
+                            const original=window.fetch;
+                            window.fetch=(input, options)=>{
+                                const path=String(input);
+                                if(path.includes('/outbox/control/pause')) window.fetch=original;
+                                if(path.includes('/outbox/requests/page?')) {
+                                    return mode==='headers' ? new Promise(()=>{}) :
+                                      Promise.resolve({status:200,ok:true,json:()=>new Promise(()=>{})});
+                                }
+                                return original(input,options);
+                            };
+                        }""",
+                            mode,
+                        )
+                        p.click("#delivery-refresh")
+                        expect(p.locator("#delivery-error")).to_contain_text(
+                            "timed out", timeout=16000
+                        )
+                        expect(p.locator("#delivery-stop")).to_have_text("Pause & revoke")
+                        expect(p.locator("#delivery-stop")).to_be_enabled()
+
+                    stall("headers")
+                    expect(p.get_by_text("Approve & send", exact=True)).to_be_disabled()
+                    p.click("#delivery-stop")
+                    expect(p.locator("#delivery-outcome")).to_contain_text("paused")
+                    expect(p.locator("#delivery-stop")).to_have_text("Resume")
+                    assert (
+                        p.request.get(
+                            url + "/outbox/requests/" + pending + "/receipt", headers=agent_headers
+                        ).json()["status"]
+                        == "revoked"
+                    )
+
+                    # With stale paused state, refuse to guess that Resume is
+                    # safe. The only available emergency mutation is another pause.
+                    stall("body")
+                    p.click("#delivery-stop")
+                    expect(p.locator("#delivery-stop")).to_have_text("Resume")
+                    assert p.request.get(url + "/outbox/requests", headers=op_headers).json()[
+                        "paused"
+                    ]
+                    p.click("#delivery-stop")
+                    expect(p.locator("#delivery-stop")).to_have_text("Pause & revoke")
+
+                    # Auth failures must immediately clear review text and lock
+                    # the console, even if the response body isn't useful.
+                    p.route(
+                        "**/outbox/requests/page?*",
+                        lambda route: route.fulfill(status=401, body="expired"),
+                        times=1,
+                    )
+                    expect(p.locator("#delivery-board")).to_be_hidden(timeout=7000)
+                    expect(p.locator("#delivery-login")).to_be_visible()
+                    expect(p.locator("#delivery-list")).to_be_empty()
+                    p.fill("#delivery-key", (root / "operator.key").read_text())
+                    p.click("#delivery-login button")
+                    expect(p.locator("#delivery-board")).to_be_visible()
                 p.click("#delivery-lock")
                 expect(p.locator("#delivery-board")).to_be_hidden()
                 b.close()
