@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title">
+  <title id="title">AgentShield</title>
+  <defs>
+    <radialGradient id="sky" cx=".5" cy=".25" r=".73">
+      <stop stop-color="#133d76"/>
+      <stop offset=".46" stop-color="#0c2046"/>
+      <stop offset="1" stop-color="#050c21"/>
+    </radialGradient>
+    <linearGradient id="ridge">
+      <stop stop-color="#5475ff"/>
+      <stop offset=".45" stop-color="#26dbff"/>
+      <stop offset="1" stop-color="#9786ff"/>
+    </linearGradient>
+    <linearGradient id="summit" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#57e4ff"/>
+      <stop offset="1" stop-color="#0072d4"/>
+    </linearGradient>
+    <pattern id="stars" width="173" height="123" patternUnits="userSpaceOnUse">
+      <g fill="#a1e9ff">
+        <circle cx="16" cy="47" r="1.2"/><circle cx="75" cy="10" r=".8"/>
+        <circle cx="130" cy="78" r="1"/><circle cx="56" cy="113" r=".6"/>
+        <circle cx="149" cy="30" r=".55"/><circle cx="91" cy="65" r=".65"/>
+      </g>
+    </pattern>
+    <path id="contour" d="M-60 150 Q15 180 74 147 T171 129 C223 144 257 224 315 247 S396 293 455 298 Q600 333 758 296 C830 285 875 255 924 202 S1009 102 1066 144 S1159 187 1260 88"/>
+    <g id="band" fill="none" stroke="url(#ridge)" stroke-width="1.4">
+      <use href="#contour"/>
+      <use href="#contour" transform="translate(-6 10)"/>
+      <use href="#contour" transform="translate(-12 20)"/>
+      <use href="#contour" transform="translate(-18 30)"/>
+    </g>
+    <clipPath id="frame"><rect width="1200" height="330" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="330" fill="url(#sky)"/>
+    <rect width="1200" height="330" fill="url(#stars)" opacity=".42"/>
+    <g fill="none" stroke="#6dbeff" opacity=".16">
+      <circle cx="600" cy="102" r="80"/>
+      <circle cx="600" cy="102" r="103" stroke-dasharray="2 8"/>
+    </g>
+    <use href="#band" opacity=".76"/>
+    <use href="#band" transform="translate(-24 40)" opacity=".52"/>
+    <use href="#band" transform="translate(-48 80)" opacity=".32"/>
+    <use href="#band" transform="translate(-72 120)" opacity=".19"/>
+    <path d="M0 115 48 150 105 102 187 169 235 156 328 255 366 282 475 313 M773 303 860 248 891 224 949 164 982 183 1118 81 1200 150" fill="none" stroke="url(#ridge)" stroke-width="1.5" opacity=".62"/>
+    <g fill="#a4edff">
+      <circle cx="105" cy="102" r="3"/><circle cx="235" cy="156" r="3"/>
+      <circle cx="949" cy="164" r="3"/><circle cx="1118" cy="81" r="3"/>
+    </g>
+    <g transform="translate(536 41) scale(.8)">
+      <path fill="url(#summit)" d="M80 7 109 68 81 53 37 129 7 145Z"/>
+      <path fill="#168ddc" d="M84 65 116 83 153 145 116 127Z"/>
+      <path fill="#43cdff" d="M80 83 100 122 80 110 57 122Z"/>
+    </g>
+    <text x="600" y="250" text-anchor="middle" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="-3" fill="#f5fbff">Agent<tspan fill="#59dfff">Shield</tspan></text>
+  </g>
+</svg>

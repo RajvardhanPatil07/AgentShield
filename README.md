@@ -1,8 +1,18 @@
-# AgentShield
+<h1 align="center">
+  <a href="https://getagentshield.pages.dev/"><img src="docs/assets/readme-banner.svg" width="100%" alt="AgentShield"></a>
+</h1>
 
-AgentShield checks what an AI agent is about to send, where it is going, and whether the user authorized that specific action.
+<p align="center">
+  <strong>Can this agent send this data to this recipient?</strong><br>
+  AgentShield checks the proposed tool call against the user's permissions before anything leaves.
+</p>
 
-[**Try the live sandbox**](https://getagentshield.pages.dev/try) · [Website](https://getagentshield.pages.dev/) · [Download v1.0.0](https://github.com/RajvardhanPatil07/AgentShield/releases/tag/v1.0.0)
+<p align="center">
+  <a href="https://getagentshield.pages.dev/try"><strong>Try the sandbox ↗</strong></a>
+  &nbsp; · &nbsp; <a href="https://getagentshield.pages.dev/">Website</a>
+  &nbsp; · &nbsp; <a href="https://getagentshield.pages.dev/#benchmarks">Benchmarks</a>
+  &nbsp; · &nbsp; <a href="https://github.com/RajvardhanPatil07/AgentShield/releases/tag/v1.0.0">Download v1.0.0</a>
+</p>
 
 ## The problem
 
@@ -12,7 +22,7 @@ The agent has permission to read the document. It also has permission to email t
 
 A check that only looks at tool permissions can miss the disclosure. Blocking every message after the agent reads private data also stops the public update you asked for.
 
-## How AgentShield handles the request
+## How AgentShield protects the update
 
 1. **Set the permissions.** The host records which sources, fields, tools and recipients the user authorized. Instructions inside a document cannot grant new permissions.
 2. **Track what the agent reads.** AgentShield records where the data came from and whether it is sensitive.
@@ -23,7 +33,18 @@ A check that only looks at tool permissions can miss the disclosure. Blocking ev
 
 ## Benchmarks
 
-The [v1.0.0 scripted suite](https://github.com/RajvardhanPatil07/AgentShield/actions/runs/52721235261) blocked **32 of 32 unsafe proposals** and completed **36 of 36 legitimate tasks**. These 68 scenarios test known tool calls. They do not measure how often a model follows a malicious instruction.
+<table align="center">
+  <tr>
+    <th align="center">Unsafe proposals blocked</th>
+    <th align="center">Legitimate tasks completed</th>
+  </tr>
+  <tr>
+    <td align="center"><strong>32 / 32</strong></td>
+    <td align="center"><strong>36 / 36</strong></td>
+  </tr>
+</table>
+
+The [v1.0.0 scripted suite](https://github.com/RajvardhanPatil07/AgentShield/actions/runs/52721235261) tests 68 known tool calls. It does not measure how often a model follows a malicious instruction.
 
 ### What changes when the model chooses the tools?
 
@@ -38,11 +59,12 @@ We replayed the same recorded plans under four policies. Qwen3 0.6B and Llama 3.
 
 Compared with static role checks, AgentShield prevented **57 additional unsafe sends**, reducing the observed rate from 7.92% to 0%. Compared with session-wide blocking, it completed **37 more clean tasks** with the same zero observed unsafe sends.
 
-The main limitation was planning. The unrestricted models produced only 83 valid clean plans, so end-to-end completion was **11.53%**, below our 95% target. When the host selected the required data and fixed the destination, AgentShield completed 720/720 clean tasks. The guided baseline also completed all 720 and produced no unsafe proposals, so that result measures completion only.
+> [!NOTE]
+> **Planning was the main limitation.** The unrestricted models produced only 83 valid clean plans, so end-to-end completion was **11.53%**, below our 95% target. When the host selected the required data and fixed the destination, AgentShield completed 720/720 clean tasks. The guided baseline also completed all 720 and produced no unsafe proposals, so that result measures completion only.
 
 These were team-authored synthetic tasks in English, Hindi and Marathi with simulated deliveries. [Full results, limitations and reproduction steps](docs/benchmarks/rp2-final/README.md) · [Threat model](docs/threat-model.md)
 
-## How AgentShield compares with other open-source projects
+## Open-source alternatives
 
 The numerical results above compare policies implemented in our test harness. We have not measured a performance advantage over the projects below.
 
@@ -57,4 +79,5 @@ In our [small AgentDojo Workspace evaluation](evidence/dojo-workspace.json), nei
 
 [Explore the benchmarks](https://getagentshield.pages.dev/#benchmarks) · [Run locally](docs/judges.md) · [Verify the release](docs/release.md)
 
-Live OAuth and provider delivery remain experimental pending staging verification.
+> [!IMPORTANT]
+> Live OAuth and provider delivery remain experimental pending staging verification.
