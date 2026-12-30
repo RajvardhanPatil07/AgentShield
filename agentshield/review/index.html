@@ -26,6 +26,15 @@
         </div>
       </section>
       <div id="notice" role="status"></div>
+      <div id="request-error" role="alert"></div>
+      <div class="actions">
+        <button id="refresh-state">Refresh status</button>
+      </div>
+      <section class="panel" id="receipt-panel" aria-label="Latest delivery receipt" hidden>
+        <h2>Latest delivery receipt</h2>
+        <p id="delivery-receipt" role="status"></p>
+        <button id="acknowledge-delivery" hidden>Acknowledge uncertain outcome</button>
+      </section>
       <div class="layout">
         <div>
           <section class="panel">
@@ -84,7 +93,9 @@
       </div>
       <footer>
         Session lasts 30 minutes. End it to discard local connections and
-        decisions. Remove Google grants from your Google account settings.
+        decisions and receipts. Verify any uncertain provider outcome before
+        starting another delivery, especially after a restart or expired session.
+        Remove Google grants from your Google account settings.
       </footer>
     </main>
     <dialog id="approval" aria-labelledby="title">
@@ -95,6 +106,7 @@
       <div class="actions">
         <button id="deny">Reject</button
         ><button class="primary" id="approve">Approve</button>
+        <button id="refresh-review">Refresh status</button>
       </div>
       <p id="error" role="alert"></p>
     </dialog>

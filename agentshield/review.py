@@ -82,7 +82,7 @@ class Session:
     def evictable(self, now):
         # Never displace a connected account, a pending approval, or an active operation.
         # Preserve unresolved delivery receipts until ordinary session expiry.
-        receipt = getattr(self, "delivery", None)
+        receipt = self.delivery
         return (
             now - self.last_seen >= ANONYMOUS_IDLE
             and not self.busy
@@ -90,9 +90,7 @@ class Session:
             and not self.pending
             and not (self.oauth and self.oauth[3] > now)
             and not any(expires > now for _, expires in self.accounts.values())
-            and not (
-                receipt and receipt.get("status") in ("SENDING", "UNKNOWN", "sending", "unknown")
-            )
+            and not (receipt and receipt.get("status") in ("SENDING", "UNKNOWN"))
         )
 
 
@@ -189,9 +187,10 @@ def install_review(app, providers=None):
 
     @app.middleware("http")
     async def local(request: Request, call_next):
-        if (
-            request.url.path.startswith(("/review", "/account"))
-            and request.headers.get("host") != "127.0.0.1:18791"
+        if request.url.path.startswith(("/review", "/account")) and (
+            not request.client
+            or request.client.host not in {"127.0.0.1", "::1"}
+            or request.headers.getlist("host") != ["127.0.0.1:18791"]
         ):
             from fastapi.responses import Response
 
@@ -289,26 +288,68 @@ def install_review(app, providers=None):
     async def callback(request: Request):
         s = current(request)
         flow = s.oauth
-        # Supabase validates its own state upstream. The exchange requires this
-        # browser session's single-use PKCE verifier in both modes.
+        params = request.query_params
+        # Supabase validates its own state upstream. Both modes require the
+        # browser session's single-use local PKCE verifier; direct Google also
+        # requires exactly one matching state. Reject mismatched state without
+        # consuming the legitimate flow.
         if (
             not flow
-            or (providers.client_id and request.query_params.get("state") != flow[0])
-            or flow[3] <= time.monotonic()
+            or s.oauth_busy
+            or (providers.client_id and params.getlist("state") != [flow[0]])
+            or len(params.getlist("state")) > 1
         ):
             raise HTTPException(400, "Invalid or expired Google sign-in")
+        if flow[3] <= time.monotonic() or s.expires <= time.monotonic():
+            s.oauth = None
+            raise HTTPException(400, "Invalid or expired Google sign-in")
         s.oauth = None
-        _, service, verifier, _ = flow
+        _, service, verifier, deadline = flow
+        codes = params.getlist("code")
+        errors = params.getlist("error")
+        if errors and not codes and len(errors) == 1:
+            s.log(service, "FAILED", "check_consent_and_account")
+            return RedirectResponse("/review", 303)
+        if (
+            errors
+            or len(codes) != 1
+            or not 1 <= len(codes[0]) <= 4096
+            or any(not 33 <= ord(c) <= 126 for c in codes[0])
+        ):
+            s.log(service, "FAILED", "check_consent_and_account")
+            raise HTTPException(400, "Invalid sign-in callback")
+        if s.pending or s.busy:
+            s.log(service, "FAILED", "check_consent_and_account")
+            return RedirectResponse("/review", 303)
+        s.oauth_busy = True
         try:
-            account = await providers.connect(service, request.query_params["code"], verifier)
-            if sessions.get(request.cookies.get(COOKIE)) is not s or s.pending or s.busy or s.oauth:
+            account = await asyncio.wait_for(
+                providers.connect(service, codes[0], verifier), timeout=25
+            )
+            if (
+                sessions.get(request.cookies.get(COOKIE)) is not s
+                or s.pending
+                or s.busy
+                or s.oauth
+                or time.monotonic() >= min(s.expires, deadline)
+            ):
                 raise ValueError
             if any(a.subject != account.subject for k in SCOPES if (a := s.account(k))):
                 raise ValueError
             s.accounts[service] = (account, time.monotonic() + account.lifetime - 30)
             s.log(service, "CONNECTED", "google_consent")
-        except (KeyError, ValueError, TypeError, httpx.HTTPError):
+        except (
+            KeyError,
+            ValueError,
+            TypeError,
+            AttributeError,
+            OverflowError,
+            TimeoutError,
+            httpx.HTTPError,
+        ):
             s.log(service, "FAILED", "check_consent_and_account")
+        finally:
+            s.oauth_busy = False
         return RedirectResponse("/review", 303)
 
     @app.post("/review/action")
@@ -331,6 +372,14 @@ def install_review(app, providers=None):
             raise HTTPException(
                 409,
                 "Check the provider and acknowledge the uncertain receipt before starting another external review",
+            )
+        if (
+            op in ("review", "export")
+            and s.expires - time.monotonic() <= DELIVERY_TIMEOUT_SECONDS + 10
+        ):
+            raise HTTPException(
+                409,
+                "Session expires soon. End this session and reconnect before starting an external review.",
             )
         if op == "acknowledge":
             if (
@@ -404,6 +453,10 @@ def install_review(app, providers=None):
                 raise HTTPException(409, "Review unavailable. Refresh to check the outcome.")
             service = pending["service"]
             s.pending = None
+            if op == "approve" and s.expires - time.monotonic() <= DELIVERY_TIMEOUT_SECONDS + 10:
+                delivery_status(s, "EXPIRED")
+                s.log(service, "EXPIRED", "session_expiring")
+                return state(s)
             if op == "deny":
                 delivery_status(s, "DENIED")
                 s.log(service, "DENIED", "operator_denied")

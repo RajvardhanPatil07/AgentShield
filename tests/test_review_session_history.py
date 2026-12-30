@@ -86,6 +86,8 @@ def test_protected_session_not_evictable():
         {"pending": {"expires": 1050.0}},
         {"oauth": ("nonce", "gmail", "verifier", 1050.0)},
         {"accounts": {"gmail": (object(), 1050.0)}},
+        {"delivery": {"status": "UNKNOWN"}},
+        {"delivery": {"status": "SENDING"}},
     ):
         session = review.Session(2000.0, last_seen=0, **state)
         assert not session.evictable(now)
