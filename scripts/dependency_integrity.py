@@ -63,7 +63,7 @@ def pip_environment():
 
 def pip(python, *arguments, env=None, **options):
     return subprocess.run(
-        [str(python), "-I", "-m", "pip", *arguments],
+        [str(python), "-I", "-X", "utf8", "-m", "pip", *arguments],
         env=env if env is not None else pip_environment(),
         check=True,
         **options,

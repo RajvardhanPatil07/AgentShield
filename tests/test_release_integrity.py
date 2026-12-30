@@ -72,3 +72,14 @@ def test_launcher_receives_hashed_requirements_for_offline_install(tmp_path, mon
     assert lock.read_text() == f"sample==1.0 --hash=sha256:{WHEEL.sha256}\n"
     assert env["PIP_NO_INDEX"] == env["PIP_REQUIRE_HASHES"] == "1"
     assert requirements.read_text() == "sample==1.0\n"
+
+
+def test_pip_inspection_forces_utf8_even_when_isolated(monkeypatch):
+    from scripts import dependency_integrity as integrity
+
+    def inspect(command, **options):
+        assert command[1:] == ["-I", "-X", "utf8", "-m", "pip", "inspect", "--local"]
+        assert options["encoding"] == "utf-8"
+
+    monkeypatch.setattr(integrity.subprocess, "run", inspect)
+    integrity.pip("python", "inspect", "--local", capture_output=True, encoding="utf-8")
