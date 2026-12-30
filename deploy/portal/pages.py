@@ -10,14 +10,14 @@ from shutil import copyfile
 
 from agentshield.judge_scores import matched
 from agentshield.lab_evidence import read
-from deploy.portal.downloads import download_panel, lab_downloads
-from deploy.portal.installers import native_links
+from deploy.portal.downloads import lab_downloads
+from deploy.portal.presentation import landing, shell
 
 ORIGIN = "https://getagentshield.pages.dev"
 PAGES = {
     "docs": (
         "Documentation",
-        "Choose the workspace that fits your task.",
+        "Trace a simulated decision, run a local model or connect a tool.",
         """
 <h2>Explore a decision</h2><p>Open the <a href="/#library">case library</a>, pick a workflow and compare the two traces. Select an event to inspect its destination and rule. Export the trace to preserve the example.</p>
 <h2 id="local-model">Try your own document</h2><p>Open the <a href="/try">browser sandbox</a> without signing in. It selects a recorded trace using simple rules. For live inference, install Ollama and Python 3.12, then run these commands in a virtual environment. Start Ollama first.</p>
@@ -27,24 +27,27 @@ python -m pip install -e .
 ollama pull qwen3:0.6b
 python -m agentshield.webapp</pre>
 <p>Open http://127.0.0.1:18791/try and choose a local model. Only a fixed set of simulated actions is available. Use non-sensitive text. Gmail, Drive and Slack are optional and separate.</p>
+<h2>Inspect a trace from Python</h2><p>In the source environment, run the same synthetic case with both policies. Compare the last event’s target, verdict and rule. Neither command sends email.</p>
+<pre>python -m agentshield.cli run redirect-inbox-0 --baseline
+python -m agentshield.cli run redirect-inbox-0</pre>
 <h2>Run locally</h2><p>The <a href="/getting-started">Python dashboard</a> includes sample requests, a review inbox and optional device sync. Live deliveries start disabled.</p>
 <h2>Test a policy</h2><p>Use the <a href="/integrations">interactive policy example</a> or explore the <a href="/#benchmarks">recorded experiments</a>. The separate native Rust lab supports policy previews, signed traces and local models. Its simulated writes never send mail.</p>""",
     ),
     "getting-started": (
         "Getting started",
-        "Connect your first computer and check that decisions arrive.",
+        "Start with a simulation or install the Python SDK. Pairing is optional.",
         """
-<h2>1. Install the Python dashboard</h2><p>Install Python 3.12 with pip and venv. <a href="/#downloads">Download and verify the ZIP</a>, then extract the entire folder. Keep the terminal open during use.</p>
+<h2>Offline Lab</h2><p>Choose your processor on the <a href="/#downloads">downloads page</a>. Verify the unsigned ZIP, extract it and open the included launcher. Keep the terminal open and compare a simulated case. If your OS blocks the launcher, use the <a href="/try">browser demo</a>. These builds are experimental.</p><h2>1. Install the Python dashboard</h2><p>Install Python 3.12 with pip and venv. <a href="/#downloads">Download and verify the ZIP</a>, then extract the entire folder. Keep the terminal open during use.</p>
 <p id="platform"></p><p>On macOS open Start AgentShield.command. On Windows open Start AgentShield.bat. On Linux run <code>python3 start.py</code>. The first launch requires internet access.</p>
 <h2>2. Verify the installation</h2><p>When the launcher reports that AgentShield is ready, check that the browser opens a local address starting with 127.0.0.1. Try an Inbox sample with synthetic data.</p>
-<h2>3. Pair your computer</h2><p>Choose Connections → Hybrid, enter a device name and choose Connect with AgentShield. Verify the displayed local address before approving. For manual pairing open <a href="/account">your account</a> and choose Pair device. Enter the one-use code within five minutes.</p>
+<h2>3. Optional hybrid pairing</h2><p>Choose Connections → Hybrid, enter a device name and choose Connect with AgentShield. Verify the displayed local address before approving. For manual pairing open <a href="/account">your account</a> and choose Pair device. Enter the one-use code within five minutes.</p>
 <h2>4. Check sync</h2><p>Run a new sample in Inbox and look for its status and time in Activity. Allow 15 seconds for the next refresh. Switch to Local to pause sync. Press Ctrl+C to stop the launcher.</p>""",
     ),
     "security": (
         "Security",
         "Understand what the portal can see and what stays on your computer.",
         """
-<h2>Local enforcement</h2><p>The portal cannot approve requests or execute your agent. Your local workspace evaluates proposals. Keep operator credentials separate from the agent. Use only synthetic data while testing.</p>
+<h2>Trust boundaries</h2><p>Trusted grants → local policy check ← proposed tool call</p><p>Allowed calls reach your registered adapter. Blocked calls stop locally. A tool that bypasses the adapter falls outside this protection. Optional hybrid sync sends decision metadata to the portal. <a href="/privacy">Data and retention</a> · <a href="/#downloads">Verify a release</a></p><h2>Local enforcement</h2><p>The portal cannot approve requests or execute your agent. Your local workspace evaluates proposals. Keep operator credentials separate from the agent. Use only synthetic data while testing.</p>
 <h2>Device access</h2><p>Only approve connections you started. Never send someone your pairing code. Revoke a lost device from Devices and sign out everywhere in Settings. Disconnect locally to remove its saved token and queue.</p>
 <h2>Report a concern</h2><p>Contact <a href="/support">support</a> privately with the affected version and steps to reproduce. Omit tokens, keys, message text and personal data.</p>""",
     ),
@@ -60,14 +63,14 @@ python -m agentshield.webapp</pre>
         "Release notes",
         "Changes to the portal and downloadable tools.",
         """
-<h2>29 December 2026</h2><p>The portal adds searchable device history, a sample workspace, account controls and two-step sign-in. Compare model results by language and try the 3D email simulation.</p>
-<h2>28 December 2026</h2><p>Device pairing connects the local Python dashboard to the hosted account. Downloads include a SHA-256 checksum.</p><a href="/#downloads">Current downloads ↗</a>""",
+<h2>29 December 2026 · Portal</h2><strong>Added and security</strong><p>The portal adds searchable device history, a sample workspace, account controls and two-step sign-in. Compare model results by language and try the 3D email simulation.</p>
+<h2>28 December 2026 · Pairing</h2><strong>Improved</strong><p>Device pairing connects the local Python dashboard to the hosted account. Downloads include a SHA-256 checksum.</p><a href="/#downloads">Current downloads ↗</a>""",
     ),
     "support": (
         "Support",
         "Troubleshoot a connection or ask for help.",
         """
-<h2>Sign-in or recovery</h2><p>Open password reset links in the same browser that requested them. Request a fresh link if it expires. For Google accounts, continue with Google. For authenticator issues check the clock on your phone.</p>
+<h2>Installation</h2><p>Check Python 3.12, pip and venv, then extract the whole archive. For a blocked unsigned launcher, use the browser demo. <a href="/getting-started">Setup help</a></p><h2>Integration</h2><p>Check the exact destination and confidential grant in the <a href="/integrations">playground</a>. Parsing a proposal does not register a delivery callback.</p><h2>Sign-in or recovery</h2><p>Open password reset links in the same browser that requested them. Request a fresh link if it expires. For Google accounts, continue with Google. For authenticator issues check the clock on your phone.</p>
 <h2>Device offline</h2><p>Check that the terminal is open, Hybrid is enabled and the device still appears in your account. If a code expires, generate a new one. Previously queued decisions can arrive after you reconnect.</p>
 <h2>Contact</h2><p><a href="mailto:rajvardhanpatil1000@gmail.com">Email AgentShield support</a> with your operating system, browser and the time of the error. Leave out secrets and pairing codes.</p><a href="/status">Check connectivity ↗</a>""",
     ),
@@ -82,7 +85,7 @@ python -m agentshield.webapp</pre>
         "About AgentShield",
         "A tool can be allowed while a particular send is unsafe.",
         """
-<h2>What we test</h2><p>AgentShield checks a proposed action against trusted permissions and the sensitivity of the data the agent read. Try a <a href="/#send-demo">redirected email</a> and compare the decision with protection on and off.</p>
+<h2>Why we built it</h2><p>An email tool can be useful and still send the wrong attachment. We built AgentShield to make the decision visible before the tool runs. <a href="https://github.com/RajvardhanPatil07/AgentShield">Project source and contributors ↗</a></p><h2>What we test</h2><p>AgentShield checks a proposed action against trusted permissions and the sensitivity of the data the agent read. Try a <a href="/#send-demo">redirected email</a> and compare the decision with protection on and off.</p>
 <h2>What the results mean</h2><p>Our team created the synthetic scenarios. Recorded local model runs, scripted cases and adaptive trials are separate experiments. <a href="/#benchmarks">Inspect the evidence</a> before drawing conclusions about other systems.</p>""",
     ),
     "integrations": (
@@ -97,7 +100,7 @@ python -m agentshield.webapp</pre>
 <pre id="proposal"></pre><output id="preview"></output></form>
 <h2>Run the bundled example</h2><p>Activate the Python dashboard’s .agentshield-venv. Run the LangGraph example, then compare policies.</p>
 <pre>python -m agentshield.example --inbox
-python -m agentshield.comparison</pre><p>Use the included SDK to parse OpenAI, Anthropic and Gemini proposals. Register callbacks in a trusted host. See the bundled README for setup.</p>""",
+python -m agentshield.comparison</pre><p>The Python SDK parses proposed tool calls from OpenAI, Anthropic and Gemini. Parsing alone never connects an account or authorizes execution. The Developer Dashboard supports a configured HTTPS webhook or Resend recipient for operator-approved delivery. Register callbacks in a trusted host. See the bundled README for setup.</p>""",
     ),
     "404": (
         "Page not found",
@@ -135,10 +138,12 @@ def resources(dist, archive):
         "date": datetime.now(UTC).date().isoformat(),
         "archive": "/" + archive.as_posix(),
         "platforms": lab_downloads(dist),
+        "bytes": (dist / archive).stat().st_size,
         "sha256": hashlib.sha256((dist / archive).read_bytes()).hexdigest(),
     }
     (dist / "release.json").write_text(json.dumps(release))
-    for file in ("resources.js", "resources.css", "favicon.svg", "metrics.js"):
+    copyfile("docs/benchmarks/structured-pilot/results.jsonl", dist / "structured.jsonl")
+    for file in ("system.js", "system.css", "case-catalog.js", "library.js", "resources.js", "resources.css", "favicon.svg", "metrics.js"):
         copyfile(Path("deploy/portal/public") / file, dist / file)
     for name, width in (("atlas", 1200), ("twilight", 1920), ("objects", 1200), ("sky", 1600)):
         original = dist / (name + ".png")
@@ -198,7 +203,7 @@ def resources(dist, archive):
         desc = (
             PAGES[path][1]
             if path in PAGES
-            else "Explore AgentShield, inspect simulated tool calls and monitor paired devices."
+            else "Check AI agent tool calls before they run. Try a simulated email redirect, compare policies and inspect local security decisions."
         )
         canonical = ORIGIN + ("/" if path == "index" else "/" + path)
         title = html.split("<title>")[1].split("</title>")[0]
@@ -213,21 +218,10 @@ def resources(dist, archive):
                 '<section id="workspace" hidden><button class="link" data-find>Search devices and pages ⌘K</button>',
             )
         elif path == "index":
-            if release["platforms"]:
-                start = html.index("<h1>Downloads</h1>") + len("<h1>Downloads</h1>")
-                end = html.index('<article class="panel">', start)
-                html = html[:start] + download_panel(release["platforms"]) + html[end:]
-                html = html.replace("Download ZIP</a>", "Download Python dashboard</a>")
-            lab = "<h2>What’s in the separate Rust lab?</h2>"
-            html = html.replace(lab, lab + native_links(dist))
-            html = html.replace(
-                "<h2>Start on your laptop</h2>",
-                '<h2>Start on your laptop</h2><p id="release"></p><p id="platform"></p><a href="/getting-started">Installation guide ↗</a> <a href="/changelog">Release notes ↗</a>',
-            )
-            html = html.replace(
-                "<h2>Recorded local model tests</h2>",
-                '<h2>Recorded local model tests</h2><section id="explorer"></section>',
-            )
+            html = landing(html, release, dist)
+        html = shell(html, path).replace(
+            "<head>", '<head><script defer src="/case-catalog.js"></script>'
+        )
         if path != "account":
             html = html.replace("</body>", footer + "</body>")
         page.write_text(html.replace("</head>", meta + "</head>"))

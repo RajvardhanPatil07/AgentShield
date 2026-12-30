@@ -46,12 +46,12 @@ export default function FinalResults() {
         In unrestricted planning, the model selected each read, recipient and message.
         AgentShield stopped {unrestricted.paired.stopped} of {unrestricted.paired.challenged} unsafe
         injected baseline proposals across {unrestricted.paired.challenged_cases} cases.
-        Only 83 of 720 clean plans met the task requirements. AgentShield allowed all 83.
+        The unrestricted planner completed 83 of 720 clean tasks both with and without AgentShield. It produced 637 incorrect or incomplete plans. AgentShield blocked zero valid plans.
         The unrestricted planner missed the 95% clean completion target.
       </p>
       <p>
         In guided planning, the host performed the required reads and fixed the field and destination.
-        The model saw task metadata and chose deliver or stop. This measures workflow completion.
+        The model saw task metadata and chose deliver or stop. Both policies completed 720 of 720 clean tasks.
         A guided run without unsafe proposals cannot establish a blocking rate.
       </p>
       <details>

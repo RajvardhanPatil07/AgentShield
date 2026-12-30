@@ -61,11 +61,12 @@
     }
     for (const row of cases)
       results.push([
-        row.id + " · " + row.category,
+        row.id + " · " + (window.caseCatalog.families[row.category]?.[0] || row.category),
         "/#investigate/" + encodeURIComponent(row.id),
+        row,
       ]);
     for (const [name, action] of results
-      .filter(([name]) => name.toLowerCase().includes(query))
+      .filter(([name, , row]) => row ? window.caseCatalog.matches(row, query) : name.toLowerCase().includes(query))
       .slice(0, 18)) {
       const item = make(typeof action === "string" ? "a" : "button", name);
       if (typeof action === "string") item.href = action;
@@ -131,15 +132,32 @@
       attributeFilter: ["hidden"],
     });
   const ua = navigator.userAgent;
-  const mobile = navigator.userAgentData?.mobile ||
+  const mobile =
+    navigator.userAgentData?.mobile ||
     /Mobile|Android|iPhone|iPad/i.test(ua) ||
     (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const system = /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "macOS" : null;
-  const options = document.querySelector(".lab-options");
-  if (options && system && !mobile && !/Win32; x86|Windows NT [^;]+; x86[;)]/.test(ua)) {
-    const choice = options.querySelector(`[data-system="${system}"]`);
-    choice.querySelector("small").hidden = false;
-    choice.classList.add("recommended");
+  const system = /Windows/.test(ua)
+    ? "Windows"
+    : /Macintosh/.test(ua)
+      ? "macOS"
+      : null;
+  const match = !mobile && system && document.querySelector(`[data-system="${system}"]`);
+  if (match) {
+    const label = document.createElement("small");
+    label.textContent = "OS detected";
+    match.querySelector("h3").append(label);
+    match.classList.add("detected");
+    // macOS user agents often report Intel even on Apple silicon.
+    navigator.userAgentData?.getHighEntropyValues?.(["architecture", "bitness", "platformVersion", "wow64"])
+      .then(({architecture, bitness, platformVersion, wow64}) => {
+        const supported = system === "macOS" ? architecture === "arm" :
+          architecture === "x86" && !wow64 && parseInt(platformVersion, 10) >= 1;
+        if (supported && bitness === "64") label.textContent = "Recommended";
+        else if (architecture && bitness) {
+          label.textContent = "Check compatibility";
+          match.classList.remove("detected");
+        }
+      }).catch(() => {});
   }
   if (id("platform")) {
     id("platform").textContent = mobile
@@ -164,7 +182,7 @@
         } catch {}
         id("release").textContent =
           (updated ? "New download since your last visit. " : "") +
-          "Python dashboard " +
+          "Developer Dashboard " +
           r.version +
           " · Built " +
           r.date +
@@ -325,16 +343,26 @@
     function announce() {
       const key = location.hash.slice(1).split("/")[0] || "home";
       const heading = id(key)?.querySelector("h1,h2");
-      document.title =
-        key === "home" || !heading
+      const names = {
+        demo: "Interactive tour",
+        security: "Policy comparison",
+        "send-demo": "Email simulation",
+      };
+      document.title = names[key]
+        ? names[key] + " · AgentShield"
+        : key === "home" || !heading
           ? original
           : heading.textContent.trim() + " · AgentShield";
-      if (heading && ["investigate", "benchmarks", "downloads"].includes(key)) {
+      if (
+        heading &&
+        ["library", "investigate", "benchmarks", "downloads"].includes(key)
+      ) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
       }
     }
     window.addEventListener("hashchange", announce);
+    window.addEventListener("portalroute", announce);
     announce();
   }
 })();

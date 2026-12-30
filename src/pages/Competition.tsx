@@ -2551,6 +2551,9 @@ function Workspace({ setup }) {
                             <option value="script">Scripted replay</option>
                             {setup.models.map((m) => (
                               <optgroup key={m} label={m}>
+                                {setup.structured_planner && (
+                                  <option value={"structured|" + m}>Structured · {m}</option>
+                                )}
                                 <option value={"planner|" + m}>
                                   Live · {m}
                                 </option>
@@ -2589,6 +2592,9 @@ function Workspace({ setup }) {
                             </Pick>
                           )}
                         </section>
+                        {engine.startsWith("structured|") && (
+                          <p>The model plans the reads, source and destination before opening any files. The host checks the plan, retries a mismatch once and copies the exact requested field. The policy still checks the proposed send.</p>
+                        )}
                         {engine.startsWith("guided|") && (
                           <p>The host reads the required sources in order and binds the exact field and recipient. The model chooses whether to deliver or stop without seeing raw source text.</p>
                         )}
@@ -2682,7 +2688,7 @@ function Workspace({ setup }) {
                               " · seed " +
                               data.planner.options.seed
                             : data.model
-                              ? (data.engine === "guided" ? "Guided model · " : "Local model · ") +
+                              ? (data.engine === "guided" ? "Guided model · " : data.engine === "structured" ? "Structured model · " : "Local model · ") +
                                 data.model +
                                 " · " +
                                 (data.planner.status || "adaptive")

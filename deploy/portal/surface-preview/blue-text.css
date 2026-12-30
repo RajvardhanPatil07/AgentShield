@@ -1,0 +1,23 @@
+/* Alternative lettering only. The button surfaces and their labels stay intact. */
+html body, html body #workspace {
+  --portal-accent: #528cff;
+}
+html body :is(#home, #content) :is(h1,h2) em,
+html body #home .opening h1 em,
+html body #home .featured-cases .case-title,
+html body #home #security #models tr:first-child td:nth-child(2) {
+  background-image:linear-gradient(#4c84fb, #3271f5 50%, #2b6cf3);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+}
+html body #home #security #models tr:first-child td:nth-child(2) {
+  background-image:linear-gradient(#4c84fb, #3271f5 50%, #2b6cf3),linear-gradient(#101e30,#101e30);
+  background-clip:text,padding-box;
+  -webkit-background-clip:text,padding-box;
+}
+@media (forced-colors:active) {
+  #home .case-title, #home #security #models tr:first-child td:nth-child(2) {
+    -webkit-text-fill-color:CanvasText;
+  }
+}

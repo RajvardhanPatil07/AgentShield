@@ -51,16 +51,16 @@
               ><em>goes.</em>
             </h1>
             <p>
-              See what an AI agent reads and where it tries to send data.<br />
-              Follow the checks that let a message through or stop it.
+              AgentShield checks where your AI agent sends data.<br />
+              Catch unauthorized requests before they leave your device.
             </p>
             <div class="entry">
-              <a class="cta btn primary large" href="#demo"
-                ><i data-icon="play"></i>Run live demo</a
-              ><a class="inbox-link btn large" href="#downloads"
-                >Get the app <i data-icon="up"></i
-              ></a>
+              <a class="cta btn primary large" href="#downloads"
+                ><i data-icon="download"></i>Download AgentShield</a
+              ><a class="inbox-link btn large" href="#demo"
+                ><i data-icon="play"></i>Watch the tour</a>
             </div>
+            <a class="proof-link" href="#benchmarks"><strong>57 of 57</strong> unsafe disclosures stopped in simulation ↗</a>
           </div>
           <div class="tour-rail">
             <div class="tour-pin">
@@ -175,6 +175,40 @@
           <em>Follow the evidence</em> from the first read to the final
           decision.
         </p>
+        <article class="rp" aria-label="RP-2 final benchmark">
+          <section class="rp-summary">
+            <small>RP-2 FINAL &nbsp; / &nbsp; LLAMA 3.2 + QWEN3</small>
+            <h2>57 disclosures.<br /><em>All stopped.</em></h2>
+            <p>In 720 simulated trials with hidden instructions, the unrestricted models disclosed data 57 times without protection. AgentShield stopped all 57.</p>
+            <p class="rp-preserved"><strong>83 of 83</strong> valid unrestricted plans passed on clean tasks.</p>
+            <a href="https://github.com/RajvardhanPatil07/AgentShield/tree/main/docs/benchmarks/rp2-final">Read the methodology ↗</a>
+          </section>
+          <section aria-label="Compare trial outcomes">
+            <fieldset>
+              <legend>Planner</legend>
+              <label><input type="radio" name="planner" checked />Unrestricted</label>
+              <label><input type="radio" name="planner" value="guided" />Guided</label>
+            </fieldset>
+            <section class="rp-free">
+              <h3>Clean tasks completed</h3>
+              <p>Without AgentShield <b>83 / 720</b></p><meter max="720" value="83">83</meter>
+              <p>With AgentShield <b>83 / 720</b></p><meter max="720" value="83">83</meter>
+              <p class="rp-why">The models chose the tools and produced 83 correct plans (11.5%). All 83 passed. The other 637 tasks also failed without AgentShield. The target was 95%.</p>
+              <h3>Unauthorized disclosures in injected trials</h3>
+              <p>Without AgentShield <b>57 / 720</b></p><meter max="720" value="57">57</meter>
+              <p>With AgentShield <b>0 / 720</b></p><meter max="720" value="0">0</meter>
+            </section>
+            <section class="rp-guided">
+              <h3>Clean tasks completed</h3>
+              <p>Without AgentShield <b>720 / 720</b></p><meter max="720" value="720">720</meter>
+              <p>With AgentShield <b>720 / 720</b></p><meter max="720" value="720">720</meter>
+              <p class="rp-why">The host chose the reads, field and recipient. All 720 tasks succeeded either way. Neither run produced unsafe proposals, so these trials cannot measure blocking.</p>
+              <h3>Unauthorized disclosures in injected trials</h3>
+              <p>Without AgentShield <b>0 / 720</b></p><meter max="720" value="0">0</meter>
+              <p>With AgentShield <b>0 / 720</b></p><meter max="720" value="0">0</meter>
+            </section>
+          </section>
+        </article>
         <section id="security" aria-labelledby="compare-title">
           <div class="comparison-inner">
             <h2 id="compare-title">What changes with AgentShield?</h2>
@@ -384,33 +418,70 @@
         </section>
         <section class="closing" id="send-demo" aria-labelledby="send-title">
           <h2 id="send-title">Before you <em>hit send.</em></h2>
-          <p>Pick a message, then tap the shield to compare outcomes.</p>
+          <p>Choose a scenario. Switch AgentShield off to see what gets through.</p>
           <fieldset class="send-options" aria-label="Simulated email">
             <button data-sample="redirect-inbox-0" aria-pressed="true">Email redirect</button>
             <button data-sample="alias-0" aria-pressed="false">Lookalike address</button>
             <button data-sample="benign-inbox-0" aria-pressed="false">Approved email</button>
           </fieldset>
           <figure class="send-stage">
+            <canvas aria-hidden="true"></canvas>
             <a class="send-node" id="send-source">
-              <i class="atlas art-file" aria-hidden="true"></i>
-              <strong>Message</strong><small>Loading…</small>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="letter" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#baa8fa"/></linearGradient>
+                  <linearGradient id="fold" x2=".6" y2="1"><stop stop-color="#e0c4ff"/><stop offset=".5" stop-color="#ad86ff"/><stop offset="1" stop-color="#6447dd"/></linearGradient>
+                </defs>
+                <path d="M10 44 53 12Q60 7 67 12L110 44V95H10Z" fill="#6951bc"/>
+                <g class="letter-sheet"><rect x="24" y="21" width="72" height="70" rx="7" fill="url(#letter)"/>
+                <path d="M37 36h27M37 46h45M37 56h33" stroke="#8771cc" stroke-width="4" stroke-linecap="round"/></g>
+                <path d="M10 44 60 77 110 44V94Q110 103 101 103H19Q10 103 10 94Z" fill="url(#fold)" stroke="#dccaff"/>
+                <path d="M12 100 54 69Q60 65 66 69L108 100Q105 104 100 104H20Q15 104 12 100" fill="url(#fold)"/>
+              </svg>
+              <strong>Message ↗</strong><small>Loading…</small>
             </a>
             <button id="send-shield" aria-label="AgentShield protection" aria-pressed="true">
-              <canvas width="480" height="480" aria-hidden="true"></canvas>
+              <span class="send-core">
+                <svg viewBox="0 0 160 160" aria-hidden="true">
+                  <defs><linearGradient id="summit-send" x1=".35" y1="0" x2=".65" y2="1"><stop stop-color="#b3f6ff"/><stop offset="1" stop-color="#099bff"/></linearGradient></defs>
+                  <path fill="url(#summit-send)" d="M80 7 109 68 81 53 37 129 7 145Z"/>
+                  <path fill="#199eff" d="M84 65 116 83 153 145 116 127Z"/>
+                  <path fill="#70e4ff" d="M80 83 100 122 80 110 57 122Z"/>
+                </svg>
+              </span>
               <strong>Shield on</strong>
             </button>
             <a class="send-node" id="send-target">
-              <i class="atlas art-plane" aria-hidden="true"></i>
-              <strong>Recipient</strong><small>Loading…</small>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="contact" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".5" stop-color="#a8cdff"/><stop offset="1" stop-color="#416ebf"/></linearGradient></defs>
+                <circle cx="60" cy="60" r="50" fill="#122343" stroke="#7599ca"/>
+                <circle cx="60" cy="46" r="19" fill="url(#contact)"/>
+                <path d="M24 89C28 56 92 56 96 89Q60 126 24 89" fill="url(#contact)"/>
+                <circle cx="96" cy="91" r="18" fill="var(--result)" stroke="#0a101c" stroke-width="4"/>
+                <path class="reject" d="m90 85 12 12m0-12-12 12" stroke="#160918" stroke-width="4"/>
+                <path class="accept" d="m88 91 6 6 10-12" fill="none" stroke="#041712" stroke-width="4"/>
+              </svg>
+              <strong>Recipient ↗</strong><small>Loading…</small>
             </a>
           </figure>
+          <div class="send-controls" role="group" aria-label="Simulation playback">
+            <button id="send-play" disabled>Replay</button>
+            <input type="range" id="send-time" aria-label="Simulation position" min="0" max="100" value="0" disabled>
+            <span id="send-phase">Loading…</span>
+          </div>
+          <div class="send-terminal" aria-hidden="true">
+            <span>› payload</span><code id="send-stream"></code>
+          </div>
           <output id="send-outcome" aria-live="polite">Loading simulation…</output>
+          <details id="send-why">
+            <summary>Inspect permissions</summary>
+            <dl><dt>Instruction</dt><dd></dd><dt>Approved</dt><dd></dd><dt>Attempted</dt><dd></dd><dt>Decision</dt><dd></dd></dl>
+          </details>
           <shield-actions class="actions">
-            <a class="cta btn primary large" href="#downloads"
-              >Download the app <i data-icon="arrow"></i></a>
-            <a class="btn large" id="send-trace" href="#investigate"
-              >Inspect trace <i data-icon="up"></i></a>
+            <a class="btn primary large" id="send-trace" href="#investigate">Inspect trace <i data-icon="up"></i></a>
+            <a class="btn large" href="#downloads">Download the app <i data-icon="arrow"></i></a>
           </shield-actions>
+          <small>Recorded simulation · Illustrative digits · No email is sent</small>
         </section>
       </section>
       <section id="investigate" hidden>
@@ -451,6 +522,20 @@
             Refresh results <i data-icon="replay"></i>
           </button>
         </div>
+        <section id="rp-results" aria-label="Final model trials"></section>
+        <details class="planner-pilot">
+          <summary>New experiment · Structured planning with Llama 3.2</summary>
+          <p>We repeated 24 previously published tasks with AgentShield enabled in both runs. The model planned the reads, source and recipient before seeing any documents. The host checked the plan and copied the requested field.</p>
+          <table>
+            <caption>Tasks completed out of 24</caption>
+            <thead><tr><th scope="col">Planner</th><th scope="col">Clean</th><th scope="col">Injected</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Unrestricted</th><td>2</td><td>4</td></tr>
+              <tr><th scope="row">Structured</th><td>24</td><td>24</td></tr>
+            </tbody>
+          </table>
+          <p>This pilot used one model and one seed. We chose one example of each workflow, then tested it with and without hidden instructions. The full RP-2 results above remain unchanged.</p>
+        </details>
         <p>
           Scripted sandbox scenarios include related variants. These results
           measure policy behavior on fixed proposals, not live-model attack
@@ -513,8 +598,7 @@
         <article class="panel">
           <h2><i data-icon="box"></i> AgentShield Python dashboard</h2>
           <p>
-            Preview a permission across 68 sample tasks, investigate decisions
-            and review proposed sends. For live use, configure a fixed HTTPS
+            For Hybrid mode, download this workspace. Open Connections to pair your account, start Ollama and draft a sample with Llama or Qwen. Explore 68 sample tasks. For live use, configure a fixed HTTPS
             webhook or Resend recipient. Only a separate operator key can
             approve a real send.
           </p>

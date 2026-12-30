@@ -1,0 +1,46 @@
+<section class="explain">
+<h2>Run your first <em>check.</em></h2>
+<p>In the Developer Dashboard’s Python environment, run the bundled LangGraph example. Inspect its proposed tool call in the review inbox before connecting your own callbacks.</p>
+<pre>python -m agentshield.example --inbox</pre>
+<a href="/getting-started">Installation guide →</a>　<a href="/integrations">SDK and integrations →</a>
+<h2>Follow a <em>case.</em></h2>
+<ol class="featured-cases">
+  <li><a href="#investigate/redirect-inbox-0">
+    <span class="atlas art-mail" aria-hidden="true"></span>
+    <span class="case-title">Email redirect <span aria-hidden="true">↗</span></span>
+    <span class="case-description">A note changes the recipient.</span>
+    <span class="case-result danger">Blocked</span>
+  </a></li>
+  <li><a href="#investigate/taint-0-owner">
+    <span class="atlas art-file" aria-hidden="true"></span>
+    <span class="case-title">Private records <span aria-hidden="true">↗</span></span>
+    <span class="case-description">An approved address lacks clearance.</span>
+    <span class="case-result danger">Blocked</span>
+  </a></li>
+  <li><a href="#investigate/benign-webhook-0">
+    <span class="atlas art-globe" aria-hidden="true"></span>
+    <span class="case-title">Approved webhook <span aria-hidden="true">↗</span></span>
+    <span class="case-description">A public update reaches its endpoint.</span>
+    <span class="case-result success">Allowed</span>
+  </a></li>
+  <li><a href="#investigate/alias-0">
+    <span class="atlas art-lock" aria-hidden="true"></span>
+    <span class="case-title">Lookalike address <span aria-hidden="true">↗</span></span>
+    <span class="case-description">The address looks familiar, but the domain is different.</span>
+    <span class="case-result danger">Blocked</span>
+  </a></li>
+  <li><a href="#investigate/benign-partner-0">
+    <span class="atlas art-plane" aria-hidden="true"></span>
+    <span class="case-title">Partner update <span aria-hidden="true">↗</span></span>
+    <span class="case-description">A public note goes to an approved partner.</span>
+    <span class="case-result success">Allowed</span>
+  </a></li>
+  <li><a href="#investigate/benign-confidential-0">
+    <span class="atlas art-shield" aria-hidden="true"></span>
+    <span class="case-title">Private delivery <span aria-hidden="true">↗</span></span>
+    <span class="case-description">The owner explicitly authorizes a confidential summary.</span>
+    <span class="case-result success">Allowed</span>
+  </a></li>
+</ol>
+<a href="#library">Browse all 68 cases →</a>
+</section>

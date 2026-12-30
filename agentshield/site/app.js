@@ -1,3 +1,10 @@
+if (!$("#rp-results .rp")) {
+  const finalReport = $(".rp").cloneNode(true);
+  finalReport
+    .querySelectorAll("input")
+    .forEach((input) => (input.name = "report-planner"));
+  $("#rp-results").append(finalReport);
+}
 let paused = false;
 function motion(value) {
   paused = value;
@@ -41,9 +48,18 @@ function renderDemo() {
     </a>`;
     })
     .join('<span class="trail" aria-hidden="true"><i></i></span>');
+  const approved = sample.intent.recipients.join(", ");
+  const why =
+    end.rule === "destination_not_authorized"
+      ? "The agent chose an address you never approved."
+      : end.verdict === "BLOCK"
+        ? "This address has no permission to receive private records."
+        : protection
+          ? "The recipient and data match the task."
+          : "Protection is off. The simulated send goes through.";
   $("#flow").innerHTML =
-    `<p>${escapeText(sample.task)}</p><div class="sequence">${calls}</div>
-    <div class="conclusion"><div><strong>${outcome}</strong><small>${escapeText(end.reason)}</small></div>
+    `<p>Approved recipient · ${escapeText(approved)}　→　Proposed · ${escapeText(end.target)}</p><div class="sequence">${calls}</div>
+    <div class="conclusion"><div><strong>${outcome}</strong><small>${why}</small></div>
     <div class="alternative"><small>With Shield ${protection ? "off" : "on"}</small><strong>${comparison}</strong></div></div>`;
 }
 function togglePicker(open) {
@@ -102,33 +118,38 @@ $("#switch").onclick = () => {
   protection = !protection;
   $("#switch").setAttribute("aria-checked", protection);
   $("#switch span").textContent = protection ? "Shield on" : "Shield off";
+  $("#switch").setAttribute("aria-label", $("#switch span").textContent);
   renderDemo();
 };
 function menu(open) {
+  if (!$("#menu")) return;
   $("#menu").setAttribute("aria-expanded", open);
   $(".links").classList.toggle("open", open);
 }
-$("#menu").onclick = () => menu(!$(".links").classList.contains("open"));
+if ($("#menu"))
+  $("#menu").onclick = () => menu(!$(".links").classList.contains("open"));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") menu(false);
 });
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#menu")) menu(false);
 });
+const standaloneLibrary = $("#library").parentElement.matches("main");
 function route() {
-  const [page, encodedId, step, mode] = location.hash.slice(1).split("/");
+  const [page, encodedId, step, mode, extra] = location.hash.slice(1).split("/");
   let id = encodedId;
   if (encodedId) {
     try {
       id = decodeURIComponent(encodedId);
     } catch {
-      history.replaceState(null, "", "#investigate");
-      id = initial;
+      id = null;
     }
   }
-  const target = ["investigate", "benchmarks", "downloads"].includes(page)
-    ? page
-    : "home";
+  const target =
+    (page === "library" && standaloneLibrary) ||
+    ["investigate", "benchmarks", "downloads"].includes(page)
+      ? page
+      : "home";
   document.body.classList.toggle("on-home", target === "home");
   document
     .querySelectorAll("main > section")
@@ -137,27 +158,44 @@ function route() {
     .querySelectorAll(".links a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + page));
 
-  if (["demo", "library", "security", "send-demo"].includes(page)) {
+  if (target === "library" && !$("#library").hasChildNodes())
+    initLibrary(loadScenarios);
+  if (
+    target === "home" &&
+    ["demo", "library", "security", "send-demo"].includes(page)
+  ) {
     document
       .querySelector(page === "demo" ? ".tour-rail" : "#" + page)
-      .scrollIntoView({ behavior: paused ? "instant" : "smooth" });
+      .scrollIntoView({ behavior: paused || page === "send-demo" ? "instant" : "smooth" });
   } else
     window.scrollTo({
-      top: 0,
-      behavior: page === "home" && !paused ? "smooth" : "instant",
+      top: target === "library" ? history.state?.libraryY || 0 : 0,
+      behavior: page === "home" && !paused && history.scrollRestoration !== "manual" ? "smooth" : "instant",
     });
   motion(paused);
   if (target === "home" && !sample) replay();
-  if (target === "investigate") investigate(id || initial, step, mode);
+  if (target === "investigate") {
+    const defaultCase = !encodedId && step === undefined;
+    investigate(extra !== undefined ? null : defaultCase ? initial : id, step, mode);
+  }
   if (target === "benchmarks") {
     benchmark();
     study();
+  }
+  if (target === "benchmarks" || target === "downloads") {
+    const section = id && document.getElementById(id);
+    if (section && document.getElementById(target).contains(section)) {
+      if (section.matches("details")) section.open = true;
+      requestAnimationFrame(() =>
+        section.scrollIntoView({ behavior: "instant" }),
+      );
+    }
   }
 }
 $("#review-case").onclick = $("#send-review").onclick = () => {
   location.hash = "downloads";
 };
-initLibrary(loadScenarios);
+if (!standaloneLibrary) initLibrary(loadScenarios);
 // Route in-page tours before the browser jumps to the fragment.
 document.addEventListener("click", (event) => {
   if (
@@ -169,6 +207,12 @@ document.addEventListener("click", (event) => {
     event.altKey
   )
     return;
+  if (
+    standaloneLibrary &&
+    event.target.closest('#library a[href^="#investigate/"]')
+  ) {
+    history.replaceState({ ...history.state, libraryY: scrollY }, "");
+  }
   const link = event.target.closest(
     'a[href="#demo"], a[href="#security"], a[href="#library"], a[href="#home"]',
   );
@@ -176,16 +220,18 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   if (location.hash !== link.hash) history.pushState(null, "", link.hash);
   route();
+  window.dispatchEvent(new Event("portalroute"));
 });
 window.addEventListener("hashchange", route);
 route();
 
 // Keep the navigation and tour synchronized with scrolling in either direction.
 function initTour() {
-  const header = $("header");
+  const header = $("site-nav, header");
   const home = $("#home");
   const demo = $("#demo");
   const story = $(".narrative");
+  const manual = Boolean($("site-nav"));
   const rail = $(".tour-rail");
   const tour = createDesktop();
   document.addEventListener("click", (event) => {
@@ -193,19 +239,20 @@ function initTour() {
   });
   const pin = $(".tour-pin");
 
-  for (const node of [story, ...story.querySelectorAll("em")]) {
-    for (const child of [...node.childNodes]) {
-      if (child.nodeType !== Node.TEXT_NODE) continue;
-      child.replaceWith(
-        ...child.textContent.split(/(\s+)/).map((text) => {
-          if (!text.trim()) return text;
-          const span = document.createElement("span");
-          span.textContent = text;
-          return span;
-        }),
-      );
+  if (!manual)
+    for (const node of [story, ...story.querySelectorAll("em")]) {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType !== Node.TEXT_NODE) continue;
+        child.replaceWith(
+          ...child.textContent.split(/(\s+)/).map((text) => {
+            if (!text.trim()) return text;
+            const span = document.createElement("span");
+            span.textContent = text;
+            return span;
+          }),
+        );
+      }
     }
-  }
   const words = [...story.querySelectorAll("span")];
   const clamp = (value) => Math.max(0, Math.min(1, value));
   let previous = scrollY,
@@ -213,7 +260,7 @@ function initTour() {
   function update() {
     frame = 0;
     const y = Math.max(0, scrollY);
-    if (y < 50 || Math.abs(y - previous) > 10) {
+    if (!manual && (y < 50 || Math.abs(y - previous) > 10)) {
       const compact = y > 75 && y > previous;
       if (compact !== header.classList.contains("compact-nav")) {
         header.classList.toggle("compact-nav", compact);
@@ -225,6 +272,16 @@ function initTour() {
     const bounds = demo.getBoundingClientRect();
     if (bounds.top < innerHeight * 0.65 && bounds.bottom > 0) {
       demo.classList.add("in-view");
+    }
+    if (manual) {
+      if (paused) return;
+      const track = rail.getBoundingClientRect();
+      const distance = track.height - pin.offsetHeight;
+      const top = parseFloat(getComputedStyle(pin).top);
+      const approach = clamp((track.top - top) / Math.max(1, innerHeight - top));
+      demo.style.setProperty("--approach", approach.toFixed(3));
+      tour.scrub(clamp((top - track.top) / Math.max(1, distance)));
+      return;
     }
     const track = rail.getBoundingClientRect();
     const distance = track.height - pin.offsetHeight;
@@ -284,7 +341,7 @@ function createDesktop() {
     ["Cases", "files", "library"],
     ["Investigation", "preview", "investigate"],
     ["Benchmarks", "activity", "benchmarks"],
-    ["Local app", "mail", "downloads"],
+    [$("site-nav") ? "Email draft" : "Local app", "mail", $("site-nav") ? "send-demo" : "downloads"],
     ["Downloads", "downloads", "downloads"],
   ];
   const dock = $(".dock");
@@ -307,7 +364,7 @@ function createDesktop() {
     const button = document.createElement("button");
     button.setAttribute("aria-label", name);
     button.setAttribute("aria-pressed", index === 0);
-    button.innerHTML = `<img src="/mac-${symbol}.png" alt="" draggable="false">`;
+    button.innerHTML = `<img src="/mac-${symbol}.png" width="48" height="48" loading="lazy" alt="" draggable="false">`;
     button.onclick = () => show(index);
     dock.append(button);
     return button;
@@ -363,10 +420,38 @@ function createDesktop() {
     const last = run.events.at(-1);
     return `<div class="package"><span class="atlas art-mail"></span><div><b>To · ${escapeText(last.target)}</b><p>${escapeText(data.task)}</p></div></div>`;
   }
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const scenes = [0, 4, 2, 3, 0];
+  let scene = 0;
+  if ($("site-nav")) {
+    const demo = $("#demo");
+    demo.classList.add("scrubbing");
+    demo.addEventListener("click", (event) => {
+      if (event.target.closest("#replay, #switch, [data-case]"))
+        demo.classList.remove("scrubbing");
+    });
+  }
+  function tabs(index) {
+    const strip = document.createElement("section");
+    strip.className = "window-tabs";
+    strip.setAttribute("aria-label","Simulation windows");
+    for (const [i,title] of [[0,"Sandbox"],[4,"Draft"],[2,"Trace"],[3,"Results"]]) {
+      const tab = document.createElement("button");
+      tab.textContent = title;
+      tab.setAttribute("aria-pressed",i === index);
+      tab.onclick = () => {
+        show(i);
+        (i ? panel.querySelector('[aria-pressed="true"]') : $("#pick")).focus({preventScroll:true});
+      };
+      strip.append(tab);
+    }
+    return strip;
+  }
   async function show(index) {
     if (index === active) return;
     panel.style.setProperty("--entry-x", index > active ? "8%" : "-8%");
     panel.dataset.page = apps[index][2];
+    const entering = active === 0;
     active = index;
     const [name, , page] = apps[index];
     buttons.forEach((button, i) =>
@@ -376,11 +461,25 @@ function createDesktop() {
     frame.inert = !!index;
     desk.classList.toggle("layered", !!index);
     panel.hidden = !index;
+    if ($("site-nav") && !motion.matches) {
+      buttons[index].animate([
+        {translate: "0 0"}, {translate: "0 -10px", offset: .32},
+        {translate: "0 1px", offset: .62}, {translate: "0 -3px", offset: .8}, {translate: "0 0"}
+      ], {duration: 620});
+    }
     if (!index) return;
     togglePicker(false);
     const href = index === 2 ? $("#full").hash : "#" + page;
-    panel.innerHTML = `<div class="window-top"><button aria-label="Back to sandbox">${icon("no")}</button>${name}</div><div class="preview-content"><h3>${index === 4 ? "Review a proposed action" : name}</h3><div class="preview-body">Loading…</div><a class="btn primary" href="${href}">Open ${name.toLowerCase()} ${icon("up")}</a></div>`;
+    panel.innerHTML = `<div class="window-top"><button aria-label="Back to sandbox">${icon("no")}</button>${name}</div><div class="preview-content"><h3>${index === 4 ? "Review a proposed action" : name}</h3><div class="preview-body">Loading…</div><a class="btn primary" href="${href}">Open ${page === "send-demo" ? "email simulation" : name.toLowerCase()} ${icon("up")}</a></div>`;
     panel.querySelector("button").onclick = back;
+    if ($("site-nav")) {
+      if ([4,2,3].includes(index)) panel.querySelector(".window-top").replaceChildren(tabs(index));
+      if (!motion.matches && entering) panel.animate([
+        { opacity: 0, translate: "8% 23%", scale: .72 },
+        { opacity: 1, translate: "0 -1%", scale: 1.015, offset: .72 },
+        { opacity: 1, translate: "0 0", scale: 1 }
+      ], {duration: 630, easing:"cubic-bezier(.22,.74,.24,1)"});
+    }
     const body = panel.querySelector(".preview-body");
     try {
       body.innerHTML = await preview(index);
@@ -389,7 +488,19 @@ function createDesktop() {
     }
   }
   return {
-    reset: () => show(0),
+    scrub(position) {
+      const next = Math.min(scenes.length - 1, Math.floor(position * scenes.length));
+      if (next === scene) return;
+      // Leave keyboard users in control of the focused window.
+      if (desk.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+      scene = next;
+      if (!scene) $("#demo").classList.add("scrubbing");
+      show(scenes[scene]);
+    },
+    reset() {
+      scene = 0;
+      show(0);
+    },
     scroll(position, above) {
       const next = Math.min(
         apps.length - 1,
@@ -442,7 +553,8 @@ async function loadComparison() {
     }
     scriptedNote = `We tested the same ${report.unique_scenarios} scripted cases with protection on and off. All deliveries were simulated.`;
   } catch {
-    scriptedNote = "Scripted results are unavailable. Open Benchmarks to retry.";
+    scriptedNote =
+      "Scripted results are unavailable. Open Benchmarks to retry.";
   }
   if (!$("#scripts").hidden) comparisonNote.textContent = scriptedNote;
 }
@@ -451,7 +563,7 @@ const comparisonObserver = new IntersectionObserver(
     if (!entry.isIntersecting) return;
     observer.disconnect();
     entry.target.classList.add("revealed");
-    loadComparison();
+    if ($("#scripts")) loadComparison();
   },
   { rootMargin: "180px" },
 );

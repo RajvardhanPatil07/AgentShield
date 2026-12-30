@@ -85,9 +85,9 @@ def download_panel(downloads):
           <section data-system="{system}">
             <h3>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="{logo}"/></svg>
-              {system}<small hidden>Recommended</small>
+              {system}
             </h3>
-            <a class="lab-file" href="{href}" download aria-label="Download for {system}" aria-describedby="build-{system}">
+            <a class="lab-file" href="{href}" download aria-label="Download {data['architecture']} · ZIP · {data['bytes'] / 1_000_000:.1f} MB for {system}" aria-describedby="build-{system}">
               <strong>Download</strong>
               <span id="build-{system}">{data["architecture"]} · ZIP · {data["bytes"] / 1_000_000:.1f} MB</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -95,12 +95,12 @@ def download_panel(downloads):
               </svg>
             </a>
             <p>Extract and open <strong>{data["launcher"]}</strong></p>
-            <a class="lab-hash" href="{href}.sha256" aria-label="{system} SHA-256 checksum">SHA-256 checksum</a>
+            <a class="lab-hash" href="{href}.sha256" aria-label="{system} SHA-256 checksum">SHA-256 checksum</a><code class="digest">{data["sha256"]}</code>
           </section>""")
     return f"""
         <article id="lab-downloads">
-          <h2>AgentShield offline lab</h2>
+          <h2>Offline Lab</h2>
           <p>Run simulations and export signed traces. No Python, account or model key required.</p>
-          <section class="lab-options" aria-label="Choose your computer">{"".join(options)}</section>
-          <p>Keep the terminal open while you use the lab in your browser. These preview builds are unsigned.</p>
+          <p class="warning">Unsigned previews · Check your processor before downloading.</p><section class="lab-options" aria-label="Choose your computer">{"".join(options)}</section>
+          <p>Keep the terminal open while you use the lab in your browser. Local simulations only.</p>
         </article>"""

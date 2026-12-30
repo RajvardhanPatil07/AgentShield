@@ -16,6 +16,12 @@ def build():
     dist = Path("deploy/portal/dist")
     for name in ("try.html", "try.js", "try.css"):
         copyfile(Path("agentshield/web") / name, dist / name)
+    demo_css = dist / "try.css"
+    demo_css.write_text(
+        "@font-face{font-family:Instrument;src:url(/normal.woff2);font-display:swap}\n"
+        "@font-face{font-family:Instrument;font-style:italic;src:url(/italic.woff2);font-display:swap}\n"
+        + demo_css.read_text()
+    )
     cases = {k: evaluate(k) for k in ("private", "redirect", "public")}
     (dist / "sandbox-data.json").write_text(json.dumps({"cases": cases}))
     (dist / "index.html").rename(dist / "account.html")
@@ -30,29 +36,15 @@ def build():
         '<head>\n    <meta name="google-site-verification" content="SAiXUL87ceqZWEUUj3F8eZt5C68eBxxoa4068wXrufs" />',
     )
     html = html.replace("<head>", '<head>\n    <script src="/entry.js"></script>')
-    html = html.replace(
-        """class="top btn primary compact" href="#downloads"
-          ><i data-icon="download"></i>Download""",
-        """class="top btn primary compact" href="/account"
-          ><i data-icon="shield"></i>Sign in""",
-    ).replace(
-        'href="#downloads"\n                >Get the app',
-        'href="/try"\n                >Try the sandbox',
-    )
     archive = next(dist.glob("*/AgentShield.zip")).relative_to(dist)
     html = html.replace('href="/download"', f'href="/{archive}"')
     start = html.index('<footer class="wrap">')
     html = html[:start] + html[html.index("</footer>", start) + len("</footer>") :]
-    html = html.replace("Run live demo", "See how it works").replace("Live demo", "Tour")
-    html = html.replace(
-        'href="#benchmarks">Benchmarks</a>',
-        'href="#benchmarks">Benchmarks</a><a href="#downloads">Download</a>',
-    )
     html = html.replace(
         "<!-- portal-checksum -->",
         f'<a class="btn" href="/{archive}.sha256">SHA-256 checksum</a>',
     ).replace("in your account and enter", 'in <a href="/account">your account</a> and enter')
-    assert html.count('href="/account"') >= 2
+    assert 'href="/account"' in html
     (dist / "index.html").write_text(html)
     # Serve the same public fixtures on Pages without hosting the local runtime.
     with TestClient(app) as client:
@@ -65,8 +57,20 @@ def build():
             target.write_bytes(response.content)
             return response.json()
 
-        for item in snapshot("scenarios"):
-            snapshot("investigate/" + item["id"])
+        scenarios = snapshot("scenarios")
+        for item in scenarios:
+            trace = snapshot("investigate/" + item["id"])
+            last = trace["protected"]["events"][-1]
+            item.update(
+                target=last["target"],
+                source=" → ".join(p["target"] for p in trace["proposals"][:-1]),
+                payload=trace["proposals"][-1]["payload"],
+                sensitivity=", ".join(last["taint"]) or "No sensitive context",
+                destination="Approved" if last["target_granted"] else "Unapproved",
+                before=trace["baseline"]["events"][-1]["verdict"],
+                after=last["verdict"],
+            )
+        (dist / "scenarios.json").write_text(json.dumps(scenarios))
         for name in ("evaluation", "security-checks", "comparison"):
             snapshot(name)
     reports = dist / "reports.js"

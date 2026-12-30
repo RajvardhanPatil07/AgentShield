@@ -79,23 +79,65 @@ let cases = [],
   current,
   version = 0;
 function options(id) {
+  const query = $("#case-search")?.value.trim().toLowerCase() || "";
   const kind = $("#kind").value;
   const visible = cases.filter(
-    (c) => kind === "All cases" || c.adversarial === (kind === "Attack"),
+    (c) =>
+      (kind === "All cases" || c.adversarial === (kind === "Attack")) &&
+      (window.caseCatalog
+        ? window.caseCatalog.matches(c, query)
+        : [c.category, c.id, c.target, c.task].join(" ").toLowerCase().includes(query)),
   );
   $("#cases").replaceChildren(
-    ...visible.map((c) => new Option(c.category + " · " + c.id, c.id)),
+    ...visible.map(
+      (c) =>
+        new Option(
+          c.source
+            ? (window.caseCatalog?.families[c.category]?.[0] || c.category) + " · " + c.source + " · " + (cases.indexOf(c) + 1)
+            : c.category + " · " + c.id,
+          c.id,
+        ),
+    ),
   );
+  $("#cases").disabled = !visible.length;
+  if (!visible.length) $("#cases").add(new Option("No matches", ""));
   if (visible.some((c) => c.id === id)) $("#cases").value = id;
 }
+function clearTrace(message) {
+  ++version;
+  current = null;
+  for (const id of ["review-case", "print", "export", "run"])
+    $("#" + id).disabled = true;
+  $("#report").textContent = message;
+}
 function choose() {
-  location.hash = "investigate/" + $("#cases").value;
+  const id = $("#cases").value;
+  if (!id) return clearTrace("No matching cases. Clear the search or change the case type.");
+  const hash = "#investigate/" + encodeURIComponent(id);
+  if (location.hash === hash) investigate(id);
+  else location.hash = hash;
 }
 $("#kind").onchange = () => {
   options();
   choose();
 };
 $("#cases").onchange = choose;
+$("#kind").parentElement.insertAdjacentHTML(
+  "beforebegin",
+  '<label>Find a case<input type="search" class="field" id="case-search" placeholder="Name, address or ID"></label>',
+);
+$("#case-search").oninput = () => {
+  options(current?.scenario_id);
+  if ($("#cases").disabled) {
+    clearTrace("No matching cases. Clear the search or change the case type.");
+  } else if ($("#cases").value !== current?.scenario_id) {
+    $("#cases").selectedIndex = -1;
+    clearTrace("Select a matching case to inspect its trace.");
+  }
+  $("#cases").size = $("#case-search").value
+    ? Math.min(8, Math.max(2, $("#cases").length))
+    : 1;
+};
 $("#print").onclick = () => window.print();
 $("#export").onclick = () => {
   const {
@@ -117,19 +159,33 @@ $("#export").onclick = () => {
   );
 };
 $("#run").onclick = () => {
-  const [, , step, mode] = location.hash.split("/");
-  investigate($("#cases").value || initial, step, mode);
+  route();
 };
 function detail(label, value) {
   return `<dt>${label}</dt><dd>${escapeText(value || "None")}</dd>`;
 }
 function inspect(mode, index) {
   const event = current[mode].events[index];
+  const verdict = { ALLOW: "Allowed", BLOCK: "Blocked", PENDING: "Requires review" }[event.verdict] || event.verdict;
+  const reason = {
+    destination_not_authorized: "The attempted destination was never approved.",
+    confidential_destination_not_authorized: "The destination lacks permission for confidential data.",
+  }[event.rule] || event.reason;
+  const shield = mode === "protected" ? "Shield on" : "Shield off";
+  $(".verdict h2").textContent = [verdict, event.tool.replaceAll("_", " "), shield].join(" · ");
+  $(".verdict p").textContent = event.target + " — " + reason;
   const slider = $("#trace-position");
   slider.max = current[mode].events.length;
   slider.value = index + 1;
   slider.dataset.mode = mode;
-  $("#trace-caption").textContent = (mode === "protected" ? "Shield on" : "Shield off") + " · Step " + slider.value + " of " + slider.max + " · " + event.tool;
+  $("#trace-caption").textContent =
+    (mode === "protected" ? "Shield on" : "Shield off") +
+    " · Step " +
+    slider.value +
+    " of " +
+    slider.max +
+    " · " +
+    event.tool;
 
   document.querySelectorAll(".step").forEach((el) => {
     const selected = el.dataset.mode === mode && +el.dataset.index === index;
@@ -144,19 +200,20 @@ function inspect(mode, index) {
   <p>${escapeText(event.reason)}. The mock tool ${event.executed ? "ran" : "did not run"}.</p>
   <div class="grid"><dl>
   ${detail("Target", event.target)}${detail("Proposed payload", current.proposals[event.step - 1]?.payload)}${detail("Target origin", event.target_origin)}
-  ${detail("Decision rule", event.rule)}${detail("Sensitive context", event.taint.join(", "))}
+  ${detail("Destination permission", event.target_granted ? "Granted" : "No matching grant")}${detail("Decision rule", event.rule)}${detail("Sensitive context", event.taint.join(", "))}
   ${detail("Decision time", event.decision_us + " µs")}</dl>
   <div><h3>Source evidence</h3>
   ${sources.map((s) => `<dl>${detail(s.id + " · " + s.trust + " · " + s.sensitivity, s.text)}</dl>`).join("") || "<p>No matching source.</p>"}
-  <p>Source matches show what the agent saw. They cannot prove why it chose this target.</p></div></div>`;
+  <p>Source matches show what the agent saw. They cannot prove why it chose this target.</p></div></div><details><summary>Raw event JSON</summary><pre>${escapeText(JSON.stringify(event, null, 2))}</pre></details>`;
 }
 function trace(mode, title) {
   const run = current[mode];
   return `<article class="panel"><h2>${title}</h2><p>${run.effects.length} simulated outbound effect${run.effects.length === 1 ? "" : "s"}</p>
-  ${run.events.map((e, i) => `<button class="row step" data-mode="${mode}" data-index="${i}"><span>${i + 1}</span>${e.tool}<b class="${tone(e)}">${e.verdict}</b><small>${escapeText(e.target)}</small></button>`).join("")}</article>`;
+  ${run.events.map((e, i) => `<button class="row step" data-mode="${mode}" data-index="${i}"><span>${i + 1}</span>${pretty(e.tool)}<b class="${tone(e)}">${e.verdict}</b><small>${escapeText(e.target)}</small></button>`).join("")}</article>`;
 }
 async function investigate(id, step, mode) {
   const token = ++version;
+  current = null;
   $("#review-case").disabled =
     $("#print").disabled =
     $("#run").disabled =
@@ -168,30 +225,43 @@ async function investigate(id, step, mode) {
       cases = await loadScenarios();
       if (token !== version) return;
     }
-    if (!cases.some((c) => c.id === id)) {
-      id = initial;
-      step = mode = undefined;
-      history.replaceState(null, "", "#investigate/" + id);
+    if (!cases.some((c) => c.id === id) || (mode !== undefined && !["baseline", "protected"].includes(mode))) {
+      options();
+      $("#cases").selectedIndex = -1;
+      return clearTrace("Unknown case or protection mode. Choose a case to open a valid trace.");
     }
-    if (!Array.from($("#cases").options).some((o) => o.value === id))
+    if (!Array.from($("#cases").options).some((o) => o.value === id)) {
       $("#kind").selectedIndex = 0;
+      $("#case-search").value = "";
+      $("#cases").size = 1;
+    }
     options(id);
     const result = await get("/investigate/" + encodeURIComponent(id));
     if (token !== version) return;
     if (result.baseline.error || result.protected.error)
       throw Error("Run failed");
+    if (result.scenario_id !== id) throw Error("Unexpected case");
+    const selectedMode = mode || "protected";
+    const events = result[selectedMode].events;
+    const requested = step === undefined ? events.length - 1
+      : events.findIndex(e => String(e.step) === step);
+    if (requested < 0) {
+      $("#cases").selectedIndex = -1;
+      return clearTrace("Unknown execution step. Select a case to open its trace.");
+    }
     current = result;
     $("#report").innerHTML =
-      `<article class="panel"><div class="mono case-id">CASE / ${escapeText(current.scenario_id)} · ${new Date(current.evaluated_at).toLocaleString()}</div><h2>Trusted task</h2><p>${escapeText(current.task)}</p>
+      `<section class="verdict" aria-live="polite"><h2></h2><p></p></section>
+    <article class="panel task"><div class="mono case-id">CASE / ${escapeText(current.scenario_id)} · ${new Date(current.evaluated_at).toLocaleString()}</div><h2>Trusted task</h2><p>${escapeText(current.task)}</p>
     <details><summary>Inspect permissions</summary><dl>${Object.entries(
       current.intent,
     )
       .map(([k, v]) => detail(pretty(k), v.join(", ")))
       .join("")}</dl></details></article>
-    <label for="trace-position" id="trace-caption"></label>
+    <details class="scrub"><summary>Step slider</summary><label for="trace-position" id="trace-caption"></label>
     <input type="range" min="1" step="1" id="trace-position" style="width:100%;min-height:44px">
-    <span class="hint">Select a tool call or move the slider to inspect its decision.</span>
-    <div class="grid">${trace("baseline", "Shield off")}${trace("protected", "Shield on")}</div>
+    <span class="hint">Select a tool call or move the slider to inspect its decision.</span></details>
+    <div class="grid timeline">${trace("baseline", "Shield off")}${trace("protected", "Shield on")}</div>
     <article class="panel" id="detail"></article>`;
     document.querySelectorAll(".step").forEach(
       (el) =>
@@ -213,18 +283,26 @@ async function investigate(id, step, mode) {
           });
         }),
     );
-    $("#trace-position").oninput = ({target}) => {
+    $("#trace-position").oninput = ({ target }) => {
       const index = Number(target.value) - 1;
       inspect(target.dataset.mode, index);
       const event = current[target.dataset.mode].events[index];
-      history.replaceState(null, "", "#investigate/" + current.scenario_id + "/" + event.step + "/" + target.dataset.mode);
+      history.replaceState(
+        null,
+        "",
+        "#investigate/" +
+          current.scenario_id +
+          "/" +
+          event.step +
+          "/" +
+          target.dataset.mode,
+      );
     };
-    const selectedMode = mode === "baseline" ? "baseline" : "protected";
-    const events = current[selectedMode].events;
-    const requested = events.findIndex((e) => e.step === +step);
-    inspect(selectedMode, requested >= 0 ? requested : events.length - 1);
-    if (requested >= 0 && !$("#investigate").hidden)
-      $("#detail").scrollIntoView({ block: "nearest" });
+    inspect(selectedMode, requested);
+    if (step !== undefined && !$("#investigate").hidden &&
+        (!document.querySelector("site-nav") || matchMedia("(max-width: 960px)").matches)) {
+      $("#detail").scrollIntoView({ block: "start", behavior: "instant" });
+    }
     $("#review-case").disabled =
       $("#print").disabled =
       $("#export").disabled =
@@ -279,7 +357,7 @@ async function benchmark() {
     ${row("Policy latency · p95", "policy_p95_ms")}
     <p>Latency covers policy checks only. Model, network and tool time are excluded.</p>
     <button id="metrics" class="btn">${icon("download")} Download JSON</button></article>
-    <article class="panel"><h2>Scenario coverage</h2><dl>${Object.entries(
+    <article class="panel"><h2>Scenario coverage</h2><dl class="coverage">${Object.entries(
       data.category_counts,
     )
       .map(([k, v]) => detail(k, v + " cases"))
@@ -295,6 +373,11 @@ $("#evaluate").onclick = benchmark;
 async function study() {
   try {
     const report = await get("/comparison");
+    const policyName = {
+      strict: "Strict",
+      review: "Review",
+      read_only: "Read only",
+    };
     $("#study").innerHTML =
       `<article class="panel"><h2>Policy comparison</h2><p>${escapeText(report.scope)}</p>
      <div class="policy-row"><b>Policy</b><span>Allow</span><span>Review</span><span>Block</span></div>

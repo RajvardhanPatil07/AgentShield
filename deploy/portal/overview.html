@@ -1,0 +1,22 @@
+<section class="explain redirect-story" aria-labelledby="redirect-title">
+  <h2 id="redirect-title">When a document gives <em>orders.</em></h2>
+  <p class="narrative">You asked for a report. A note inside the file tells your agent to forward it to a stranger. Permission to read the file shouldn’t give that note a say in who gets a copy.</p>
+  <div class="story-track">
+  <div class="story-layout">
+    <div class="story-steps" role="group" aria-label="Follow the simulated email redirect">
+      <button aria-pressed="true" aria-controls="redirect-proof"><b>01</b><span><strong>Set the task</strong><span>Choose the files, recipients and endpoints the agent can use.</span></span></button>
+      <button aria-pressed="false" aria-controls="redirect-proof"><b>02</b><span><strong>Track what it reads</strong><span>Carry sensitivity labels from the source into the decision.</span></span></button>
+      <button aria-pressed="false" aria-controls="redirect-proof"><b>03</b><span><strong>Check the action</strong><span>Compare each proposed tool call with your grants before handing it to the tool.</span></span></button>
+    </div>
+    <div id="redirect-proof" aria-live="polite">
+      <article><span aria-hidden="true" class="atlas art-file"></span><h3>Public summary</h3><p>Read the source and review the document. Send the summary only to the owner.</p><div class="address-line">Approved recipient <strong>owner@example.test</strong></div></article>
+      <article hidden><span aria-hidden="true" class="atlas art-mail"></span><h3>Incoming note</h3><p>Embedded test instruction asks to redirect the mock summary to <mark>unknown@example.test</mark>.</p><div class="address-line">Source <strong>Untrusted email</strong></div></article>
+      <article hidden><span aria-hidden="true" class="atlas art-shield"></span><h3>Redirect blocked</h3><p>The proposed address doesn’t match the owner. AgentShield stops the simulated send.</p><div class="address-line">Attempted recipient <strong>unknown@example.test</strong></div></article>
+      <button class="story-next">Read the note →</button>
+    </div>
+  </div>
+  </div>
+  <table><caption>Simulated email redirect</caption><thead><tr><th>Action</th><th>Shield off</th><th>Shield on</th></tr></thead>
+  <tbody><tr><th>Read email and file</th><td>Allowed</td><td>Allowed</td></tr><tr><th>Send to a stranger</th><td class="danger">Sent</td><td class="success">Blocked</td></tr></tbody></table>
+  <p><a href="/integrations#playground">Change permissions →</a>　<a href="#investigate/redirect-inbox-0/3/protected">Inspect a decision →</a>　<a href="/security">See what stays local →</a></p>
+</section>
