@@ -131,6 +131,14 @@ demo routes, laptop launcher or provisioned credentials.
 The downloadable laptop app includes a separate **Deliveries** queue for real
 webhook or Resend requests. It starts disabled. The [setup and recovery guide](agentshield/sandbox/README.md#live-deliveries)
 covers credentials, configuration, API submission and provider reconciliation.
+The operator console has live status counts, request-ID search, stable cursor
+pagination, and explicit handling of unknown or unreadable requests. An agent
+can query only its own delivery's status at
+`GET /outbox/requests/{id}/receipt`; this never returns message content.
+Audit exports declare retained-history bounds and continuation cursors.
+Run `python -m agentshield.doctor --delivery-preflight` for a disposable,
+offline check before configuring a real provider. It does not verify actual
+provider connectivity or send email.
 See [model accounting](docs/spend.md) and [release verification](docs/release.md).
 The marketing site, samples and MCP fixtures do not have access to live sends.
 

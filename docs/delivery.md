@@ -22,3 +22,23 @@ timeout, disconnect, HTTP 408, 409, 429, or other response outside those groups
 leaves the outcome unknown. Check the provider or webhook records before
 attempting another delivery. The transport does not retry, follow redirects,
 read response bodies, or use environment-configured proxies.
+
+## Offline delivery preflight
+
+Before connecting a delivery provider, run the installed package's disposable
+preflight:
+
+```sh
+python -m agentshield.doctor --delivery-preflight
+```
+
+It checks independent approval, restricted-content refusal, a single accepted
+collector attempt, a simulated pre-dispatch audit hold without a send or
+reservation, uncertain-outcome reconciliation without resend, the daily
+reservation budget, and removal of terminal message text from receipts. The
+command uses a temporary SQLite queue and an in-memory fake collector. It does
+not open any configured delivery queue, read provider credentials, contact a
+provider, or send a real message. It emits JSON and exits nonzero if any check
+fails. A passing preflight is not verification of live credentials, network
+connectivity, or final delivery. After enabling a provider, the operator still
+needs to separately configure and approve a safe synthetic test message.

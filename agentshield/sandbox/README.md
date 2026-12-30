@@ -84,6 +84,15 @@ the agent's secret store. The host controls the request ID. Retain it on
 connection errors and check the operator queue before resubmitting.
 Use a synthetic message and your own loopback receiver during acceptance.
 
+If the submission response is lost, retain the original request UUID and use
+`GET /outbox/requests/{id}/receipt` with the same agent key. It returns only
+the status and ID of that agent's own request; unknown or other-agent IDs do
+not reveal a receipt. The operator's real-delivery console has status filters,
+request-ID search, live totals, and anchored pagination. Never automatically
+resend an ambiguous approval. Refresh and verify the recorded outcome first.
+A stale console can request emergency pause, but cannot resume or approve
+until a successful refresh.
+
     import os, uuid, httpx
     request_id = str(uuid.uuid4())
     with httpx.Client(trust_env=False, follow_redirects=False, timeout=5) as client:
@@ -114,7 +123,10 @@ cannot recall a reservation. For emergency shutdown, stop the service and
 revoke the provider token.
 
 Export audit metadata regularly to access-controlled independent storage.
-The export includes the latest 10,000 events. Local records are mutable by
+The export includes up to 10,000 retained events and explicitly reports whether
+more older records exist. Continue with the returned anchor and next_before via
+GET /outbox/audit/page (limit up to 1,000). Each page includes a SHA-256 checksum
+for content verification, not a signature. Local records are mutable by
 the host administrator. Protect backups and keep the key separately. Before
 restoring a snapshot, stop delivery, reconcile provider records and account
 for any newer IDs absent from the snapshot. Never replay a restored queue
