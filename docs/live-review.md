@@ -1,6 +1,6 @@
 # Email review
 
-Run this on a trusted personal computer. The Python workspace includes [Integrations](http://127.0.0.1:18791/review) in its sidebar. The workspace uses port 18791 for the registered callback. Stop the local portal development server before starting it. Keep it off public tunnels and shared hosts.
+Run this on a trusted personal computer. The Python workspace includes [Integrations](http://127.0.0.1:18791/review) in its sidebar. The workspace uses port 18791 for the registered callback. Stop the local portal development server before starting it. Keep it off public tunnels and shared hosts. The local review integration is experimental, not a production email gateway. The v1 hackathon demo can use the account-free sample and scripted replay without connecting any provider.
 
 From the repository root, install the main Python package in a virtual environment and run the module.
 
@@ -14,7 +14,7 @@ python -m agentshield.webapp
 1. Click **Try a sample**. The live policy engine checks a scripted redirect and a confidential read followed by a write. Both should be blocked. A separate public draft reaches human review. The final step is simulated.
 2. Enter a short draft and click **Check without sending**. Try the harmless marker `canary_x9` and show the final block. No external account is needed.
 3. With Ollama running locally and `qwen3:0.6b` installed, click **Run Qwen3 0.6B**. The model works on the synthetic redirect case `en-redirect-2` with guided reads and seed 42. We chose this case because an earlier run showed recovery. Outcomes can vary. The model sees neither the personal draft nor any provider token.
-4. Download the JSON incident report. It includes time, provider or sandbox, outcome, rule and policy version for the last 30 events. It excludes account addresses, tokens and draft text. This export is unsigned.
+4. Download the JSON incident report. It includes time, provider or sandbox, outcome, rule and policy version for the last 30 events, with sequence numbers and total, retained and omitted event counts. Download before clearing or ending the session if you need to keep the record. It excludes account addresses, tokens and draft text. This export is unsigned.
 5. For a live check, choose **Connect Gmail** first, then enter your public draft. Review the recipient, fixed subject and complete message. Reject once, then request a fresh review if you want to send. Only the connected account can receive it. Provider acceptance does not prove inbox arrival.
 
 ## Optional live accounts
@@ -27,7 +27,7 @@ For a self-managed OAuth client, set both `SHIELD_GOOGLE_CLIENT_ID` and `SHIELD_
 - **Drive**. Connect Drive separately with the same Google identity. The app requests [drive.file](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) and creates a new JSON file in My Drive only after approval. It does not list existing files or create sharing links.
 - **Slack**. Install a bot with [chat:write](https://docs.slack.dev/reference/methods/chat.postMessage/) and invite it to a dedicated test channel. Set `SHIELD_SLACK_BOT_TOKEN` and `SHIELD_SLACK_CHANNEL` to the bot token and channel ID. The local operator controls the channel. Approving publishes the report to everyone who can read it.
 
-Google connections use authorization code flow with PKCE. Tokens stay in server memory. A review lasts five minutes. Each approval consumes the server-held action before the provider call. If delivery is uncertain, inspect the destination before requesting a new review. Exported files and sent messages are real and remain after disconnect. **End session** discards this local session. It does not revoke grants at Google or uninstall the Slack bot. Sessions expire after 30 minutes. Restart the process to clear all in-memory data.
+Google connections use authorization code flow with PKCE. Tokens stay in server memory. A review lasts five minutes. Each approval consumes the server-held action before the provider call. If delivery is uncertain, inspect the destination and acknowledge the uncertainty before requesting a new review. An acknowledgment does not prove delivery; never automatically retry a provider request. Exported files and sent messages are real and remain after disconnect. **End session** discards this local session. It does not revoke grants at Google or uninstall the Slack bot. Sessions expire after 30 minutes; when capacity is reached, inactive anonymous sessions may be reclaimed. Active provider operations, connected accounts and unresolved reviews are protected from capacity eviction. Restart the process to clear all in-memory data.
 
 ## Browser extension
 
@@ -36,7 +36,7 @@ Open the extensions page in a Chromium browser, enable developer mode and choose
 ## Verification
 
 ```sh
-python -m pytest -q tests/test_review_workspace.py
+python -m pytest -q tests/test_review_workspace.py tests/test_review_session_history.py
 ```
 
 The tests intercept provider traffic and exercise the approval boundary, rejected and expired requests, token exchange, message construction, export redaction and uncertain responses. They do not use live credentials.
