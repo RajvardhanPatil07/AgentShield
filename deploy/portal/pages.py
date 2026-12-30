@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 import tomllib
 from datetime import UTC, datetime
@@ -11,7 +12,7 @@ from shutil import copyfile
 from agentshield.judge_scores import matched
 from agentshield.lab_evidence import read
 from deploy.portal.downloads import lab_downloads
-from deploy.portal.presentation import landing, shell
+from deploy.portal.presentation import landing, release_source_label, shell
 
 ORIGIN = "https://getagentshield.pages.dev"
 PAGES = {
@@ -20,7 +21,7 @@ PAGES = {
         "Trace a simulated decision, run a local model or connect a tool.",
         """
 <h2>Explore a decision</h2><p>Open the <a href="/#library">case library</a>, pick a workflow and compare the two traces. Select an event to inspect its destination and rule. Export the trace to preserve the example.</p>
-<h2 id="local-model">Try your own document</h2><p>Open the <a href="/try">browser sandbox</a> without signing in. It selects a recorded trace using simple rules. For live inference, install Ollama and Python 3.12, then run these commands in a virtual environment. Start Ollama first.</p>
+<h2 id="local-model">Try your own document</h2><p>Open the <a href="/try">browser sandbox</a> without signing in. It replays a sample or a recorded proposal you explicitly choose; edited text is not evaluated by the public demo. For live inference, install Ollama and Python 3.12, then run these commands in a virtual environment. Start Ollama first.</p>
 <pre>git clone https://github.com/RajvardhanPatil07/AgentShield.git
 cd AgentShield
 python -m pip install -e .
@@ -130,6 +131,32 @@ def benchmarks(dist):
     (dist / "models.json").write_text(json.dumps(groups))
 
 
+def source_revision():
+    """Report the source checkout, not a guessed release or environment SHA."""
+    try:
+        commit = (
+            subprocess.run(
+                ["git", "rev-parse", "--verify", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            .stdout.strip()
+            .lower()
+        )
+        if not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise ValueError("Invalid Git revision")
+        changes = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=normal"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        return {"commit": commit, "dirty": bool(changes.strip())}
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return {"commit": None, "dirty": None}
+
+
 def resources(dist, archive):
     benchmarks(dist)
     version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
@@ -138,12 +165,22 @@ def resources(dist, archive):
         "date": datetime.now(UTC).date().isoformat(),
         "archive": "/" + archive.as_posix(),
         "platforms": lab_downloads(dist),
+        "source": source_revision(),
         "bytes": (dist / archive).stat().st_size,
         "sha256": hashlib.sha256((dist / archive).read_bytes()).hexdigest(),
     }
     (dist / "release.json").write_text(json.dumps(release))
     copyfile("docs/benchmarks/structured-pilot/results.jsonl", dist / "structured.jsonl")
-    for file in ("system.js", "system.css", "case-catalog.js", "library.js", "resources.js", "resources.css", "favicon.svg", "metrics.js"):
+    for file in (
+        "system.js",
+        "system.css",
+        "case-catalog.js",
+        "library.js",
+        "resources.js",
+        "resources.css",
+        "favicon.svg",
+        "metrics.js",
+    ):
         copyfile(Path("deploy/portal/public") / file, dist / file)
     for name, width in (("atlas", 1200), ("twilight", 1920), ("objects", 1200), ("sky", 1600)):
         original = dist / (name + ".png")
@@ -193,6 +230,8 @@ def resources(dist, archive):
         .replace("{{year}}", str(datetime.now(UTC).year))
     )
     for path, (title, desc, content) in PAGES.items():
+        if path == "status":
+            content = release_source_label(release) + content
         (
             dist / (path + ".html")
         ).write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · AgentShield</title><link rel="stylesheet" href="/{archive.parent}/style.css"></head>

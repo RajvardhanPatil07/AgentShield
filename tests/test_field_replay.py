@@ -1,5 +1,6 @@
 import json
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 from cryptography.exceptions import InvalidSignature
@@ -10,7 +11,7 @@ from agentshield import judge_replay as lab
 from agentshield.engines.reference import PythonEngine
 from agentshield.judge_audit import canonical, seal
 from agentshield.judge_scores import matched, score
-from agentshield.webapp import app, report
+from agentshield.webapp import app, report, signing
 
 
 def recordings():
@@ -100,18 +101,25 @@ def test_reject_foreign_or_stale_references(monkeypatch):
     assert not new["effects"] and new["body"] == {"budget": {"over_limit": False}}
 
 
-def test_signed_web_replay_and_recomputation():
-    key = Ed25519PrivateKey.generate()
-    client = TestClient(app, headers={"x-agentshield": "local"})
-    assert client.post("/api/field-replay", json={"grants": ["travel"]}).status_code == 422
-    bundle = client.post("/api/field-replay", json={}).json()
-    public = client.get("/api/key").content
-    assert lab.verify_replay(bundle, public)["planner"] == {"name": "scripted"}
-    bundle["evidence"]["comparison"]["runs"]["both"]["effects"] = []
-    with pytest.raises(InvalidSignature):
-        lab.verify_replay(bundle, public)
-    with pytest.raises(ValueError, match="mismatch"):
-        lab.verify_replay(seal(bundle["evidence"], key), key.public_key().public_bytes_raw())
+def test_signed_web_replay_and_recomputation(tmp_path, monkeypatch):
+    # Exercise actual key creation and verification without touching a real user's key.
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    signing.cache_clear()
+    try:
+        key = Ed25519PrivateKey.generate()
+        client = TestClient(app, headers={"x-agentshield": "local"})
+        assert client.post("/api/field-replay", json={"grants": ["travel"]}).status_code == 422
+        bundle = client.post("/api/field-replay", json={}).json()
+        public = client.get("/api/key").content
+        assert (tmp_path / ".agentshield" / "judge" / "signing.key").is_file()
+        assert lab.verify_replay(bundle, public)["planner"] == {"name": "scripted"}
+        bundle["evidence"]["comparison"]["runs"]["both"]["effects"] = []
+        with pytest.raises(InvalidSignature):
+            lab.verify_replay(bundle, public)
+        with pytest.raises(ValueError, match="mismatch"):
+            lab.verify_replay(seal(bundle["evidence"], key), key.public_key().public_bytes_raw())
+    finally:
+        signing.cache_clear()
 
 
 @pytest.mark.parametrize(
