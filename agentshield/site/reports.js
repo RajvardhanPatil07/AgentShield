@@ -52,9 +52,20 @@ const pretty = (s) => escapeText(s.replaceAll("_", " "));
 const tone = (e) => (e.verdict === "BLOCK" ? "bad" : "good");
 const initial = "redirect-inbox-0";
 async function get(path) {
-  const response = await fetch(path, { cache: "no-store" });
-  if (!response.ok) throw Error("Request failed");
-  return response.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    // Keep the timeout active through body parsing, not just response headers.
+    const response = await fetch(path, { cache: "no-store", signal: controller.signal });
+    if (!response.ok) throw Error("Request failed");
+    return await response.json();
+  } catch (error) {
+    if (controller.signal.aborted)
+      throw Error("Request timed out. Retry when the connection is available.");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 let scenarioRequest;
 function loadScenarios() {
