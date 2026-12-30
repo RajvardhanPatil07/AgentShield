@@ -187,7 +187,7 @@ def test_delivery_rollback(wheel, tmp_path, monkeypatch, enterprise, factory):
             return Outbox(tmp_path, config, key, engine=engine)
         queue = EnterpriseOutbox(tmp_path, config, key, "test", engine=engine)
 
-        def ack():
+        def ack(*, deadline=None):
             with queue.transaction() as db:
                 db.execute("UPDATE audit_sink SET cursor=(SELECT max(seq) FROM journal)")
             return 1

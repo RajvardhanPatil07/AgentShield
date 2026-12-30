@@ -27,6 +27,8 @@ _STATES = {
     "confirmed",
     "not_delivered",
     "revoked",
+    "unreadable",
+    "recovered",
     "pause",
     "resume",
 }
@@ -87,7 +89,11 @@ class AuditSink:
         except (sqlite3.Error, TypeError):
             raise AuditSinkError("Audit ledger unavailable") from None
 
-    def flush(self) -> int:
+    def flush(self, *, deadline=None) -> int:
+        # The caller may supply one absolute deadline for a multi-batch drain.
+        deadline = (
+            min(deadline, time.monotonic() + 15) if deadline is not None else time.monotonic() + 15
+        )
         try:
             with closing(
                 sqlite3.connect(self.service.db_path.with_suffix(".audit-lock.sqlite3"), timeout=0)
@@ -128,8 +134,12 @@ class AuditSink:
                         }
                     )
                 expected = [event["event_id"] for event in events]
-                deadline = time.monotonic() + 15
-                with httpx.Client(trust_env=False, follow_redirects=False, timeout=10) as client:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise AuditSinkError("Audit drain deadline exceeded")
+                with httpx.Client(
+                    trust_env=False, follow_redirects=False, timeout=min(10, remaining)
+                ) as client:
                     with client.stream(
                         "POST",
                         self.url,
@@ -150,6 +160,8 @@ class AuditSink:
                             data += chunk
                             if len(data) > 65536 or time.monotonic() > deadline:
                                 raise AuditSinkError("Invalid audit collector acknowledgment")
+                if time.monotonic() > deadline:
+                    raise AuditSinkError("Audit drain deadline exceeded")
                 try:
                     ack = json.loads(data)
                 except (ValueError, UnicodeError, RecursionError):

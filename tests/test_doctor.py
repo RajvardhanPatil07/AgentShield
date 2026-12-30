@@ -68,3 +68,50 @@ def test_langgraph_diagnostic_does_not_inherit_enabled_trace(monkeypatch, tmp_pa
         assert get_tracing_context()["enabled"] is True
     assert result["ok"] and result["provider_contacted"] is False
     assert requests_seen == []
+
+
+def test_delivery_preflight_ignores_live_configuration(monkeypatch, tmp_path):
+    from agentshield import delivery
+    from agentshield.doctor import diagnose_delivery
+
+    live_folder = tmp_path / "live"
+    live_folder.mkdir()
+    config = live_folder / "config.json"
+    config.write_text("not-a-real-configuration")
+    monkeypatch.setenv("AGENTSHIELD_OUTBOX", str(live_folder))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    network = []
+
+    def no_real_send(*args, **kwargs):
+        network.append(True)
+        raise AssertionError("Preflight must use the fake collector")
+
+    monkeypatch.setattr(delivery, "send", no_real_send)
+    result = diagnose_delivery()
+    assert result["ok"], result
+    assert result["simulated"] and not result["provider_contacted"]
+    assert not result["live_provider_verified"]
+    assert len(result["checks"]) == 7
+    assert not network
+    assert not (tmp_path / ".agentshield").exists()
+    assert list(live_folder.iterdir()) == [config]
+    assert config.read_text() == "not-a-real-configuration"
+    wire = json.dumps(result)
+    assert "synthetic-example-only" not in wire
+    assert "collector.example.test" not in wire
+
+
+def test_delivery_preflight_json(capsys, monkeypatch):
+    monkeypatch.setattr("sys.argv", ["doctor", "--delivery-preflight"])
+    main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] and report["diagnostic"] == "delivery_preflight"
+    assert report["provider_contacted"] is False
+
+
+def test_doctor_modes_are_mutually_exclusive(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["doctor", "--delivery-preflight", "--integration", "openai"])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2

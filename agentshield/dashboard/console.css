@@ -450,6 +450,14 @@ body.desktop-app {
   display: block;
   margin-top: 12px;
 }
+.delivery-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--spacing-3, .75rem);
+  margin-block: var(--spacing-4, 1rem);
+}
+.delivery-filters .field { display: block; width: 100%; min-width: 0; }
+#delivery-audit-warning:empty { display: none; }
 
 /* Policy replay evidence stays in the comparison context instead of navigating
    to the original fixture verdict. Use current theme tokens for both palettes. */

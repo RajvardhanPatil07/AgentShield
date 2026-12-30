@@ -3,7 +3,7 @@
 <title>Delivery review · AgentShield</title><link rel="stylesheet" href="/assets/harbor-surface.css">
 <link rel="stylesheet" href="/assets/style.css">
 <script defer src="/assets/app.js"></script><script defer src="/assets/deliveries.js"></script></head>
-<body><main><header>
+<body data-delivery-enterprise><main><header>
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 160 160" aria-hidden="true">  <defs>    <linearGradient id="summit" x1=".35" y1="0" x2=".65" y2="1">      <stop stop-color="#57e4ff"/>      <stop offset="1" stop-color="#0072d4"/>    </linearGradient>  </defs>  <path fill="url(#summit)" fill-rule="evenodd" d="M80 7 109 68 81 53 37 129 7 145Z"/>  <path fill="#168ddc" fill-rule="evenodd" d="M84 65 116 83 153 145 116 127Z"/>  <path fill="#43cdff" fill-rule="evenodd" d="M80 83 100 122 80 110 57 122Z"/></svg>
   <strong>AgentShield</strong><span>Enterprise</span>
 </header>
@@ -21,16 +21,33 @@
         </form>
         <div id="delivery-error" role="alert"></div>
         <div id="delivery-board" hidden>
+          <p id="delivery-outcome" role="status"></p>
           <div class="actions">
             <button class="btn" id="delivery-refresh">Refresh</button
             ><button class="btn" id="delivery-audit">Export audit</button
+            ><button class="btn" id="delivery-audit-next" hidden>Download next audit page</button
             ><button class="btn" id="delivery-stop">Pause</button
             ><button class="btn" id="delivery-lock">Lock</button>
           </div>
           <div id="delivery-state" class="desk-strip"></div>
+          <p id="delivery-audit-warning" role="status"></p>
           <details><summary>How to read delivery statuses</summary>
             <p>Accepted means the provider received the request. For unknown outcomes, check provider records before marking the result. There are no automatic retries. An audit hold means no provider call was made. Submit a new request after the collector recovers.</p>
           </details>
+          <section class="delivery-filters" aria-label="Filter delivery requests">
+            <label>Request ID<input class="field" type="search" id="delivery-search" maxlength="36" placeholder="Search request ID" /></label>
+            <label>Status<select class="field" id="delivery-status">
+              <option value="attention">Needs attention</option><option value="all">All statuses</option>
+              <option value="pending">Pending</option><option value="unknown">Unknown</option><option value="sending">Sending</option>
+              <option value="unreadable">Unreadable</option><option value="audit_held">Audit held</option><option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option><option value="confirmed">Confirmed</option><option value="not_delivered">Not delivered</option>
+              <option value="denied">Denied</option><option value="blocked">Blocked</option><option value="expired">Expired</option><option value="revoked">Revoked</option>
+            </select></label>
+          </section>
+          <nav class="actions" aria-label="Delivery pages">
+            <button class="btn" id="delivery-prev" disabled>Previous</button><small id="delivery-range" role="status"></small>
+            <button class="btn" id="delivery-next" disabled>Next</button><button class="btn" id="delivery-latest" disabled>Latest</button>
+          </nav>
           <div id="delivery-list"></div>
         </div>
       </main></body></html>

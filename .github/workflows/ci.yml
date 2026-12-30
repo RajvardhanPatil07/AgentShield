@@ -49,6 +49,27 @@ jobs:
           name: native-${{ matrix.os }}-${{ matrix.python }}
           path: target/native/
           if-no-files-found: error
+  independent-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-benchmark-lock.txt
+      - name: Install the separate pinned benchmark environment
+        run: |
+          python -m pip install --no-deps -r requirements-benchmark-lock.txt
+          python -m pip install --no-deps -e ".[benchmark]"
+          python -m pip check
+          python -c "from importlib.metadata import version; assert version('agentdojo') == '0.1.35'"
+      - name: Verify the upstream AgentDojo scorer using only scripted synthetic plans
+        run: python -m pytest -q tests/test_dojo.py
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15

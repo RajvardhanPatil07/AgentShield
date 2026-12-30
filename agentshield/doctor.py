@@ -131,11 +131,160 @@ def diagnose(integration):
     }
 
 
+def _delivery_preflight(folder, check):
+    """Exercise the real queue lifecycle, with a fake, in-memory collector."""
+    from uuid import uuid4
+
+    from cryptography.fernet import Fernet
+    from fastapi import HTTPException
+
+    from .outbox import Outbox, digest
+
+    received = []
+    first, uncertain, blocked, exhausted, held = (str(uuid4()) for _ in range(5))
+    message = "Synthetic preflight status"
+
+    class DiagnosticOutbox(Outbox):
+        def _prepare_dispatch(self, ident, sequence):
+            # Fail the local pre-dispatch hook for one synthetic proposal, as a
+            # collector prerequisite check would, without loading enterprise code.
+            return ident != held and super()._prepare_dispatch(ident, sequence)
+
+        def _deliver(self, ident, text):
+            # This override is the only delivery callback, even if the operator
+            # has a real AGENTSHIELD_OUTBOX environment variable configured.
+            received.append((ident, text))
+            if ident == uncertain:
+                raise TimeoutError("Simulated uncertain collector acknowledgement")
+            return "accepted"
+
+    queue = DiagnosticOutbox(
+        folder,
+        {
+            "tenant": "diagnostic",
+            "accounts": {
+                "agent": {"role": "agent", "digest": digest("synthetic-agent")},
+                "operator": {"role": "operator", "digest": digest("synthetic-operator")},
+            },
+            "destination": {"kind": "webhook", "url": "https://collector.example.test/receive"},
+            "daily_limit": 2,
+        },
+        Fernet.generate_key(),
+    )
+
+    def require(condition):
+        if not condition:
+            raise ValueError("Unexpected synthetic delivery result")
+
+    def rejected(ident, actor, action, status):
+        try:
+            queue.decide(actor, ident, action)
+        except HTTPException as error:
+            require(error.status_code == status)
+        else:
+            raise ValueError("Unexpected synthetic authorization")
+
+    require(queue.submit("agent", first, message)["status"] == "pending")
+    rejected(first, "agent", "approve", 403)
+    require(not received)
+    check("Independent approval", True, "Pending requests cannot approve themselves.")
+
+    restricted = "Bearer synthetic-example-only"
+    require(queue.submit("agent", blocked, restricted)["status"] == "blocked")
+    rejected(blocked, "operator", "approve", 409)
+    require(not received)
+    check("Policy refusal", True, "Restricted synthetic content never reaches the collector.")
+
+    require(queue.decide("operator", first, "approve")["status"] == "accepted")
+    require(received == [(first, message)])
+    rejected(first, "operator", "approve", 409)
+    require(received == [(first, message)])
+    check(
+        "One approved attempt", True, "Independent approval creates exactly one collector attempt."
+    )
+
+    require(queue.submit("agent", held, message)["status"] == "pending")
+    require(queue.decide("operator", held, "approve")["status"] == "audit_held")
+    rejected(held, "operator", "approve", 409)
+    require(received == [(first, message)])
+    require(queue.overview()["used"] == 1)
+    check(
+        "Pre-dispatch hold",
+        True,
+        "A failed prerequisite never reaches the collector or consumes a reservation.",
+    )
+
+    require(queue.submit("agent", uncertain, message)["status"] == "pending")
+    require(queue.decide("operator", uncertain, "approve")["status"] == "unknown")
+    rejected(uncertain, "operator", "approve", 409)
+    rejected(uncertain, "operator", "confirmed", 409)
+
+    # Check the reservation budget before simulating the reconciliation delay.
+    # At midnight UTC an aged timestamp may move into the previous day's budget.
+    require(queue.submit("agent", exhausted, message)["status"] == "pending")
+    rejected(exhausted, "operator", "approve", 409)
+    require(received == [(first, message), (uncertain, message)])
+    check("Daily reservation budget", True, "An uncertain attempt still consumes a reservation.")
+
+    # Only the disposable record's reservation time is changed to simulate
+    # waiting for the reconciliation window; never mutate a real queue.
+    with queue.transaction() as db:
+        db.execute("UPDATE deliveries SET reserved=reserved-61 WHERE id=?", (uncertain,))
+    require(queue.decide("operator", uncertain, "confirmed")["status"] == "confirmed")
+    require(received == [(first, message), (uncertain, message)])
+    check(
+        "Uncertain outcome",
+        True,
+        "A simulated timeout requires reconciliation and never permits automatic resend.",
+    )
+
+    rows = {row["id"]: row for row in queue.overview()["requests"]}
+    require("message" not in rows[first] and "message" not in rows[uncertain])
+    require("message" not in rows[blocked] and "message" not in rows[held])
+    check("Terminal data cleanup", True, "Completed and blocked receipts omit message text.")
+
+
+def diagnose_delivery():
+    """Check delivery readiness locally, without using a configured live provider."""
+    checks = []
+
+    def check(name, success, detail):
+        checks.append({"check": name, "ok": success, "detail": detail})
+
+    try:
+        with TemporaryDirectory(prefix="agentshield-delivery-doctor-") as folder:
+            _delivery_preflight(Path(folder), check)
+    except Exception as error:
+        # Keep user-configured secrets, destinations, and payloads out of reports.
+        check(
+            "Synthetic delivery preflight",
+            False,
+            f"{type(error).__name__}; check installation and retry.",
+        )
+    return {
+        "diagnostic": "delivery_preflight",
+        "simulated": True,
+        "provider_contacted": False,
+        "live_provider_verified": False,
+        "checks": checks,
+        "ok": bool(checks) and all(row["ok"] for row in checks),
+        "note": "Disposable queue and fake collector only. Real credentials, connectivity and delivery remain unverified.",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--integration", choices=INTEGRATIONS, default="openai")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--integration", choices=INTEGRATIONS)
+    modes.add_argument(
+        "--delivery-preflight",
+        action="store_true",
+        help="Exercise a disposable delivery queue without a real provider.",
+    )
     args = parser.parse_args()
-    report = diagnose(args.integration)
+    report = (
+        diagnose_delivery() if args.delivery_preflight else diagnose(args.integration or "openai")
+    )
     print(json.dumps(report, indent=2))
     if not report["ok"]:
         raise SystemExit(1)
