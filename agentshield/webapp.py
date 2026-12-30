@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .judge_audit import keypair, seal
+from .judge_audit import keypair, load_key, seal
 from .judge_demo import demonstration, fixture_manifest, recover
 from .judge_fields import EXAMPLES, FIELDS, project
 from .judge_loop import run
@@ -45,6 +45,10 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 
 @app.middleware("http")
 async def local_only(request, call_next):
+    # Host and Origin may be forged by a non-browser client. Require the actual
+    # ASGI peer to be loopback on every route (the launcher disables proxy headers).
+    if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
+        return Response(status_code=403)
     if request.method == "POST" and (
         request.headers.get("x-agentshield") != "local"
         or request.headers.get("origin", str(request.base_url).rstrip("/"))
@@ -117,8 +121,28 @@ class Simulation(Draft):
 
 
 @lru_cache
+def _signing_identity(path):
+    return keypair(path).public_key().public_bytes_raw()
+
+
 def signing():
-    return keypair(Path.home() / ".agentshield" / "judge" / "signing.key")
+    path = Path.home() / ".agentshield" / "judge" / "signing.key"
+    try:
+        identity = _signing_identity(path)
+        # Recheck storage security on every use. Once initialized in this
+        # process, never silently regenerate or adopt a different identity.
+        current = load_key(path)
+        if current.public_key().public_bytes_raw() != identity:
+            raise ValueError("Signing identity changed")
+        return current
+    except (OSError, ValueError):
+        raise HTTPException(
+            503, "Signing key unavailable. Restore the original key from a trusted backup."
+        ) from None
+
+
+# Retain the test/reset hook from the original cached signing function.
+signing.cache_clear = _signing_identity.cache_clear
 
 
 @app.get("/api/key")
@@ -134,6 +158,7 @@ def simulate(d: Simulation):
         raise HTTPException(422, "Unknown scenario or mode")
     s = CASES[d.case]
     p = rules(d.policy)
+    signing()  # Fail before a model call if signed evidence is unavailable.
     details = {}
     if d.engine == "script":
         results = compare(

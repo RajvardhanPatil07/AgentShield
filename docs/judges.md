@@ -75,7 +75,7 @@ The archive includes the compiled assets. Only source changes need `npm ci`, `np
 
 ## Verify a download
 
-The private signing key stays under ~/.agentshield/judge with owner-only file permissions. Keep a copy of the public fingerprint outside the bundle. A signed export proves the file has not changed since signing by that key. It cannot independently prove the model generated a particular output. A new installation creates its own local signing key.
+The private signing key stays under ~/.agentshield/judge. On POSIX, existing keys must belong to the current user and have mode 0600 or 0400; on Windows, keep the key in the private user profile with restrictive NTFS permissions. The loader rejects symlinks, hardlinks, malformed keys and unsafe file replacements. If signing reports a key unavailable, restore the original key and its private permissions rather than deleting it or generating a new identity. Keep a copy of the public fingerprint outside the bundle. A signed export proves the file has not changed since signing by that key. It cannot independently prove the model generated a particular output. A new installation creates its own local signing key.
 
 ```sh
 .venv/bin/python -m agentshield.judge_audit signed-trace.json agentshield.pub

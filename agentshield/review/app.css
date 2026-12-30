@@ -152,6 +152,11 @@ li b[data-state="FAILED"],
 #error {
   color: #a03822;
 }
+#request-error { color: #a03822; }
+#request-error:empty { display: none; }
+#receipt-panel { margin-block: 14px; }
+#delivery-receipt { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
 li small {
   margin-top: 3px;
 }

@@ -15,7 +15,7 @@ def main():
     os.environ["AGENTSHIELD_COMPETITION"] = "1"
     from agentshield import webapp
 
-    client = TestClient(webapp.app)
+    client = TestClient(webapp.app, client=("127.0.0.1", 5000))
     for path in ["/review", "/try", "/try.html", "/sandbox-data.json"]:
         assert client.get(path).status_code == 404, path
     assert (
